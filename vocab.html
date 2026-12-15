@@ -355,6 +355,14 @@
           <div class="muted-2xs">헷갈리는 단어쌍 집중 학습</div>
         </div>
       </button>
+      <button class="mode-sel-btn" data-mode="listen" onclick="pickMode('listen')"
+        style="padding:.75rem .25rem;border-radius:12px;border:1.5px solid var(--bdr);background:var(--sur2);cursor:pointer;text-align:center;grid-column:span 3;display:flex;align-items:center;justify-content:center;gap:8px">
+        <div class="ub5ef8"><i data-icon="headphones-duotone" class="ico"></i></div>
+        <div style="text-align:left">
+          <div class="u62f6b">단어·뜻 듣기</div>
+          <div class="muted-2xs">고른 범위를 소리로 읽어줘요</div>
+        </div>
+      </button>
     </div>
   </div>
 
@@ -785,6 +793,54 @@
 </div>
 
 <!-- ══ VIEW 12: 즐겨찾기 폴더 ══ -->
+<!-- 단어·뜻 듣기 -->
+<div id="view-listen" style="display:none">
+  <style>
+    #view-listen .lv-card { text-align:center; }
+    #view-listen .lv-word { font-size:30px; font-weight:800; color:var(--txt); margin:1.25rem 0 .5rem; word-break:break-word; }
+    #view-listen .lv-ko { font-size:16px; color:var(--txt2); min-height:24px; margin-bottom:1rem; }
+    #view-listen .lv-ko.hidden-ko { color:transparent; background:var(--sur2); border-radius:8px; }
+    #view-listen .lv-ctrl { display:flex; align-items:center; justify-content:center; gap:16px; margin:.5rem 0 1rem; }
+    #view-listen .lv-ctrl button { width:48px; height:48px; border-radius:50%; border:1px solid var(--bdr); background:var(--sur2); color:var(--txt); display:flex; align-items:center; justify-content:center; cursor:pointer; }
+    #view-listen .lv-ctrl .lv-play { width:64px; height:64px; background:var(--gold); border-color:var(--gold); color:#fff; font-size:22px; }
+    #view-listen .lv-opts { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+    #view-listen .lv-chip { padding:6px 12px; border-radius:99px; border:1px solid var(--bdr); background:var(--sur2); color:var(--txt2); font-size:12px; font-weight:600; cursor:pointer; }
+    #view-listen .lv-chip.on { border-color:var(--gold); background:var(--gold-bg); color:var(--gold); }
+    #view-listen .lv-row { display:flex; align-items:center; justify-content:center; gap:8px; margin-top:8px; }
+    #view-listen .lv-label { font-size:11px; color:var(--txt3); }
+  </style>
+  <div class="card lv-card">
+    <div class="prog-wrap">
+      <div class="prog-info">
+        <span id="lv-prog" class="fw-6"></span>
+        <span id="lv-state" class="muted-sm"></span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="lv-fill" style="width:0%"></div></div>
+    </div>
+    <div class="lv-word" id="lv-word"></div>
+    <div class="lv-ko" id="lv-ko"></div>
+    <div class="lv-ctrl">
+      <button type="button" onclick="listenStep(-1)" aria-label="이전 단어"><i data-icon="skip-back-fill" class="ico"></i></button>
+      <button type="button" class="lv-play" id="lv-play" onclick="listenToggle()" aria-label="재생">▶</button>
+      <button type="button" onclick="listenStep(1)" aria-label="다음 단어"><i data-icon="skip-forward-fill" class="ico"></i></button>
+    </div>
+    <div class="lv-row"><span class="lv-label">속도</span>
+      <div class="lv-opts" id="lv-rates">
+        <button type="button" class="lv-chip" data-rate="0.7" onclick="listenSetRate(0.7)">느리게</button>
+        <button type="button" class="lv-chip on" data-rate="0.9" onclick="listenSetRate(0.9)">보통</button>
+        <button type="button" class="lv-chip" data-rate="1.1" onclick="listenSetRate(1.1)">빠르게</button>
+      </div>
+    </div>
+    <div class="lv-row lv-opts">
+      <button type="button" class="lv-chip" id="lv-opt-twice" onclick="listenOpt('twice')">영어 두 번</button>
+      <button type="button" class="lv-chip" id="lv-opt-hide" onclick="listenOpt('hide')">뜻 먼저 떠올리기</button>
+      <button type="button" class="lv-chip" id="lv-opt-shuffle" onclick="listenOpt('shuffle')">섞기</button>
+      <button type="button" class="lv-chip" id="lv-opt-loop" onclick="listenOpt('loop')">끝나면 반복</button>
+    </div>
+    <div class="muted-2xs" style="margin-top:12px">화면이 꺼지면 소리가 멈출 수 있어요</div>
+  </div>
+</div>
+
 <div id="view-folders" style="display:none">
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.875rem">
     <div>
@@ -824,6 +880,7 @@
       <button class="btn btn-gold btn-full" onclick="startFolderMode('quiz')">✏️ 퀴즈</button>
       <button class="btn btn-full" onclick="startFolderMode('choice')">🎯 4지선다</button>
       <button class="btn btn-full" onclick="startFolderMode('speed')">⚡ 속도인식</button>
+      <button class="btn btn-full" style="grid-column:span 2" onclick="startFolderMode('listen')">🎧 단어·뜻 듣기</button>
     </div>
   </div>
   <div class="u96ff0">
@@ -1295,7 +1352,7 @@ function goReviewMode() {
 var ICO = {
   flash: 'book-open-text-duotone', flip: 'cards-duotone', quiz: 'pencil-simple-line-duotone',
   choice: 'list-checks-duotone', blank: 'textbox-duotone', speed: 'lightning-duotone', confuse: 'arrows-left-right-duotone',
-  bookmark: 'bookmark-simple', bookmarkOn: 'bookmark-simple-fill', speak: 'speaker-high',
+  bookmark: 'bookmark-simple', bookmarkOn: 'bookmark-simple-fill', speak: 'speaker-high', listen: 'headphones-duotone',
   svg: function(k, cls) { return Icon(ICO[k] || k, cls || 'ico'); }
 };
 
@@ -1363,7 +1420,7 @@ var flash = { words: [], idx: 0 };
 var quiz  = { words: [], idx: 0, correct: 0, wrong: 0, timer: null, elapsed: 0, results: [], combo: 0, maxCombo: 0 };
 
 // ── Views ──────────────────────────────────────
-var VIEWS = ['library','set','flash','quiz','result','wrong','flip','blank','choice','speed','calendar','folders','folder-detail','confuse'];
+var VIEWS = ['library','set','flash','quiz','result','wrong','flip','blank','choice','speed','calendar','folders','folder-detail','confuse','listen'];
 function showView(name) {
   VIEWS.forEach(v => {
     var el = document.getElementById(`view-${v}`);
@@ -1496,7 +1553,10 @@ function goBack() {
   });
   if (visible === 'library' || !visible) {
     window.location.href = `index.html?stu=${STU_ID}&name=${encodeURIComponent(STU_NAME)}`;
-  } else if (['flash','quiz','blank','choice','speed','flip'].includes(visible)) {
+  } else if (visible === 'listen' && window._listenFromFolder) {
+    listenStop();
+    showView('folder-detail');
+  } else if (['flash','quiz','blank','choice','speed','flip','listen'].includes(visible)) {
     backToSet();
   } else if (visible === 'set') {
     showView('library');
@@ -1518,6 +1578,7 @@ function backToSet() {
   window._mockTest = false; window._gateTest = false;
   if (window._prevSelected) { window._selectedWords = window._prevSelected; window._prevSelected = null; }
   clearInterval(quiz.timer);
+  listenStop();
   // 음성 복습 중이면 정지
   if (window._audioReviewPlaying) {
     window._audioReviewPlaying = false;
@@ -2399,6 +2460,7 @@ function startCurrentMode() {
   else if (mode === 'blank')   goBlankQuiz();
   else if (mode === 'speed')   goSpeedMode();
   else if (mode === 'confuse') goConfuseMode();
+  else if (mode === 'listen')  goListenMode(window._selectedWords || allWords, false);
   else goQuiz();
 }
 
@@ -3612,6 +3674,209 @@ function playAudioReview(words, idx) {
   }, 1500); // 영어 발음 후 1.5초 뒤 뜻
 }
 
+// ── 단어·뜻 듣기 ─────────────────────────────
+// 영어 → (영어 한 번 더) → 뜻을 차례로 읽는다. 발화 끝(onend)에 맞춰 다음으로 넘어가고,
+// onend가 안 오는 기기(iOS 일부)는 글자 수로 잡은 시간 뒤에 넘어간다.
+var listen = { words: [], order: [], idx: 0, playing: false, gen: 0, rate: 0.9,
+  twice: false, hide: false, shuffle: false, loop: false, timer: null, lock: null };
+
+function listenLoadOpts() {
+  try {
+    var o = JSON.parse(localStorage.getItem('et-listen-opts') || '{}');
+    ['twice','hide','shuffle','loop'].forEach(function(k){ if (typeof o[k] === 'boolean') listen[k] = o[k]; });
+    if (o.rate) listen.rate = o.rate;
+  } catch(e) {}
+}
+function listenSaveOpts() {
+  try { localStorage.setItem('et-listen-opts', JSON.stringify({ twice: listen.twice, hide: listen.hide, shuffle: listen.shuffle, loop: listen.loop, rate: listen.rate })); } catch(e) {}
+}
+
+function goListenMode(words, fromFolder) {
+  words = (words || []).filter(function(w){ return w && w[0]; });
+  if (!words.length) { showToast('단어가 없어요'); return; }
+  if (!window.speechSynthesis) { showToast('이 기기에서는 음성 읽기를 쓸 수 없어요'); return; }
+  listenStop();
+  listenLoadOpts();
+  window._listenFromFolder = !!fromFolder;
+  listen.words = words.slice();
+  listen.idx = 0;
+  listenMakeOrder();
+  showView('listen');
+  listenRenderOpts();
+  listenRender();
+  listenPlay();
+}
+
+function listenMakeOrder() {
+  var n = listen.words.length, ord = [];
+  for (var i = 0; i < n; i++) ord.push(i);
+  listen.order = listen.shuffle ? Utils.shuffle(ord) : ord;
+}
+
+function listenCur() { return listen.words[listen.order[listen.idx]] || null; }
+
+function listenRender(showKo) {
+  var w = listenCur(); if (!w) return;
+  var n = listen.words.length;
+  document.getElementById('lv-prog').textContent = (listen.idx + 1) + ' / ' + n;
+  document.getElementById('lv-fill').style.width = Math.round((listen.idx + 1) / n * 100) + '%';
+  document.getElementById('lv-word').textContent = w[0];
+  var ko = document.getElementById('lv-ko');
+  ko.textContent = w[1] || '';
+  ko.classList.toggle('hidden-ko', listen.hide && !showKo);
+  document.getElementById('lv-play').textContent = listen.playing ? '❚❚' : '▶';
+  document.getElementById('lv-play').setAttribute('aria-label', listen.playing ? '일시정지' : '재생');
+  document.getElementById('lv-state').textContent = listen.playing ? '재생 중' : '멈춤';
+}
+
+function listenRenderOpts() {
+  ['twice','hide','shuffle','loop'].forEach(function(k){
+    var el = document.getElementById('lv-opt-' + k); if (el) el.classList.toggle('on', !!listen[k]);
+  });
+  document.querySelectorAll('#lv-rates .lv-chip').forEach(function(b){
+    b.classList.toggle('on', parseFloat(b.dataset.rate) === listen.rate);
+  });
+}
+
+function listenVoice(lang) {
+  var voices = window.speechSynthesis.getVoices() || [];
+  if (lang === 'en') {
+    var pref = ['Google US English','Samantha','Alex','Karen','Daniel'];
+    for (var i = 0; i < pref.length; i++) {
+      var v = voices.find(function(x){ return x.name.indexOf(pref[i]) >= 0; });
+      if (v) return v;
+    }
+    return voices.find(function(x){ return x.lang === 'en-US'; }) || voices.find(function(x){ return /^en/.test(x.lang); }) || null;
+  }
+  return voices.find(function(x){ return x.lang === 'ko-KR'; }) || voices.find(function(x){ return /^ko/.test(x.lang); }) || null;
+}
+
+// 뜻 문자열을 읽기 좋게: 괄호 기호·물결·슬래시 정리
+function listenCleanKo(ko) {
+  return String(ko || '').replace(/[~∼]/g, '').replace(/[\/;·]/g, ', ').replace(/[\[\]{}<>《》「」]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+// 한 마디 읽고 끝나면 next(). gen이 바뀌면(정지·건너뛰기) 아무것도 하지 않는다.
+function listenSay(text, lang, gen, next) {
+  if (gen !== listen.gen) return;
+  if (!text) { next(); return; }
+  var done = false;
+  function finish() {
+    if (done) return; done = true;
+    clearTimeout(listen.timer);
+    if (gen === listen.gen) next();
+  }
+  var u = new SpeechSynthesisUtterance(text);
+  u.lang = lang === 'en' ? 'en-US' : 'ko-KR';
+  u.rate = lang === 'en' ? listen.rate : Math.min(1.3, listen.rate + 0.1);
+  var v = listenVoice(lang); if (v) u.voice = v;
+  u.onend = finish;
+  u.onerror = finish;
+  window.speechSynthesis.speak(u);
+  // onend가 안 오는 경우 대비: 글자 수 기준 예상 시간 + 여유
+  var est = (lang === 'en' ? 900 : 1200) + text.length * (lang === 'en' ? 110 : 220) / listen.rate;
+  listen.timer = setTimeout(finish, est + 2500);
+}
+
+function listenRun() {
+  var gen = listen.gen;
+  var w = listenCur(); if (!w) return;
+  listenRender(false);
+  var gap = Math.round(500 / listen.rate);
+  listenSay(w[0], 'en', gen, function() {
+    setTimeout(function() {
+      var afterEn = function() {
+        setTimeout(function() {
+          if (gen !== listen.gen) return;
+          listenRender(true);
+          listenSay(listenCleanKo(w[1]), 'ko', gen, function() {
+            setTimeout(function(){ if (gen === listen.gen) listenAdvance(); }, gap * 2);
+          });
+        }, listen.hide ? 2000 : gap);  // 뜻 먼저 떠올리기: 2초 생각할 시간
+      };
+      if (listen.twice) listenSay(w[0], 'en', gen, afterEn);
+      else afterEn();
+    }, gap);
+  });
+}
+
+function listenAdvance() {
+  if (listen.idx + 1 < listen.words.length) { listen.idx++; listenRun(); return; }
+  if (listen.loop) {
+    if (listen.shuffle) listenMakeOrder();
+    listen.idx = 0; listenRun(); return;
+  }
+  listenPause();
+  document.getElementById('lv-state').textContent = '끝까지 들었어요';
+}
+
+function listenWake(on) {
+  try {
+    if (on && navigator.wakeLock && !listen.lock) {
+      navigator.wakeLock.request('screen').then(function(l){ listen.lock = l; l.addEventListener('release', function(){ listen.lock = null; }); }).catch(function(){});
+    } else if (!on && listen.lock) { listen.lock.release(); listen.lock = null; }
+  } catch(e) {}
+}
+
+function listenPlay() {
+  listen.gen++;
+  window.speechSynthesis.cancel();
+  listen.playing = true;
+  listenWake(true);
+  listenRun();
+}
+
+function listenPause() {
+  listen.gen++;
+  clearTimeout(listen.timer);
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+  listen.playing = false;
+  listenWake(false);
+  if (document.getElementById('view-listen').style.display !== 'none') listenRender(true);
+}
+
+function listenStop() {
+  if (!listen.playing && !listen.lock) return;
+  listenPause();
+}
+
+function listenToggle() {
+  if (listen.playing) listenPause();
+  else {
+    if (listen.idx >= listen.words.length) listen.idx = 0;
+    listenPlay();
+  }
+}
+
+function listenStep(d) {
+  var n = listen.words.length; if (!n) return;
+  listen.idx = Math.max(0, Math.min(n - 1, listen.idx + d));
+  if (listen.playing) listenPlay(); else listenRender(true);
+}
+
+function listenSetRate(r) {
+  listen.rate = r; listenSaveOpts(); listenRenderOpts();
+  if (listen.playing) listenPlay();
+}
+
+function listenOpt(k) {
+  listen[k] = !listen[k];
+  if (k === 'shuffle') {
+    var cur = listen.order[listen.idx];
+    listenMakeOrder();
+    var pos = listen.order.indexOf(cur);
+    if (pos > 0) { listen.order.splice(pos, 1); listen.order.unshift(cur); }
+    listen.idx = 0;
+  }
+  listenSaveOpts(); listenRenderOpts();
+  if (listen.playing) listenPlay(); else listenRender(true);
+}
+
+document.addEventListener('visibilitychange', function() {
+  // 다른 앱으로 가면 멈춤 (돌아와서 ▶로 이어 듣기)
+  if (document.hidden && listen.playing) listenPause();
+});
+
 function showWrong() {
   showView('wrong');
   var wrongOnes = (quiz.results || []).filter(function(r){ return !r.correct; });
@@ -4445,6 +4710,7 @@ function renderFolderDetail(fid) {
 function startFolderMode(mode) {
   var words = window._folderStudyWords;
   if (!words || !words.length) { showToast('단어가 없어요'); return; }
+  if (mode === 'listen') { goListenMode(words, true); return; }
   window._selectedWords = words;
   currentMode = mode;
   if (mode === 'flash') {
@@ -5250,6 +5516,7 @@ function pickMode(mode) {
     'blank':   {icon:'📝', name:'빈칸 채우기', desc:'예문에서 단어 맞추기', hasCount:true},
     'speed':   {icon:'⚡', name:'속도 인식', desc:'알아요 / 몰라요', hasCount:false},
     'confuse': {icon:'🔀', name:'혼동 단어쌍', desc:'헷갈리는 단어쌍 특훈', hasCount:false},
+    'listen':  {icon:'🎧', name:'단어·뜻 듣기', desc:'영어 단어와 뜻을 차례로 읽어줘요', hasCount:false},
   };
   var info = modeInfo[mode] || {icon:'📖', name:mode, desc:'', hasCount:false};
 
@@ -5272,7 +5539,7 @@ function pickMode(mode) {
 
   // 버튼 텍스트
   var startBtn = document.getElementById('btn-start-quiz');
-  var labels = {flash:'학습 시작', flip:'카드 시작', quiz:'퀴즈 시작', choice:'4지선다 시작', blank:'빈칸 시작', speed:'속도 인식 시작', confuse:'특훈 시작'};
+  var labels = {flash:'학습 시작', flip:'카드 시작', quiz:'퀴즈 시작', choice:'4지선다 시작', blank:'빈칸 시작', speed:'속도 인식 시작', confuse:'특훈 시작', listen:'듣기 시작'};
   if (startBtn) {
     startBtn.textContent = labels[mode] || '시작하기 →';
     startBtn.onclick = function(){ startCurrentMode(); };

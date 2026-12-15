@@ -1,0 +1,16 @@
+# 듣기 음원 잠금 프로그램 (Cloudflare Worker)
+# 배포: 이 폴더에서 npx wrangler deploy
+# 서명 키는 코드에 두지 않고 비밀값으로: npx wrangler secret put SIGN_KEY
+name = "eng-trainer-audio"
+main = "src/index.js"
+compatibility_date = "2025-12-01"
+
+[vars]
+FIREBASE_PROJECT = "eng-trainer-65cac"
+FIREBASE_DB = "https://eng-trainer-65cac-default-rtdb.firebaseio.com"
+ALLOWED_ORIGINS = "https://sonmn88-bot.github.io"
+LINK_MINUTES = "15"
+
+[[r2_buckets]]
+binding = "AUDIO"
+bucket_name = "REPLACE_WITH_BUCKET_NAME"

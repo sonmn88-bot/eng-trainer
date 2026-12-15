@@ -6,6 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 node tests/static-check.js
+node tests/worker-audio.mjs
 
 # 앱이 CDN에서 받는 Firebase SDK를 같은 버전 로컬 사본으로 연결 (처음 한 번만 받음)
 CACHE=tests/.cache/firebase
