@@ -308,9 +308,14 @@ async function srsSuite() {
     const srs = {}; srs[k('w0')] = { s: 2, d: t };                                     // 오늘 복습 1개
     const p = SRS.plan(W, srs, null, t); r.locked = p.fresh.length; r.due = p.dueTotal; // 복습 남으면 새 단어 잠금
     r.after = SRS.plan(W, {}, { day: t, newDone: 30 }, t).fresh.length;              // 하루 30개 다 했으면 0
-    r.up = JSON.stringify(SRS.next({ s: 2, d: t }, true, t));                         // 맞히면 3단계, 7일 뒤
-    r.down = JSON.stringify(SRS.next({ s: 4, d: t }, false, t));                      // 틀리면 1단계, 내일
-    r.grad = SRS.next({ s: 5, d: t }, true, t).s;
+    const up = SRS.next({ s: 2, d: t }, true, t, { key: 'w0' });                      // 예전 2단계 → 맞히면 간격↑
+    r.up = up.d - t > 3 && up.S > 3 && up.L === t && up.n >= 1;
+    const dn = SRS.next({ s: 4, d: t }, false, t, { key: 'w0' });                     // 틀리면 1단계, 내일
+    r.down = dn.s === 1 && dn.d === t + 1 && dn.f === 1;
+    const hard = SRS.next({ s: 3, d: t }, SRS.grade(true, 9000), t, { key: 'w0' }), good = SRS.next({ s: 3, d: t }, SRS.grade(true, 2000), t, { key: 'w0' });
+    r.hard = good.d > hard.d;                                                          // 8초 넘게 걸린 정답은 간격이 덜 늘어남
+    const g6 = SRS.upgrade({ s: 6, d: t + 3650 }, 'w0', t); r.grad = g6.d - t >= 30 && g6.d - t < 60;  // 예전 졸업 → 30~59일 뒤 다시
+    const fc = SRS.forecast(W.slice(0, 2), { [k('w0')]: { s: 3, d: t + 1 } }, t + 3, t); r.fc = fc.total === 2 && fc.expected === 1;
     const seed = SRS.seedFromCorrect(W, { [k('w1')]: 1, [k('w2')]: 1 }, t);
     r.seed = Object.values(seed).map((e) => e.s + ':' + (e.d - t)).join(',');
     return r;
@@ -318,7 +323,9 @@ async function srsSuite() {
   ok(unit.fresh === 30, '처음엔 새 단어 30개');
   ok(unit.due === 1 && unit.locked === 0, '복습이 남아 있으면 새 단어 잠김');
   ok(unit.after === 0, '하루 새 단어 30개를 다 하면 더 안 나옴');
-  ok(unit.up === '{"s":3,"d":1007}' && unit.down === '{"s":1,"d":1001}' && unit.grad === 6, '맞히면 단계↑(3단계=7일 뒤), 틀리면 1단계·내일, 6단계 졸업');
+  ok(unit.up && unit.down && unit.grad, 'FSRS: 맞히면 간격↑, 틀리면 1단계·내일, 예전 졸업 기록은 30~59일 뒤로');
+  ok(unit.hard, '느린 정답(8초 넘게)은 보통 정답보다 간격이 짧음');
+  ok(unit.fc, '시험일 예상 기억 계산');
   ok(unit.seed === '2:1,2:2', '기존 학생: 맞힌 단어는 2단계로 시작, 복습일을 나눔');
 
   // 2) 실제 화면: 기존 학생(맞힌 단어 있음) → 홈 카드 → 복습 화면에서 새 단어 학습 → DB 저장
@@ -348,6 +355,7 @@ async function srsSuite() {
   const st1 = await getJ('students/stu_1');
   const ones = Object.values(st1.srs).filter((e) => e.s === 1).length;
   ok(ones === 10 && st1.srsDay && st1.srsDay.newDone === 10, '새 단어 10개 맞힘 → 1단계·내일 복습으로 저장, 오늘 10개 진행 (' + ones + ')');
+  ok(Object.values(st1.srs).filter((e) => e.s === 1).every((e) => typeof e.S === 'number' && typeof e.D === 'number' && e.n === 1), '새 단어에 기억 상태(S·D·L·n) 저장');
   // 오늘 복습 1개가 생기면 새 단어 대신 복습부터
   const k0 = Object.keys(st1.srs).find((k) => st1.srs[k].s === 2);
   const todayN = await p.evaluate(() => SRS.today());
@@ -358,8 +366,26 @@ async function srsSuite() {
     [...document.querySelectorAll('.rv-opt')].find((b) => b.dataset.v !== m).click(); });
   await p.waitForTimeout(800);
   const e0 = (await getJ('students/stu_1/srs'))[k0];
-  ok(e0.s === 1 && e0.d === todayN + 1, '복습에서 틀리면 1단계·내일 다시');
+  ok(e0.s === 1 && e0.d === todayN + 1 && e0.f === 1 && e0.L === todayN, '복습에서 틀리면 1단계·내일 다시 (예전 기록도 변환해 저장)');
   ok(!p._errs.length, '복습 화면 오류 없음 ' + p._errs.join('|'));
+
+  // 3) 선생님: 학생 목록 배지·성장 리포트·주간 리포트에 시험일 예상 기억
+  const iso = (n) => new Date(Date.UTC(1970, 0, 1) + n * 86400000).toISOString().slice(0, 10);
+  await rest('settings', { owner: true, method: 'PATCH', body: JSON.stringify({ teacherPw: 'tpw1234', suneungDate: iso(todayN + 200), examSchedule: { date: iso(todayN + 3), desc: '1주차' } }) });
+  await rest('examRange', { owner: true, method: 'PUT', body: JSON.stringify({ setId: 'core', setName: '수능 핵심 필수', week: 1 }) });
+  const t = await page();
+  ok(await teacherToDashboard(t, 'tpw1234'), '선생님 화면');
+  await t.waitForTimeout(2000);
+  const badge = await t.evaluate(() => (document.getElementById('srs-badge-stu_1') || {}).textContent || '');
+  ok(/숙달/.test(badge) && /시험일 기억 \d+%/.test(badge), '학생 목록 배지에 시험일 기억 (' + badge + ')');
+  const rep = await t.evaluate(async () => {
+    let html = ''; const o = window.open; window.open = () => ({ document: { write: (h) => { html += h; }, close() {} } });
+    selectedStuId = 'stu_1'; await generateGrowthReport(); window.open = o; return html;
+  });
+  ok(/시험일 예상 기억/.test(rep) && /범위 150개 중 약 \d+개 기억 예상/.test(rep) && /수능일 \(계획대로 하면\)/.test(rep) && /복습을 1주 쉬면/.test(rep), '성장 리포트에 시험일·수능일 예상 기억, 1주 쉬면');
+  await t.evaluate(() => loadWeeklyReports()); await t.waitForTimeout(1500);
+  ok(/기억 예상: 이번 시험 \d+%/.test(await t.textContent('#weekly-report-list')), '주간 리포트에 기억 예상 한 줄');
+  ok(!t._errs.length, '선생님 화면 오류 없음 ' + t._errs.join('|'));
 }
 
 async function mailSuite() {

@@ -1128,6 +1128,25 @@ async function ensureCoreWords() {
     document.head.appendChild(sc);
   });
 }
+// 기억 예측 (shared/srs.js FSRS): 이번 시험일(시험 일정 공지 날짜 + 이번 주 시험 범위)·수능일 기준. 없는 값은 null
+async function srsForecast(stu) {
+  await ensureCoreWords();
+  var words = window.WM_CORE || [], t = SRS.today(), srs = stu.srs;
+  if (!srs) { try { srs = (await DB.getSrs(stu.id)).srs; } catch (e) { srs = {}; } }
+  if (!srs || !Object.keys(srs).length) return null;
+  var exam = window._examRangeCache;
+  if (exam === undefined) { try { exam = window._examRangeCache = await DB.getExamRange(); } catch (e) { exam = null; } }
+  var out = { weekly: null, suneung: null };
+  var ed = SRS.dayOf(settings.examSchedule && settings.examSchedule.date);
+  if (ed != null && ed >= t && exam && exam.setId === 'core') {
+    var list = (Utils.groupByWeek(words, 150)[exam.week] || { words: [] }).words;
+    if (list.length) { out.weekly = SRS.forecast(list, srs, ed, t); out.weekly.days = ed - t; }
+  }
+  var sd = SRS.dayOf(settings.suneungDate);
+  out.suneung = SRS.suneungForecast(words, srs, sd != null && sd > t ? sd : null, t);
+  return out;
+}
+
 function _vizEsc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 
 // 학생 × 주차: 그 주 단어 중 퀴즈에서 맞힌 비율 (students/{id}/correctWords)
@@ -1243,13 +1262,15 @@ async function renderSrsBadges(arr) {
   arr.forEach(function(s) {
     var el = document.getElementById('srs-badge-' + s.id); if (!el) return;
     var srs = s.srs || {}, mastered = 0, due = 0;
-    Object.keys(srs).forEach(function(k) { var e = srs[k]; if (!e) return; if (e.s >= SRS.MASTER) mastered++; if (e.s < SRS.GRAD && e.d <= t) due++; });
+    Object.keys(srs).forEach(function(k) { var e = SRS.upgrade(srs[k], k, t); if (!e) return; if (e.s >= SRS.MASTER) mastered++; if (e.d <= t) due++; });
     var parts = [];
     if (s.srsInit || Object.keys(srs).length) parts.push('숙달 ' + mastered + (due ? ' · <span class="c-amb">밀린 복습 ' + due + '</span>' : ''));
     else parts.push('노선 시작 전');
     if (examList.length) {
       var cw = s.correctWords || {}, ok = examList.filter(function(w){ return cw[DB._wordKey(w[0])]; }).length;
       parts.push('이번 주 범위 ' + Math.round(ok / examList.length * 100) + '%');
+      var ed = SRS.dayOf(settings.examSchedule && settings.examSchedule.date);
+      if (ed != null && ed >= t && Object.keys(srs).length) parts.push('시험일 기억 ' + SRS.forecast(examList, srs, ed, t).pct + '%');
     }
     el.innerHTML = parts.join(' · ');
   });
@@ -2311,6 +2332,7 @@ async function generateGrowthReport() {
     var weak = await DB.getAllWeakWords(stuId);
     var profile = await DB.getProfile(stuId);
     var streak = await DB.getLastActive(stuId);
+    var fc = null; try { fc = await srsForecast(stu.id ? stu : Object.assign({ id: stuId }, stu)); } catch (e) {}
 
     // 기간 계산
     var now = new Date();
@@ -2406,6 +2428,20 @@ async function generateGrowthReport() {
         '</div>' +
         '<div class="bar-wrap"><div class="bar" style="width:' + (weak.length ? Math.round(graduated/weak.length*100) : 0) + '%;background:#4ADE80"></div></div>' +
       '</div>' +
+
+      // 기억 예측 (N회독 노선 기록으로 계산한 예상치)
+      (fc && fc.suneung ? '<div class="card">' +
+        '<h3>🧠 시험일 예상 기억 (예상치)</h3>' +
+        '<div class="metrics">' +
+          (fc.weekly ? '<div class="metric"><div class="metric-val ' + (fc.weekly.pct>=80?'grn':fc.weekly.pct>=60?'gold':'red') + '">' + fc.weekly.pct + '%</div><div class="metric-lbl">이번 단어 시험</div></div>' : '') +
+          (fc.suneung.daysLeft != null ? '<div class="metric"><div class="metric-val gold">' + fc.suneung.planned.toLocaleString() + '</div><div class="metric-lbl">수능일 기억 예상</div></div>' : '') +
+          '<div class="metric"><div class="metric-val">' + fc.suneung.now.toLocaleString() + '</div><div class="metric-lbl">지금 기억 예상</div></div>' +
+        '</div>' +
+        (fc.weekly ? '<div class="row"><span class="txt3">이번 단어 시험 (' + (fc.weekly.days ? fc.weekly.days + '일 뒤' : '오늘') + ')</span><span>범위 ' + fc.weekly.total + '개 중 약 ' + fc.weekly.expected + '개 기억 예상</span></div>' : '') +
+        (fc.suneung.daysLeft != null ? '<div class="row"><span class="txt3">수능일 (계획대로 하면)</span><span>' + fc.suneung.total.toLocaleString() + '개 중 약 ' + fc.suneung.planned.toLocaleString() + '개</span></div>' : '') +
+        '<div class="row"><span class="txt3">복습을 1주 쉬면</span><span>지금 약 ' + fc.suneung.now.toLocaleString() + '개 → ' + fc.suneung.afterWeekOff.toLocaleString() + '개</span></div>' +
+        '<div style="font-size:11px;color:#5A5760;margin-top:.5rem">단어별 복습 기록으로 계산한 예상치예요. 수능일 수치는 예정된 복습과 하루 30개 진도를 지킨다고 가정했어요.</div>' +
+      '</div>' : '') +
 
       // 취약 단어 TOP5
       (stillWeak > 0 ? '<div class="card"><h3>⚠️ 현재 취약 단어 TOP5</h3>' +
@@ -2773,6 +2809,10 @@ async function loadWeeklyReports() {
           html += '<div class="muted-sm">취약단어 ' + weak.length + '개 | 최고 ' + bestSc + '%</div>';
         }
       }
+      try {
+        var fc = await srsForecast(stu);
+        if (fc && fc.suneung) html += '<div class="muted-sm">기억 예상: ' + (fc.weekly ? '이번 시험 ' + fc.weekly.pct + '% · ' : '') + (fc.suneung.daysLeft != null ? '수능일 ' + fc.suneung.planned.toLocaleString() + '/' + fc.suneung.total.toLocaleString() + '개 · ' : '') + '1주 쉬면 ' + fc.suneung.now + '→' + fc.suneung.afterWeekOff + '개</div>';
+      } catch (e2) {}
       html += '</div>';
     } catch(e) {}
   }

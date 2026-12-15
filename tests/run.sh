@@ -8,6 +8,14 @@ cd "$(dirname "$0")/.."
 node tests/static-check.js
 node tests/worker-audio.mjs
 
+# 복습 기억 모델(FSRS-6) 검사: ts-fsrs 같은 버전 사본과 값 비교 (처음 한 번만 받음)
+FS=tests/.cache/ts-fsrs
+if [ ! -f "$FS/package/dist/index.umd.js" ]; then
+  mkdir -p "$FS"
+  (cd "$FS" && npm pack ts-fsrs@6.0.1 --silent >/dev/null && tar xzf ts-fsrs-6.0.1.tgz && rm -f ts-fsrs-6.0.1.tgz)
+fi
+node tests/srs-unit.js "$FS/package/dist/index.umd.js"
+
 # 앱이 CDN에서 받는 Firebase SDK를 같은 버전 로컬 사본으로 연결 (처음 한 번만 받음)
 CACHE=tests/.cache/firebase
 if [ ! -f "$CACHE/package/firebase-app.js" ]; then

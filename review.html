@@ -64,7 +64,7 @@ var params = new URLSearchParams(location.search);
 var STU_ID = params.get('stu') || sessionStorage.getItem('stuId') || '';
 var STU_NAME = params.get('name') || sessionStorage.getItem('stuName') || '';
 var WORDS = window.WM_CORE || [];
-var S = { srs: {}, day: null, plan: null, queue: [], idx: 0, mode: '', total: 0, ok: 0, wrong: 0, newDone: 0, reviewed: 0, retry: {} };
+var S = { srs: {}, day: null, plan: null, queue: [], idx: 0, mode: '', total: 0, ok: 0, wrong: 0, newDone: 0, reviewed: 0, retry: {}, exam: null, shownAt: 0 };
 
 function goHome() { location.href = 'index.html?stu=' + encodeURIComponent(STU_ID) + '&name=' + encodeURIComponent(STU_NAME); }
 function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -75,6 +75,8 @@ async function init() {
   try {
     var got = await DB.getSrs(STU_ID);
     S.srs = got.srs; S.day = got.day;
+    // 수능일: 다음 복습일이 수능 직전 2주를 넘는 단어는 그 안으로 당김 (지난 날짜면 무시)
+    try { var st = await DB.getSettings(), ex = SRS.dayOf(st && st.suneungDate); if (ex && ex > SRS.today()) S.exam = ex; } catch (e2) {}
     // 기존 학생 첫 사용: 이미 맞힌 단어로 시작값 (한 번만)
     if (!got.init) {
       var seed = SRS.seedFromCorrect(WORDS, await DB.getCorrectWords(STU_ID));
@@ -144,6 +146,7 @@ function show() {
       return '<button class="rv-opt" data-v="' + esc(o) + '">' + esc(o) + '</button>';
     }).join('') + '</div><div id="rv-after"></div>';
     card.querySelectorAll('.rv-opt').forEach(function (b) { b.addEventListener('click', function () { answer(b); }); });
+    S.shownAt = Date.now();   // 답 시간: 8초 넘게 걸린 정답은 '어려움'
   }
 }
 
@@ -154,12 +157,11 @@ function answer(btn) {
   var card = document.getElementById('rv-card');
   card.querySelectorAll('.rv-opt').forEach(function (b) { b.disabled = true; if (b.dataset.v === w[1]) b.classList.add('right'); });
   if (!ok) btn.classList.add('wrong');
-  var k = SRS.key(w[0]), firstTry = !S.retry[k];
+  var k = SRS.key(w[0]), firstTry = !S.retry[k], g = SRS.grade(ok, Date.now() - S.shownAt), ne;
   // 저장: 첫 시도 결과만 단계에 반영 (같은 세션에서 다시 풀어 맞힌 건 단계 그대로)
   if (firstTry) {
-    var ne;
-    if (S.mode === 'review') { ne = SRS.next(q.e, ok); S.reviewed++; }
-    else { ne = { s: 1, d: SRS.today() + 1 }; }   // 새 단어는 오늘 익힘 → 내일 1단계 복습
+    if (S.mode === 'review') { ne = SRS.next(q.e, g, null, { key: k, exam: S.exam }); S.reviewed++; }
+    else { ne = SRS.learn(g); }   // 새 단어는 오늘 익힘 → 내일 첫 복습
     S.srs[k] = ne;
     var patch = {}; patch[k] = ne;
     DB.saveSrs(STU_ID, patch).catch(function (e) { DB.logError('복습 저장', e); });
@@ -173,7 +175,9 @@ function answer(btn) {
   }
   if (!ok) { S.retry[k] = 1; S.queue.push({ w: w, e: S.srs[k], again: true }); }   // 틀린 단어는 끝에 한 번 더
   var after = document.getElementById('rv-after');
-  after.innerHTML = ok ? '' : '<div class="rv-hint">정답: <b style="color:var(--txt)">' + esc(w[1]) + '</b> · 내일 다시 나와요</div>';
+  var gap = ne ? ne.d - SRS.today() : 0;
+  after.innerHTML = ok ? (S.mode === 'review' && gap > 1 ? '<div class="rv-hint">' + gap + '일 뒤 다시 나와요</div>' : '')
+    : '<div class="rv-hint">정답: <b style="color:var(--txt)">' + esc(w[1]) + '</b> · 내일 다시 나와요</div>';
   after.innerHTML += '<button class="btn btn-gold rv-go" id="rv-next">다음</button>';
   document.getElementById('rv-next').onclick = nextCard;
   if (ok) setTimeout(function () { if (S.queue[S.idx] === q) nextCard(); }, 650);
@@ -198,7 +202,7 @@ function afterQueue() {
 
 function done() {
   var p = SRS.plan(WORDS, S.srs, S.day), t = SRS.today();
-  var tomorrow = Object.keys(S.srs).filter(function (k) { var e = S.srs[k]; return e.s < SRS.GRAD && e.d === t + 1; }).length;
+  var tomorrow = Object.keys(S.srs).filter(function (k) { var e = SRS.upgrade(S.srs[k], k, t); return e && e.d === t + 1; }).length;
   document.getElementById('rv-loading').style.display = 'none';
   document.getElementById('rv-main').style.display = 'block';
   document.getElementById('rv-step').textContent = '오늘 할 일 완료';
@@ -206,7 +210,7 @@ function done() {
   document.getElementById('rv-fill').style.width = '100%';
   document.getElementById('rv-card').innerHTML = '<div class="rv-title">오늘 노선 완주!</div>' +
     '<div class="rv-sum"><div><b>' + p.mastered + '</b><span>숙달 단어</span></div><div><b>' + p.seen + '</b><span>익힌 단어</span></div><div><b>' + tomorrow + '</b><span>내일 복습</span></div></div>' +
-    '<div class="rv-hint">3번 맞히면 숙달, 6번이면 졸업이에요. 내일 돌아오는 복습을 먼저 하면 새 단어 30개가 다시 열려요.</div>' +
+    '<div class="rv-hint">잘 기억할수록 다음 복습까지 간격이 길어져요. 내일 돌아오는 복습을 먼저 하면 새 단어 30개가 다시 열려요.</div>' +
     '<button class="btn btn-gold rv-go" onclick="goHome()">홈으로</button>';
 }
 
