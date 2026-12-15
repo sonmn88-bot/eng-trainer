@@ -200,7 +200,7 @@ var scriptVisible = true;
 var audio = document.getElementById('player-audio');
 // 듣기 음원: 잠금 서버(Cloudflare Worker)에서 로그인한 학생에게만 몇 분짜리 링크를 받아 재생
 // AUDIO_API가 비어 있으면 예전 공개 주소를 씀
-var AUDIO_API = '';
+var AUDIO_API = 'https://eng-trainer-audio.sonmn88.workers.dev';
 var AUDIO_PUBLIC = 'https://pub-01b22b967750499fbe6e99725c749e93.r2.dev/';
 var _audioSign = {}, _audioReq = 0, _audioRetried = false;
 async function getAudioUrl(dir, fileNum, fresh) {
