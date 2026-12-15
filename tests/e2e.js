@@ -385,6 +385,64 @@ async function mailSuite() {
   ok(!t._errs.length, '메일 발송 오류 없음 ' + t._errs.join('|'));
 }
 
+async function listeningSuite() {
+  console.log('\n## 듣기 (문제 풀기·읽어주기·북마크)');
+  await reset({ settings: { appName: 'T' }, students: { stu_1: { id: 'stu_1', name: '가나다', password: 'abcd' } } });
+  const p = await page();
+  ok(await studentLogin(p, '가나다', 'abcd'), '학생 입장');
+  await setRules(STRICT);
+  // 1번만 선택지·정답을 넣은 시험용 회차 (실제 파일은 건드리지 않음), 음원 없는 회차로 표시
+  const meta = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/listening/2026-suneung-meta.json'), 'utf8'));
+  meta[0].choices = ['가', '나', '다', '라', '마']; meta[0].answer = 3; meta[0].explain = '해설 문장'; meta[0].topic = '수면 앱 홍보';
+  delete meta[1].choices; delete meta[1].answer; // 선택지 없는 문항 경로도 검사
+  await p.route(/data\/listening\/2026-suneung-meta\.json/, (r) => r.fulfill({ body: JSON.stringify(meta), contentType: 'application/json' }));
+  // 읽어주기: 브라우저 음성 대신 기록용 가짜 (말한 문장·목소리 높낮이 기록)
+  await p.addInitScript(() => {
+    window.__spoken = [];
+    const fake = { speaking: false, getVoices: () => [], cancel() {}, speak(u) { window.__spoken.push({ t: u.text, pitch: u.pitch }); setTimeout(() => u.onend && u.onend(), 5); } };
+    Object.defineProperty(window, 'speechSynthesis', { value: fake, configurable: true });
+    window.SpeechSynthesisUtterance = function (t) { this.text = t; };
+  });
+  await p.goto(BASE + '/listening.html?stu=stu_1&name=' + encodeURIComponent('가나다')); await p.waitForTimeout(2000);
+  await p.evaluate(() => { const c = LISTENING_CATALOG.find((x) => x.id === '2026-suneung'); c.noAudio = true; selectSet(c.id); }); await p.waitForTimeout(1500);
+  ok(/수면 앱 홍보/.test(await p.textContent('#q-list .q-list-item')), '문항 목록에 소재 표시');
+  await p.evaluate(() => openQuestion(0)); await p.waitForTimeout(500);
+  ok(await p.isVisible('#q-solve') && (await p.$$('#q-choices .lq-choice')).length === 5, '선택지 5개 표시');
+  ok(await p.isVisible('#script-lock') && !(await p.isVisible('#script-text')), '답 고르기 전엔 대본 잠김');
+  // 읽어주기 재생
+  await p.evaluate(() => togglePlay()); await p.waitForFunction(() => !ttsPlaying, null, { timeout: 15000 }).catch(() => {});
+  const spoken = await p.evaluate(() => window.__spoken.length);
+  const nSent = await p.evaluate(() => lqSents.length);
+  ok(spoken === nSent && nSent > 3, '음원 없는 회차: 대본 전체를 읽어줌 (' + spoken + '/' + nSent + '문장)');
+  ok((await p.textContent('#play-btn')).trim() === '▶', '다 읽으면 재생 버튼 원래대로');
+  // 오답 고르기 → 결과·대본 공개·저장
+  await p.click('#q-choices .lq-choice[data-i="1"]'); await p.waitForTimeout(1500);
+  ok(/정답은 ③번/.test(await p.textContent('#q-result')) && /해설 문장/.test(await p.textContent('#q-result')), '오답이면 정답 번호와 해설 표시');
+  ok(await p.isVisible('#script-text') && !(await p.isVisible('#script-lock')), '답을 고르면 대본 열림');
+  const saved = (await getJ('listening/stu_1/2026-suneung')) || {};
+  ok(saved[1] && saved[1].c === 0 && saved[1].p === 1, '풀이 결과 저장 (틀림·고른 번호)');
+  // 다시 열면 푼 상태 유지
+  await p.evaluate(() => { backToSet(); openQuestion(0); }); await p.waitForTimeout(500);
+  ok(await p.evaluate(() => [...document.querySelectorAll('#q-choices .lq-choice')].every((b) => b.disabled)) && await p.isVisible('#q-result'), '다시 열어도 푼 결과 유지');
+  // 선택지 없는 문항: 대본은 가려진 채 시작
+  await p.evaluate(() => openQuestion(1)); await p.waitForTimeout(400);
+  ok(!(await p.isVisible('#q-solve')) && await p.evaluate(() => scriptVisible === false), '선택지 없는 문항은 대본을 가린 채 시작');
+  // 북마크: 로그인 규칙 아래에서 저장·해제
+  await p.evaluate(() => { scriptVisible || toggleScript(); }); await p.waitForTimeout(200);
+  const kw = await p.$('#script-text .keyword');
+  const kwWord = (await kw.textContent()).trim();
+  await kw.dispatchEvent('click'); await p.waitForTimeout(300);
+  await p.dispatchEvent('#bm-toggle-btn', 'click'); await p.waitForTimeout(1500);
+  const bm1 = (await getJ('bookmarks/stu_1')) || {};
+  ok(Object.values(bm1).some((e) => String(e.word).toLowerCase() === kwWord.toLowerCase()), '듣기 단어 북마크 저장 (' + kwWord + ')');
+  await kw.dispatchEvent('click'); await p.waitForTimeout(300);
+  ok(/해제/.test(await p.textContent('#bm-toggle-btn')), '저장된 단어는 해제 버튼으로 표시');
+  await p.dispatchEvent('#bm-toggle-btn', 'click'); await p.waitForTimeout(1500);
+  const bm2 = (await getJ('bookmarks/stu_1')) || {};
+  ok(!Object.values(bm2).some((e) => String(e.word).toLowerCase() === kwWord.toLowerCase()), '듣기 단어 북마크 해제');
+  ok(!p._errs.length, '듣기 화면 오류 없음 ' + p._errs.join('|'));
+}
+
 (async () => {
   if (!SDK || !fs.existsSync(path.join(SDK, 'firebase-app.js'))) { console.error('FIREBASE_SDK_DIR 없음 (tests/run.sh로 실행하세요)'); process.exit(2); }
   browser = await chromium.launch();
@@ -396,6 +454,7 @@ async function mailSuite() {
     await swSuite();
     await srsSuite();
     await mailSuite();
+    await listeningSuite();
   } catch (e) {
     fail++; console.log('FAIL 실행 중 오류: ' + (e && e.stack || e));
   }

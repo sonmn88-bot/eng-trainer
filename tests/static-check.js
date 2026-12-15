@@ -83,5 +83,20 @@ ok(core.every((w) => w[0] && w[1] && /^Day \d+$/.test(w[2])), '수능 핵심 필
 ok(Object.values(weeks).every((n) => n === per), `수능 핵심 필수 주차마다 ${per}개 (${Object.keys(weeks).length}주)`);
 ok(coreInfo.totalWords === core.length, `_index.js totalWords ${coreInfo.totalWords} = ${core.length}`);
 
+// 듣기: 목록의 회차마다 17문항, 선택지 5개·정답·해설, 핵심 표현은 대본에 있는 말
+const lcat = ctx.window.LISTENING_CATALOG || [];
+ok(lcat.length >= 15 && new Set(lcat.map((c) => c.id)).size === lcat.length, `듣기 회차 목록 ${lcat.length}개, id 중복 없음`);
+let lbad = [];
+lcat.forEach((c) => {
+  let m; try { m = JSON.parse(read('data/listening/' + c.metaFile)); } catch (e) { lbad.push(c.id + ' 파일'); return; }
+  if (m.length !== c.total) lbad.push(c.id + ' 문항 수');
+  m.forEach((q) => {
+    const sc = String(q.script || '').toLowerCase();
+    if (!(Array.isArray(q.choices) && q.choices.length === 5 && q.answer >= 1 && q.answer <= 5 && q.explain && q.topic)) lbad.push(c.id + ' ' + q.num + '번 선택지·정답·해설');
+    (q.keyExpressions || []).forEach((k) => { if (!sc.includes(String(k[0]).toLowerCase())) lbad.push(c.id + ' ' + q.num + '번 표현 ' + k[0]); });
+  });
+});
+ok(!lbad.length, '듣기 자료 형식·정답·핵심 표현 ' + lbad.slice(0, 5).join(', '));
+
 console.log(`\n정적 검사: ${fail ? fail + '개 실패' : '모두 통과'}`);
 process.exit(fail ? 1 : 0);

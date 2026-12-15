@@ -35,6 +35,22 @@
 .tts-hint { font-size:11px;color:var(--txt3);margin-bottom:.5rem; }
 .sub-tab-btn { flex:1;padding:7px;text-align:center;border:1px solid var(--bdr);background:var(--sur2);border-radius:var(--rs);cursor:pointer;font-size:11px;font-family:var(--font-body);font-weight:500;color:var(--txt2);transition:all .15s; }
 .sub-tab-btn.active { background:var(--gold-bg);border-color:var(--gold-bdr);color:var(--gold);font-weight:600; }
+/* 문제 풀기 */
+.lq-choices { display:flex;flex-direction:column;gap:8px; }
+.lq-choice { display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;padding:12px;border:1px solid var(--bdr);background:var(--sur);border-radius:var(--rs);font-size:14px;line-height:1.5;color:var(--txt);font-family:var(--font-body);cursor:pointer; }
+.lq-choice:disabled { cursor:default; }
+.lq-choice .lq-n { flex-shrink:0;width:24px;height:24px;border-radius:50%;background:var(--sur2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--txt2); }
+.lq-choice.correct { border-color:var(--grn);background:var(--grn-bg); }
+.lq-choice.correct .lq-n { background:var(--grn);color:#fff; }
+.lq-choice.wrong { border-color:var(--red);background:var(--red-bg,rgba(220,38,38,.08)); }
+.lq-choice.wrong .lq-n { background:var(--red);color:#fff; }
+.lq-result { margin-top:12px;padding:12px;border-radius:var(--rs);background:var(--sur2);font-size:13px;line-height:1.6;color:var(--txt); }
+.lq-result b { display:block;margin-bottom:4px;font-size:14px; }
+.lq-lock { text-align:center;padding:24px 12px;border:1px dashed var(--bdr);border-radius:var(--rs);color:var(--txt2);font-size:13px;line-height:1.6; }
+.lq-lock button { margin-top:12px; }
+.q-list-item .q-text { font-size:13px;color:var(--txt);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.q-num.wrong { background:var(--red-bg,rgba(220,38,38,.08));color:var(--red); }
+#view-set, #view-question { padding-bottom:72px; }
 </style>
 </head>
 <body>
@@ -119,6 +135,12 @@
     </div>
   </div>
 
+  <div class="card card-sm" id="q-solve" style="display:none;margin-top:12px;margin-bottom:12px">
+    <p class="sec-title mb-35">답 고르기</p>
+    <div class="lq-choices" id="q-choices"></div>
+    <div class="lq-result" id="q-result" style="display:none"></div>
+  </div>
+
   <div class="sub-tab">
     <button class="sub-tab-btn active" id="stab-script" onclick="switchTab('script')">📄 스크립트</button>
     <button class="sub-tab-btn" id="stab-keywords" onclick="switchTab('keywords')">📚 단어</button>
@@ -130,6 +152,7 @@
       <p class="sec-title m-0">스크립트</p>
       <button class="btn btn-ghost btn-sm" id="script-toggle" onclick="toggleScript()">숨기기</button>
     </div>
+    <div class="lq-lock" id="script-lock" style="display:none">먼저 듣고 답을 골라 보세요.<br>답을 고르면 대본이 열려요.<br><button class="btn btn-ghost btn-sm" onclick="unlockScript()">그냥 대본 보기</button></div>
     <div class="script-panel" id="script-text"></div>
   </div>
   <div id="tab-keywords" style="display:none">
@@ -207,11 +230,13 @@ function goBack() {
     showView('library');
     document.getElementById('back-btn').textContent = '← 홈';
     audio.pause();
+    stopTts();
   }
 }
 
 function backToSet() {
   audio.pause();
+  stopTts();
   showView('set');
   document.getElementById('back-btn').textContent = '← 목록';
   renderQList();
@@ -282,11 +307,12 @@ async function selectSet(setId) {
 
   var done = Object.values(progress).filter(Boolean).length;
   var pct = Math.round(done / questions.length * 100);
+  var solved = lqSolvedStats();
   document.getElementById('set-info-card').innerHTML =
     '<div style="display:flex;align-items:center;gap:12px;margin-bottom:.875rem">' +
     '<span style="font-size:28px">' + currentSetInfo.icon + '</span>' +
     '<div><div style="font-size:15px;font-weight:600">' + currentSetInfo.name + '</div>' +
-    '<div style="font-size:11px;color:var(--txt2)">' + currentSetInfo.subname + '</div></div>' +
+    '<div style="font-size:11px;color:var(--txt2)">' + currentSetInfo.subname + (solved.n ? ' · 맞힘 ' + solved.ok + '/' + solved.n : '') + (currentSetInfo.noAudio ? ' · 읽어주기' : '') + '</div></div>' +
     '<span class="badge b-gold" style="margin-left:auto">' + done + '/' + questions.length + '</span>' +
     '</div>' +
     '<div class="prog-track"><div class="prog-fill" style="width:' + pct + '%"></div></div>';
@@ -302,14 +328,16 @@ function renderQList() {
   var html = '';
   for (var i = 0; i < questions.length; i++) {
     var q = questions[i];
-    var isDone = !!progress[q.num];
+    var pv = progress[q.num];
+    var isDone = !!pv;
+    var isWrong = pv && typeof pv === 'object' && pv.c === 0;
     var diffColor = q.difficulty === '하' ? 'var(--grn)' : q.difficulty === '중' ? 'var(--amb)' : 'var(--red)';
     var numStr = String(q.num).padStart(2, '0');
-    var qShort = q.question.slice(0, 30);
-    var numClass = 'q-num' + (isDone ? ' done' : '');
+    var qShort = q.topic || q.question.replace(/^(대화를|다음을|다음 상황 설명을|다음 표를 보면서 대화를)\s*듣고,?\s*/, '');
+    var numClass = 'q-num' + (isWrong ? ' wrong' : isDone ? ' done' : '');
     html += '<div class="q-list-item" onclick="openQuestion(' + i + ')">' +
       '<span class="' + numClass + '">' + numStr + '</span>' +
-      '<span style="font-size:13px;color:var(--txt);flex:1">' + qShort + '…</span>' +
+      '<span class="q-text">' + qShort + '</span>' +
       '<span class="q-type-badge" style="background:var(--sur3);color:var(--txt2)">' + q.type + '</span>' +
       '<span class="q-diff" style="color:' + diffColor + '">' + q.difficulty + '</span>' +
       '</div>';
@@ -318,6 +346,9 @@ function renderQList() {
 }
 
 async function openQuestion(idx) {
+  stopTts();
+  ttsIdx = 0;
+  ttsMode = !!(currentSetInfo && currentSetInfo.noAudio);
   currentQIdx = idx;
   var q = questions[idx];
   showView('question');
@@ -359,13 +390,19 @@ async function openQuestion(idx) {
   // 오디오
   var fileNum = String(q.num).padStart(2, '0');
   // jsDelivr CDN - iOS Safari 완벽 호환
-  audio.src = 'https://pub-01b22b967750499fbe6e99725c749e93.r2.dev/' + currentSetInfo.audioDir + '/' + fileNum + '.mp3';
+  if (ttsMode) audio.removeAttribute('src');
+  else audio.src = 'https://pub-01b22b967750499fbe6e99725c749e93.r2.dev/' + currentSetInfo.audioDir + '/' + fileNum + '.mp3';
   audio.playbackRate = 1.0;
   document.getElementById('play-btn').textContent = '▶';
+  document.getElementById('audio-fill').style.width = '0%';
+  document.getElementById('time-cur').textContent = '0:00';
+  document.getElementById('time-dur').textContent = '0:00';
 
   // 스크립트
   renderScript(q);
   switchTab('script');
+  setupSolve(q);
+  if (ttsMode) lqTtsProgress();
 }
 
 function renderScript(q) {
@@ -412,7 +449,7 @@ function renderScript(q) {
       var en = q.keyExpressions[i][0];
       var escaped = en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       var re = new RegExp('(' + escaped + ')', 'gi');
-      text = text.replace(re, '<span class="keyword" onclick="event.stopPropagation();speakText(this.textContent)" data-en="' + en + '" data-ko="' + (q.keyExpressions[i][1]||'') + '">$1</span>');
+      text = text.replace(re, '<span class="keyword" data-en="' + en + '" data-ko="' + (q.keyExpressions[i][1]||'') + '">$1</span>');
     }
     return text;
   }
@@ -438,6 +475,7 @@ function renderScript(q) {
     }
   }
 
+  lqSents = sentences;
   document.getElementById('script-text').innerHTML = htmlStr;
   // 클릭 이벤트를 addEventListener로 등록 (onclick 속성 따옴표 문제 해결)
   document.querySelectorAll('#script-text .sentence').forEach(function(el) {
@@ -483,6 +521,7 @@ function speakSentence(el, text) {
 
 function speakText(text, onend) {
   if (!window.speechSynthesis) return;
+  if (ttsPlaying) stopTts();
   window.speechSynthesis.cancel();
   var u = new SpeechSynthesisUtterance(text);
   u.lang = 'en-US';
@@ -556,12 +595,20 @@ audio.addEventListener('ended', function() {
 });
 
 function togglePlay() {
+  if (ttsMode) { ttsToggle(); return; }
   if (audio.paused) {
     var playPromise = audio.play();
     if (playPromise !== undefined) {
       playPromise.then(function() {
         document.getElementById('play-btn').textContent = '⏸';
       }).catch(function(err) {
+        // 음원 파일이 없으면 읽어주기로 대신 재생
+        if ((err && err.name === 'NotSupportedError') || audio.error) {
+          ttsMode = true;
+          showBmToast('음원이 없어서 읽어주기로 들려줄게요');
+          ttsToggle();
+          return;
+        }
         // 자동재생 차단 - 사용자 인터랙션 필요
         console.warn('재생 오류:', err);
         document.getElementById('play-btn').textContent = '▶';
@@ -576,6 +623,7 @@ function togglePlay() {
   }
 }
 function seekRel(sec) {
+  if (ttsMode) { ttsSeek(sec > 0 ? 1 : -1); return; }
   audio.currentTime = Math.max(0, Math.min(audio.duration || 0, audio.currentTime + sec));
 }
 function seekAudio(e) {
@@ -584,6 +632,7 @@ function seekAudio(e) {
 }
 function setSpeed(rate) {
   audio.playbackRate = rate;
+  ttsRate = rate;
   // 🎵 음원 속도 버튼만 active (첫 번째 speed-row)
   var rows = document.querySelectorAll('.speed-row');
   if (rows[0]) rows[0].querySelectorAll('.speed-btn').forEach(function(b) {
@@ -599,10 +648,11 @@ function setTtsRate(rate) {
   });
 }
 
-async function markDone() {
+async function markDone(val) {
   var q = questions[currentQIdx];
-  progress[q.num] = true;
-  try { await DB.saveListeningProgress(STU_ID, currentSetInfo.id, q.num, true); } catch(e) { console.warn('저장 실패', e); }
+  var v = (val === undefined) ? (progress[q.num] || true) : val;
+  progress[q.num] = v;
+  try { await DB.saveListeningProgress(STU_ID, currentSetInfo.id, q.num, v); } catch(e) { console.warn('저장 실패', e); }
 
   var btn = document.getElementById('done-btn');
   btn.textContent = '✓ 완료됨';
@@ -743,6 +793,154 @@ function nextQuestion() {
   else backToSet();
 }
 
+// ── 문제 풀기 ─────────────────────────────────
+var CIRCLED = ['①','②','③','④','⑤'];
+function lqSolvedStats() {
+  var n = 0, ok = 0;
+  Object.keys(progress || {}).forEach(function(k) {
+    var v = progress[k];
+    if (v && typeof v === 'object' && (v.c === 0 || v.c === 1)) { n++; if (v.c === 1) ok++; }
+  });
+  return { n: n, ok: ok };
+}
+function setupSolve(q) {
+  var box = document.getElementById('q-solve');
+  var has = q.choices && q.choices.length && q.answer;
+  var pv = progress[q.num];
+  var answered = pv && typeof pv === 'object' && typeof pv.p === 'number';
+  // 대본 보임 상태 초기화 (이전 문항에서 가린 상태가 남지 않게)
+  var st = document.getElementById('script-text');
+  st.style.opacity = '1'; st.style.filter = 'none'; scriptVisible = true;
+  document.getElementById('script-toggle').textContent = '숨기기';
+  if (!has) {
+    box.style.display = 'none';
+    // 선택지 없는 문항: 처음엔 대본을 가려 두고 듣기부터
+    lockScript(false);
+    if (!pv) toggleScript();
+    return;
+  }
+  box.style.display = 'block';
+  var html = '';
+  for (var i = 0; i < q.choices.length; i++) {
+    html += '<button class="lq-choice" data-i="' + (i + 1) + '" onclick="pickChoice(' + (i + 1) + ')"><span class="lq-n">' + (i + 1) + '</span><span>' + escHtmlL(q.choices[i]) + '</span></button>';
+  }
+  document.getElementById('q-choices').innerHTML = html;
+  document.getElementById('q-result').style.display = 'none';
+  if (answered) showSolveResult(q, pv.p);
+  else lockScript(true);
+}
+function escHtmlL(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function lockScript(on) {
+  document.getElementById('script-lock').style.display = on ? 'block' : 'none';
+  document.getElementById('script-text').style.display = on ? 'none' : 'block';
+  document.getElementById('script-toggle').style.display = on ? 'none' : '';
+}
+function unlockScript() {
+  lockScript(false);
+  if (!scriptVisible) toggleScript();
+}
+function showSolveResult(q, picked) {
+  var ok = picked === q.answer;
+  document.querySelectorAll('#q-choices .lq-choice').forEach(function(b) {
+    var i = parseInt(b.dataset.i, 10);
+    b.disabled = true;
+    b.classList.toggle('correct', i === q.answer);
+    b.classList.toggle('wrong', i === picked && !ok);
+  });
+  var r = document.getElementById('q-result');
+  r.innerHTML = '<b style="color:' + (ok ? 'var(--grn)' : 'var(--red)') + '">' + (ok ? '정답이에요' : '정답은 ' + CIRCLED[q.answer - 1] + '번이에요') + '</b>' + (q.explain ? escHtmlL(q.explain) : '');
+  r.style.display = 'block';
+  unlockScript();
+}
+async function pickChoice(i) {
+  var q = questions[currentQIdx];
+  var pv = progress[q.num];
+  if (pv && typeof pv === 'object' && typeof pv.p === 'number') return;
+  showSolveResult(q, i);
+  await markDone({ c: i === q.answer ? 1 : 0, p: i, at: Date.now() });
+}
+
+// ── 음원 없을 때 읽어주기 (남녀 목소리 나눔) ─────────────
+var ttsMode = false, ttsPlaying = false, ttsIdx = 0, ttsToken = 0, lqSents = [];
+function lqVoices() {
+  var vs = (window.speechSynthesis && window.speechSynthesis.getVoices() || []).filter(function(v) { return /^en(-|_)/i.test(v.lang); });
+  var fem = /samantha|karen|victoria|zira|moira|tessa|fiona|allison|ava|susan|serena|female|google us english|jenny|aria/i;
+  var mal = /alex|daniel|fred|david|mark|aaron|tom|guy|male|google uk english male|rishi|oliver/i;
+  var us = vs.filter(function(v) { return /en(-|_)US/i.test(v.lang); });
+  var pool = us.length ? us.concat(vs) : vs;
+  var W = null, M = null;
+  pool.forEach(function(v) { if (!W && fem.test(v.name) && !/male/i.test(v.name.replace(/female/i, ''))) W = v; if (!M && mal.test(v.name) && !/female/i.test(v.name)) M = v; });
+  var d = pool[0] || null;
+  return { W: W || d, M: M || d, def: d };
+}
+function lqTtsProgress() {
+  var n = lqSents.length || 1;
+  document.getElementById('audio-fill').style.width = Math.round(ttsIdx / n * 100) + '%';
+  document.getElementById('time-cur').textContent = Math.min(ttsIdx + 1, n) + '문장';
+  document.getElementById('time-dur').textContent = n + '문장';
+}
+function lqMarkSpeaking(idx) {
+  document.querySelectorAll('#script-text .sentence.speaking').forEach(function(el) { el.classList.remove('speaking'); });
+  if (idx < 0) return;
+  var el = document.querySelector('#script-text .sentence[data-idx="' + idx + '"]');
+  if (el) el.classList.add('speaking');
+}
+function stopTts() {
+  ttsToken++;
+  if (ttsPlaying && window.speechSynthesis) window.speechSynthesis.cancel();
+  ttsPlaying = false;
+  lqMarkSpeaking(-1);
+  var b = document.getElementById('play-btn');
+  if (b && ttsMode) b.textContent = '▶';
+}
+function ttsToggle() {
+  if (!window.speechSynthesis) { showBmToast('이 기기는 읽어주기를 지원하지 않아요'); return; }
+  if (ttsPlaying) { stopTts(); return; }
+  if (ttsIdx >= lqSents.length) ttsIdx = 0;
+  window.speechSynthesis.cancel();
+  ttsPlaying = true;
+  document.getElementById('play-btn').textContent = '⏸';
+  var token = ++ttsToken;
+  lqSpeakFrom(token);
+}
+function lqSpeakFrom(token) {
+  if (token !== ttsToken || !ttsPlaying) return;
+  if (ttsIdx >= lqSents.length) {
+    ttsPlaying = false; lqMarkSpeaking(-1);
+    document.getElementById('play-btn').textContent = '▶';
+    document.getElementById('audio-fill').style.width = '100%';
+    return;
+  }
+  var s = lqSents[ttsIdx];
+  var vs = lqVoices();
+  var u = new SpeechSynthesisUtterance(s.tts || s.text);
+  u.lang = 'en-US';
+  u.rate = ttsRate;
+  var v = s.speaker === 'W' ? vs.W : s.speaker === 'M' ? vs.M : vs.def;
+  if (v) u.voice = v;
+  // 남녀 목소리가 같으면 높낮이로 구분
+  u.pitch = (vs.W === vs.M && s.speaker) ? (s.speaker === 'W' ? 1.2 : 0.8) : 1.0;
+  lqTtsProgress();
+  lqMarkSpeaking(ttsIdx);
+  var prevSpk = s.speaker;
+  u.onend = function() {
+    if (token !== ttsToken) return;
+    ttsIdx++;
+    var next = lqSents[ttsIdx];
+    setTimeout(function() { lqSpeakFrom(token); }, next && next.speaker !== prevSpk ? 350 : 120);
+  };
+  window.speechSynthesis.speak(u);
+}
+function ttsSeek(d) {
+  var playing = ttsPlaying;
+  stopTts();
+  ttsIdx = Math.max(0, Math.min(lqSents.length - 1, ttsIdx + d));
+  lqTtsProgress();
+  if (playing) ttsToggle();
+}
+
 initLibrary();
 
 // ── 리스닝 북마크 ────────────────────────────────
@@ -750,29 +948,44 @@ var listeningBookmarks = {}; // word → {word, ko}
 
 async function loadListeningBookmarks() {
   try {
-    var stuId = new URLSearchParams(location.search).get('stu') || 'guest';
-    var res = await fetch('https://eng-trainer-65cac-default-rtdb.firebaseio.com/bookmarks/' + stuId + '.json');
-    var data = await res.json();
-    listeningBookmarks = data || {};
+    listeningBookmarks = {};
+    if (STU_ID === 'guest') return;
+    var data = await DB.getBookmarks(STU_ID) || {};
+    // 북마크 키는 소문자 기준 (단어 화면과 같은 규칙)
+    Object.keys(data).forEach(function(k) {
+      var e = data[k] || {};
+      var lw = String(e.word || k).toLowerCase();
+      if (!listeningBookmarks[lw]) listeningBookmarks[lw] = { word: e.word || k, ko: e.ko || '', _keys: [] };
+      listeningBookmarks[lw]._keys.push(k);
+    });
   } catch(e) { listeningBookmarks = {}; }
 }
 
 async function toggleListeningBookmark(word, ko) {
   try {
-    var stuId = new URLSearchParams(location.search).get('stu') || 'guest';
-    if (stuId === 'guest') { showBmToast('로그인 후 북마크를 사용할 수 있어요'); return false; }
-    var url = 'https://eng-trainer-65cac-default-rtdb.firebaseio.com/bookmarks/' + stuId + '/' + word + '.json';
-    if (listeningBookmarks[word]) {
-      await fetch(url, { method: 'DELETE' });
-      delete listeningBookmarks[word];
+    if (STU_ID === 'guest') { showBmToast('로그인 후 북마크를 사용할 수 있어요'); return null; }
+    var lw = String(word).toLowerCase();
+    var entry = listeningBookmarks[lw];
+    if (entry) {
+      // 전체 북마크(대소문자 다른 키 포함)와 폴더 안 같은 단어를 함께 제거
+      var keys = [DB._bk(word), DB._bk(lw)].concat(entry._keys || []).filter(function(k, i, a) { return k && a.indexOf(k) === i; });
+      var refs = [];
+      try {
+        var folders = await DB.getFolders(STU_ID) || {};
+        Object.keys(folders).forEach(function(fid) {
+          var ws = (folders[fid] && folders[fid].words) || {};
+          Object.keys(ws).forEach(function(k) { if (String((ws[k] || {}).word || '').toLowerCase() === lw) refs.push({ fid: fid, key: k }); });
+        });
+      } catch (e2) {}
+      await DB.unbookmarkEverywhere(STU_ID, keys, refs);
+      delete listeningBookmarks[lw];
       return false;
     } else {
-      var payload = { word: word, ko: ko, addedAt: Date.now() };
-      await fetch(url, { method: 'PUT', body: JSON.stringify(payload), headers: {'Content-Type':'application/json'} });
-      listeningBookmarks[word] = payload;
+      await DB.saveBookmark(STU_ID, word, ko || '');
+      listeningBookmarks[lw] = { word: word, ko: ko || '', _keys: [DB._bk(lw)] };
       return true;
     }
-  } catch(e) { return null; }
+  } catch(e) { console.warn('북마크 저장 실패', e); return null; }
 }
 
 function showListeningBookmarkPopup(el, word, ko) {
@@ -780,7 +993,7 @@ function showListeningBookmarkPopup(el, word, ko) {
   var old = document.getElementById('bm-popup');
   if (old) old.remove();
 
-  var isBm = !!listeningBookmarks[word];
+  var isBm = !!listeningBookmarks[String(word).toLowerCase()];
   var popup = document.createElement('div');
   popup.id = 'bm-popup';
   popup.style.cssText = 'position:fixed;z-index:9999;background:var(--sur);border:1px solid var(--bdr);border-radius:var(--rs);padding:.75rem;box-shadow:0 4px 16px rgba(0,0,0,.2);min-width:160px;max-width:240px';
@@ -807,6 +1020,7 @@ function showListeningBookmarkPopup(el, word, ko) {
     popup.remove();
     if (added === true) showBmToast('⭐ 북마크에 추가됐어요');
     else if (added === false) showBmToast('☆ 북마크에서 제거됐어요');
+    else if (STU_ID !== 'guest') showBmToast('저장하지 못했어요. 다시 눌러 주세요');
   });
 
   // 외부 클릭 시 닫기

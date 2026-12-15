@@ -1,0 +1,563 @@
+[
+ {
+  "num": 1,
+  "type": "목적",
+  "difficulty": "하",
+  "speakers": "W",
+  "topic": "자선 축구 자원봉사",
+  "question": "다음을 듣고, 여자가 하는 말의 목적으로 가장 적절한 것을 고르시오.",
+  "script": "W: Hello, Timberglade High School students. This is your P.E. teacher, Ms. Larsen. I’d like to announce that we’re looking for volunteers to help with the charity soccer match next month. As you know, our best players will compete against our graduates at Ebanwood Stadium. Volunteers will show the audience to their seats and tidy up after the match. All the money from the ticket sales will get donated to the local children’s hospital. This will be a great opportunity to get involved in helping children. Please don’t hesitate to apply for this volunteer work at our charity soccer match. For more information, you can check the school website. Thank you.",
+  "choices": [
+   "축구 경기장 사용 수칙을 설명하려고",
+   "지역 아동 병원의 개원을 홍보하려고",
+   "자선 축구 경기의 변경된 일정을 공지하려고",
+   "축구 경기 티켓의 구매 사이트를 소개하려고",
+   "자선 축구 경기 자원봉사자 모집을 안내하려고"
+  ],
+  "answer": 5,
+  "explain": "'we’re looking for volunteers to help with the charity soccer match'라고 하므로 ⑤가 목적이다.",
+  "keyExpressions": [
+   [
+    "charity",
+    "자선"
+   ],
+   [
+    "compete against",
+    "~와 겨루다"
+   ],
+   [
+    "get involved in",
+    "~에 참여하다"
+   ]
+  ],
+  "tip": "🎯 목적 유형: 'I’d like to announce that ~' 뒤가 목적이다. 티켓 판매·아동 병원은 세부 정보일 뿐이다."
+ },
+ {
+  "num": 2,
+  "type": "의견",
+  "difficulty": "하",
+  "speakers": "M/W",
+  "topic": "말 끊지 않기",
+  "question": "대화를 듣고, 남자의 의견으로 가장 적절한 것을 고르시오.",
+  "script": "M: Ellie, you seem down. What’s on your mind?\nW: Well, Dad, Tiffany and I got into an argument at school.\nM: You two are so close. What happened?\nW: During our student council meeting, she was taking too long to make her point, so I had to jump in to finish her sentence.\nM: Oh, no. You shouldn’t interrupt someone when they’re in the middle of speaking.\nW: I know. But she kept talking about so many details.\nM: Still, that’s not polite. How would you feel if you were her?\nW: I’d probably be upset.\nM: Exactly. That’s why when somebody’s talking, you shouldn’t cut them off.\nW: You’re right. I guess I didn’t see things from her point of view.\nM: So, how about letting others finish what they’re saying next time?\nW: Okay. Thanks, Dad. I’ll apologize to her tomorrow.",
+  "choices": [
+   "상대방이 말할 때는 말을 끊지 말아야 한다.",
+   "회의 발언은 주제에서 벗어나지 않아야 한다.",
+   "적절한 제스처는 대화의 전달력을 높일 수 있다.",
+   "회의를 진행할 때는 개인적인 감정을 배제해야 한다.",
+   "자신의 의견을 주장할 때는 충분한 근거를 들어야 한다."
+  ],
+  "answer": 1,
+  "explain": "아빠가 남이 말할 때 끼어들거나 말을 끊지 말라고 반복하므로 ①이 남자의 의견이다.",
+  "keyExpressions": [
+   [
+    "got into an argument",
+    "말다툼을 했다"
+   ],
+   [
+    "interrupt",
+    "(말을) 가로막다"
+   ],
+   [
+    "cut them off",
+    "그들의 말을 끊다"
+   ]
+  ],
+  "tip": "🎯 의견 유형: 'You shouldn’t interrupt', 'you shouldn’t cut them off'처럼 should 문장이 의견이다."
+ },
+ {
+  "num": 3,
+  "type": "요지",
+  "difficulty": "하",
+  "speakers": "W",
+  "topic": "수면 안대 효과",
+  "question": "다음을 듣고, 여자가 하는 말의 요지로 가장 적절한 것을 고르시오.",
+  "script": "W: Hello, listeners. This is Dr. Graham’s One-minute Health Tips. Getting a good night’s sleep is important for your health. But recently, more and more people are experiencing trouble falling asleep. If that’s your case, wearing an eye mask for sleeping can help you fall asleep. If your room doesn’t get dark enough, it’ll be difficult to fall asleep. This is because light interferes with the release of the hormone that makes you sleepy. An eye mask can block the light, which makes it easier for you to fall asleep. Why not try one tonight? I’ll be back with more tips next time!",
+  "choices": [
+   "일정한 실내 온도 유지는 건강에 중요한 역할을 한다.",
+   "충분한 햇빛 노출은 수면 호르몬 분비를 촉진한다.",
+   "정서 안정을 위해서는 양질의 수면이 필요하다.",
+   "수면 안대를 착용하면 잠드는 데 도움이 될 수 있다.",
+   "적당한 밝기의 조명은 일의 능률을 향상시킬 수 있다."
+  ],
+  "answer": 4,
+  "explain": "'wearing an eye mask for sleeping can help you fall asleep'이라 하므로 ④가 요지다.",
+  "keyExpressions": [
+   [
+    "fall asleep",
+    "잠들다"
+   ],
+   [
+    "interferes with",
+    "~을 방해하다"
+   ],
+   [
+    "release",
+    "분비, 방출"
+   ]
+  ],
+  "tip": "🎯 요지 유형: 'If that’s your case,' 뒤에 해결책이 요지로 나온다. 햇빛·호르몬은 이유 설명이다."
+ },
+ {
+  "num": 4,
+  "type": "그림",
+  "difficulty": "중",
+  "speakers": "M/W",
+  "topic": "캠핑용품 매장 꾸미기",
+  "question": "대화를 듣고, 그림에서 대화의 내용과 일치하지 않는 것을 고르시오.",
+  "script": "M: Ms. Blake, I’ve finished decorating the camping gear section to look like a campsite.\nW: Thanks, Chris. It’s much nicer than what’s represented in our sales plan. I like that banner on the wall.\nM: I think it’ll attract our customers’ attention. And I set up the cone-shaped tent as you suggested before.\nW: Good. That Native American-style tent is quite popular these days.\nM: Yes, it is. Also, the backpack next to the box is currently our best-selling item.\nW: That’s true. I love its design. Oh, those two chairs look comfortable. I’d like to sit on one of them and make myself some coffee.\nM: Me, too. And isn’t that striped tablecloth really eye-catching?\nW: It certainly is. Everything looks really good. You did an excellent job!",
+  "choices": [
+   "그림 ①",
+   "그림 ②",
+   "그림 ③",
+   "그림 ④",
+   "그림 ⑤"
+  ],
+  "answer": 3,
+  "explain": "대화 순서상 ③은 '상자 옆의 배낭'인데 그림의 배낭 위치가 이와 다르다.",
+  "keyExpressions": [
+   [
+    "camping gear",
+    "캠핑 장비"
+   ],
+   [
+    "best-selling",
+    "가장 잘 팔리는"
+   ],
+   [
+    "eye-catching",
+    "눈길을 끄는"
+   ]
+  ],
+  "tip": "🎯 그림 유형: cone-shaped, next to the box, two chairs, striped 같은 모양·위치·개수를 그림과 대조하자."
+ },
+ {
+  "num": 5,
+  "type": "할일",
+  "difficulty": "하",
+  "speakers": "W/M",
+  "topic": "신입 환영 파티 준비",
+  "question": "대화를 듣고, 여자가 할 일로 가장 적절한 것을 고르시오.",
+  "script": "W: Oliver, I’m so excited about the party for the new members of our tennis club this Friday.\nM: Me, too. Let’s go through the to-do list. I want it to be perfect.\nW: Agreed. Did you reserve the Mexican restaurant downtown for the party?\nM: Yes, I did. The restaurant is spacious, so it’s perfect for a party like ours.\nW: Plus, the food there is terrific. And you prepared gifts for the new members, right?\nM: Yeah, they’re in my car. Did you remind the members about the party?\nW: I’ve just sent a text message to everyone.\nM: Great. What about the tennis competition schedule? Have you printed it out?\nW: Oh, I almost forgot. I’ll do it tonight. Um, is the music ready?\nM: Uh-huh. I made a playlist last night.\nW: That’s great. I think we’re good to go!",
+  "choices": [
+   "신입 회원 선물 준비하기",
+   "대회 일정 인쇄하기",
+   "음악 재생 목록 만들기",
+   "식당 예약하기",
+   "문자 메시지 보내기"
+  ],
+  "answer": 2,
+  "explain": "대회 일정을 인쇄했냐는 말에 여자가 'I’ll do it tonight.'이라고 하므로 ②다.",
+  "keyExpressions": [
+   [
+    "go through",
+    "검토하다"
+   ],
+   [
+    "spacious",
+    "널찍한"
+   ],
+   [
+    "remind",
+    "상기시키다"
+   ]
+  ],
+  "tip": "🎯 할일 유형: 'I almost forgot.' 뒤 'I’ll do it tonight.'이 정답이다. 문자 보내기(⑤)는 이미 한 일."
+ },
+ {
+  "num": 6,
+  "type": "금액",
+  "difficulty": "중",
+  "speakers": "W/M",
+  "topic": "크리스마스 선물 구매",
+  "question": "대화를 듣고, 남자가 지불할 금액을 고르시오.",
+  "script": "W: Welcome to Jamie’s Gift Shop! What can I do for you?\nM: Hi. I need to get Christmas gifts for my friends. Is there anything you can recommend?\nW: Sure. How about this photo tumbler? You can insert a picture of your friends into the tumbler to decorate it.\nM: Ooh, my friends will love it. How much is it?\nW: It’s $30.\nM: It seems a bit pricey, but I like it. I’ll take two of them.\nW: Okay. Anything else?\nM: These Christmas key chains look cute. Oh, they’re $5 each.\nW: Yes. They’re only available this month.\nM: Are they? I’ll take four then. I think that’s all.\nW: So, that’s two tumblers and four key chains.\nM: That’s right.\nW: And you get 10% off the total cost for our Christmas promotion.\nM: Great. Here’s my credit card.",
+  "choices": [
+   "$63",
+   "$70",
+   "$72",
+   "$78",
+   "$80"
+  ],
+  "answer": 3,
+  "explain": "텀블러 $30×2 = $60, 키링 $5×4 = $20으로 $80, 10% 할인해 $72이다.",
+  "keyExpressions": [
+   [
+    "insert",
+    "넣다, 끼우다"
+   ],
+   [
+    "pricey",
+    "값비싼"
+   ],
+   [
+    "promotion",
+    "판촉 행사"
+   ]
+  ],
+  "tip": "🎯 금액 유형: 수량(두 개, 네 개)을 적고 마지막 'You get 10% off the total cost'를 적용하자."
+ },
+ {
+  "num": 7,
+  "type": "이유",
+  "difficulty": "하",
+  "speakers": "W/M",
+  "topic": "점심 후 산책 불가",
+  "question": "대화를 듣고, 여자가 산책을 할 수 없는 이유를 고르시오.",
+  "script": "W: It was nice having lunch outside the office.\nM: Yes. It feels so good now that fall is in the air. Shall we take a walk as usual before going back to the office?\nW: I’d love to, but I can’t today.\nM: Is it too cold? Your jacket does look thin.\nW: No, I’m okay. This jacket is warmer than it looks.\nM: Then, are your allergy symptoms bothering you again?\nW: Not really. I had a runny nose, but I’ve already seen a doctor. It’s okay now.\nM: So, why not today?\nW: Actually, I need to visit the police station. I got a text message saying that my new driver’s license is ready.\nM: I see. Then I’ll just go back to prepare for the afternoon meeting.\nW: Okay. See you at the office.",
+  "choices": [
+   "얇은 재킷을 입어서",
+   "회의 준비를 해야 해서",
+   "알레르기 증상이 심해서",
+   "경찰서에 방문해야 해서",
+   "병원 진료를 받아야 해서"
+  ],
+  "answer": 4,
+  "explain": "여자가 'I need to visit the police station.'이라 하며 면허증을 찾으러 가므로 ④가 이유다.",
+  "keyExpressions": [
+   [
+    "symptoms",
+    "증상"
+   ],
+   [
+    "runny nose",
+    "콧물"
+   ],
+   [
+    "driver’s license",
+    "운전면허증"
+   ]
+  ],
+  "tip": "🎯 이유 유형: 추위·알레르기는 남자의 추측이고 여자가 부정한다. 'Actually' 뒤가 진짜 이유다."
+ },
+ {
+  "num": 8,
+  "type": "언급",
+  "difficulty": "하",
+  "speakers": "W/M",
+  "topic": "연극 단체 관람 예약",
+  "question": "대화를 듣고, 남자가 예약할 연극 공연에 관해 언급되지 않은 것을 고르시오.",
+  "script": "[Telephone rings.]\nW: Jason Theater. How may I help you?\nM: Hi, this is William Parker from Breezeville Senior Center.\nW: Oh, Mr. Parker. You called yesterday about bringing your seniors to see the play.\nM: Yes. Before I book, I’d like to double check the title. It’s The Shiny Moments, right?\nW: That’s right. Have you decided on the date?\nM: Yes. Could I reserve seats for 25 people on December 27th?\nW: Absolutely. But in that case, you’ll need to pay today.\nM: Okay. You said admission tickets for seniors are $30 each.\nW: That’s correct. I’ll send you the link for the payment.\nM: Thank you. I’ll pay tonight.\nW: That’ll be fine. The play starts at 3 p.m., but please come 30 minutes early.\nM: No problem. See you then.",
+  "choices": [
+   "제목",
+   "날짜",
+   "출연자",
+   "입장료",
+   "시작 시각"
+  ],
+  "answer": 3,
+  "explain": "제목·날짜(12월 27일)·입장료($30)·시작 시각(오후 3시)은 나오지만 출연자는 없다.",
+  "keyExpressions": [
+   [
+    "double check",
+    "재확인하다"
+   ],
+   [
+    "reserve",
+    "예약하다"
+   ],
+   [
+    "admission tickets",
+    "입장권"
+   ]
+  ],
+  "tip": "🎯 언급 유형: 'the title', 'December 27th', '$30', '3 p.m.'을 들으며 지우자. 25명은 인원수일 뿐이다."
+ },
+ {
+  "num": 9,
+  "type": "내용일치",
+  "difficulty": "하",
+  "speakers": "M",
+  "topic": "영화 촬영지 도보 투어",
+  "question": "Golden Palette Walking Tour에 관한 다음 내용을 듣고, 일치하지 않는 것을 고르시오.",
+  "script": "M: Hello, viewers. Are you looking for an interesting experience? How about joining the Golden Palette Walking Tour? You’ll get the chance to see some of the famous filming sites from the movie Golden Palette. This tour runs every day in November. It’s a three-hour walking tour with one of our professional guides. Also, brochures are provided for free, and you can find additional information about the filming sites there. The tour begins at 10:30 a.m. and takes you to six locations from the movie. The starting point is at the north gate of Central Studio. The price for this tour is $40 per person. All participants will receive a postcard as a gift. Book it now on our website!",
+  "choices": [
+   "11월에 매일 진행된다.",
+   "안내 책자가 무료로 제공된다.",
+   "오전 10시 30분에 시작한다.",
+   "출발 지점은 Central Studio의 남쪽 문이다.",
+   "참가자 전원은 선물을 받을 것이다."
+  ],
+  "answer": 4,
+  "explain": "'The starting point is at the north gate of Central Studio.'이므로 남쪽 문이라는 ④가 틀리다.",
+  "keyExpressions": [
+   [
+    "filming sites",
+    "촬영지"
+   ],
+   [
+    "professional guides",
+    "전문 가이드"
+   ],
+   [
+    "brochures",
+    "안내 책자"
+   ]
+  ],
+  "tip": "🎯 내용일치 유형: 방향(north/south)·시각·요일 같은 숫자 정보가 함정이다. 선택지 순서대로 들린다."
+ },
+ {
+  "num": 10,
+  "type": "도표",
+  "difficulty": "중",
+  "speakers": "W/M",
+  "topic": "접이식 카트 주문",
+  "question": "다음 표를 보면서 대화를 듣고, 남자가 주문할 접이식 카트를 고르시오.",
+  "script": "W: Honey, what are you doing on your laptop?\nM: I’m trying to choose one of these foldable carts. You know our cart broke yesterday.\nW: Oh, that’s right. Let me see the ones you’re looking at.\nM: Sure. There are these five. They all look good, but let’s not spend more than $50.\nW: All right. How about the weight limit? Our last one was 30 kilograms.\nM: Hmm, that wasn’t strong enough.\nW: Okay. Then, this one won’t be any good.\nM: Yeah. Do you have any color preference?\nW: The old one was blue. Why don’t we get a different color this time?\nM: Good idea. Now, there are two options left. Which handle material do you like better?\nW: Well, metal gets too cold in winter.\nM: Good point. Then, let’s get the other model. I’ll order it now.",
+  "choices": [
+   "A $38 30kg Black Silicone Model Price Weight",
+   "B $42 40kg Green Silicone",
+   "C $44 45kg Blue Metal",
+   "D $48 50kg White Metal",
+   "E $53 45kg Red Rubber"
+  ],
+  "answer": 2,
+  "explain": "$50 이하 → 30kg 제외 → 파란색 제외로 B·D가 남고, 금속 손잡이를 빼면 B(②)다.",
+  "keyExpressions": [
+   [
+    "foldable",
+    "접이식의"
+   ],
+   [
+    "weight limit",
+    "하중 제한"
+   ],
+   [
+    "preference",
+    "선호"
+   ]
+  ],
+  "tip": "🎯 도표 유형: 'that wasn’t strong enough'로 30kg를, 'metal gets too cold'로 금속을 지우자."
+ },
+ {
+  "num": 11,
+  "type": "짧은대화응답",
+  "difficulty": "중",
+  "speakers": "W/M",
+  "topic": "불꽃놀이 돗자리 찾기",
+  "question": "대화를 듣고, 여자의 마지막 말에 대한 남자의 응답으로 가장 적절한 것을 고르시오.",
+  "script": "W: Dad, we should leave soon to watch the fireworks in the park. Shall we bring something to eat?\nM: Yeah, we might get hungry. Oh, we also need the picnic mat to sit on. I think I put it on one of the shelves in the storage room, but I’m not sure.\nW: Then, could you find the mat while I pack some snacks and soft drinks?\nM: ___",
+  "choices": [
+   "Right. We should’ve watched them.",
+   "Why not? Just put the mat on the shelf.",
+   "Great. We can store some snacks at home.",
+   "I’m sorry. I can’t find the parking lot.",
+   "No problem. I’ll take care of it."
+  ],
+  "answer": 5,
+  "explain": "간식을 싸는 동안 돗자리를 찾아 달라는 부탁에 맡겨 달라는 ⑤가 알맞다.",
+  "keyExpressions": [
+   [
+    "fireworks",
+    "불꽃놀이"
+   ],
+   [
+    "storage room",
+    "창고"
+   ],
+   [
+    "pack",
+    "(짐을) 싸다"
+   ]
+  ],
+  "tip": "🎯 응답 유형: 마지막 말 'could you find the mat ~?'은 부탁이다. 'No problem.'으로 수락하는 응답을 고르자."
+ },
+ {
+  "num": 12,
+  "type": "짧은대화응답",
+  "difficulty": "중",
+  "speakers": "M/W",
+  "topic": "생일 파티 불참",
+  "question": "대화를 듣고, 남자의 마지막 말에 대한 여자의 응답으로 가장 적절한 것을 고르시오.",
+  "script": "M: Hey, Tina. I have something to tell you about your birthday party this Saturday.\nW: Oh, Clark. You’re coming, right? I’d really love it if you could come. All our friends will be there.\nM: I’m afraid I can’t make it this time. I have to go on a business trip with my boss this weekend.\nW: ___",
+  "choices": [
+   "That’s too bad. I was looking forward to seeing you there.",
+   "Thank you. I’m so glad you could make it to the party.",
+   "That’s okay. The birthday party has already finished.",
+   "Sure. I’ll arrange the business trip for you and your team.",
+   "Don’t worry. My boss will return from the trip this Monday."
+  ],
+  "answer": 1,
+  "explain": "출장 때문에 생일 파티에 못 온다는 말에 아쉬움을 표하는 ①이 알맞다.",
+  "keyExpressions": [
+   [
+    "make it",
+    "참석하다, 가다"
+   ],
+   [
+    "business trip",
+    "출장"
+   ],
+   [
+    "I’m afraid",
+    "유감이지만"
+   ]
+  ],
+  "tip": "🎯 응답 유형: 마지막 말 'I can’t make it'은 불참 통보다. 'That’s too bad.'로 아쉬움을 나타내자."
+ },
+ {
+  "num": 13,
+  "type": "짧은대화응답",
+  "difficulty": "중",
+  "speakers": "W/M",
+  "topic": "늦은 나이 꿈 도전",
+  "question": "대화를 듣고, 여자의 마지막 말에 대한 남자의 응답으로 가장 적절한 것을 고르시오.",
+  "script": "W: Shaun, you really rocked the runway as a senior fashion model yesterday!\nM: Thanks for coming to my first show, Grace.\nW: My pleasure. You’ll be an inspiration to many people our age.\nM: I’m so flattered.\nW: It’s amazing that you successfully switched careers.\nM: Thank you. My dream has finally come true.\nW: It couldn’t have been easy to realize your dream in your 60s.\nM: It wasn’t. But I’ve always believed in myself, and age was never an issue for me.\nW: You make me think of my old passion to be a painter, but I put it off for too long.\nM: Now is the time to give it a try.\nW: I think it’s too late for that.\nM: ___",
+  "choices": [
+   "Don’t give up! You’ve inspired me to be a painter.",
+   "Cheer up! The fashion market is open to everybody.",
+   "You have a point. I don’t have any fashion sense at all.",
+   "I agree. You should make a balance between work and life.",
+   "Be positive. You can start pursuing your dream at any time."
+  ],
+  "answer": 5,
+  "explain": "화가의 꿈을 이루기엔 너무 늦었다는 말에 언제든 시작할 수 있다고 격려하는 ⑤가 알맞다.",
+  "keyExpressions": [
+   [
+    "inspiration",
+    "영감을 주는 사람"
+   ],
+   [
+    "flattered",
+    "(칭찬에) 으쓱한"
+   ],
+   [
+    "put it off",
+    "미루다"
+   ]
+  ],
+  "tip": "🎯 응답 유형: 마지막 말은 'it’s too late'다. 60대에 꿈을 이룬 남자가 격려한다. ①은 남자가 화가가 아니라 함정."
+ },
+ {
+  "num": 14,
+  "type": "짧은대화응답",
+  "difficulty": "중",
+  "speakers": "W/M",
+  "topic": "품절된 책 구하기",
+  "question": "대화를 듣고, 남자의 마지막 말에 대한 여자의 응답으로 가장 적절한 것을 고르시오.",
+  "script": "W: Excuse me. Can you tell me where the non-fiction books are?\nM: Sure. They’re right over here. Are you looking for anything in particular?\nW: I want to buy the latest book by Harriot Braun.\nM: You mean Follow Your Own Trail?\nW: Yes, that’s the book.\nM: Sorry. We don’t have any copies left at the moment.\nW: I can’t believe it. It just came out three weeks ago.\nM: The book is so popular that it sold out very quickly. Do you want me to find out if any of our other stores has a copy?\nW: Yes, please. I really need to buy one for my book club meeting tomorrow. Could you check the store downtown? It’s on my way home.\nM: Certainly. Let me look it up in our system. [Typing sound] Oh, there’s one copy left there, but unfortunately we can’t hold it for you.\nW: ___",
+  "choices": [
+   "No worries. I can go pick it up now.",
+   "All right. Just be sure to return it tomorrow.",
+   "That’s okay. We can fix the system next week.",
+   "Sorry to hear that. You can buy it next time.",
+   "Never mind. I’ll bring a new copy for you."
+  ],
+  "answer": 1,
+  "explain": "다른 매장에 한 권 남았지만 맡아 줄 수 없다는 말에 지금 가지러 가겠다는 ①이 알맞다.",
+  "keyExpressions": [
+   [
+    "in particular",
+    "특별히"
+   ],
+   [
+    "sold out",
+    "다 팔린, 매진된"
+   ],
+   [
+    "hold",
+    "(물건을) 맡아 두다"
+   ]
+  ],
+  "tip": "🎯 응답 유형: 마지막 말 'we can’t hold it for you'가 핵심이다. 직접 가서 가져가겠다는 해결책을 고르자."
+ },
+ {
+  "num": 15,
+  "type": "상황적절표현",
+  "difficulty": "중",
+  "speakers": "M",
+  "topic": "바위 포함 사진 요청",
+  "question": "다음 상황 설명을 듣고, Jake가 Yuna에게 할 말로 가장 적절한 것을 고르시오.",
+  "script": "M: Jake and Yuna are members of a climbing club. Today, they’re visiting a national park with other club members. At the top of the mountain, Jake sees a beautiful rock. He starts taking selfies with it. When Yuna sees Jake, she offers to take photos for him. Jake finds a great spot to take a photo with the rock and gives Yuna his smartphone. After Yuna takes some photos of him, Jake looks at the photos and notices that the rock is not in them. So Jake wants to ask Yuna to get another shot of him and this time include the rock. In this situation, what would Jake most likely say to Yuna?",
+  "choices": [
+   "Could you please take my picture again with the rock in it?",
+   "I’d appreciate it if you could come to the mountain with me.",
+   "You shouldn’t take any photos while climbing the rock.",
+   "I’m wondering if you can pose in front of the rock.",
+   "Why don’t you take a selfie in the national park?"
+  ],
+  "answer": 1,
+  "explain": "Jake는 Yuna에게 바위가 나오게 사진을 다시 찍어 달라고 부탁하고 싶으므로 ①이 알맞다.",
+  "keyExpressions": [
+   [
+    "selfies",
+    "셀카"
+   ],
+   [
+    "offers to",
+    "~하겠다고 제안하다"
+   ],
+   [
+    "shot",
+    "사진 한 장"
+   ]
+  ],
+  "tip": "🎯 상황 유형: 'ask Yuna to get another shot of him and this time include the rock'이 정답 문장이다."
+ },
+ {
+  "num": 16,
+  "type": "주제",
+  "difficulty": "중",
+  "speakers": "W",
+  "topic": "건축 속 업사이클링",
+  "question": "여자가 하는 말의 주제로 가장 적절한 것은?",
+  "script": "W: Hello, students. Last week, we learned about upcycling, the process of reusing old materials to make a new object more valuable than the original pieces. Today, I’ll focus on how this eco-friendly practice is employed in architecture around the world. Our first example is a community center in Singapore, called Enabling Village. Its buildings are famous for being made from old shipping containers. Second, we have a hotel in Mexico, called Tubohotel. The capsule-style rooms of this hotel were built using huge upcycled concrete pipes. Next, Microlibrary Bima is a small local library located in Indonesia. The building was constructed by arranging 2,000 plastic ice cream buckets. Finally, there’s the Circular Pavilion in France. It is known for its exterior design which consists of 180 reused wooden doors. Each of these examples shows how upcycling is applied in architecture globally to minimize our environmental footprint. Now, let’s watch a video showing how these buildings were made.",
+  "choices": [
+   "various natural materials as a source of building supplies",
+   "how upcycling is used in architecture across the globe",
+   "strategic use of upcycled plastics in different countries",
+   "impact of architectural waste on the global environment",
+   "why nations should employ eco-friendly shipping methods"
+  ],
+  "answer": 2,
+  "explain": "'how this eco-friendly practice is employed in architecture around the world'라 하므로 ②가 주제다.",
+  "keyExpressions": [
+   [
+    "upcycling",
+    "업사이클링(새활용)"
+   ],
+   [
+    "architecture",
+    "건축"
+   ],
+   [
+    "environmental footprint",
+    "환경 발자국"
+   ]
+  ],
+  "tip": "🎯 주제 유형: 'Today, I’ll focus on ~'에 주제가 나온다. 플라스틱(③)은 예시 하나일 뿐이다."
+ },
+ {
+  "num": 17,
+  "type": "세부내용",
+  "difficulty": "하",
+  "speakers": "W",
+  "topic": "건축 속 업사이클링",
+  "question": "언급된 나라가 아닌 것은?",
+  "script": "W: Hello, students. Last week, we learned about upcycling, the process of reusing old materials to make a new object more valuable than the original pieces. Today, I’ll focus on how this eco-friendly practice is employed in architecture around the world. Our first example is a community center in Singapore, called Enabling Village. Its buildings are famous for being made from old shipping containers. Second, we have a hotel in Mexico, called Tubohotel. The capsule-style rooms of this hotel were built using huge upcycled concrete pipes. Next, Microlibrary Bima is a small local library located in Indonesia. The building was constructed by arranging 2,000 plastic ice cream buckets. Finally, there’s the Circular Pavilion in France. It is known for its exterior design which consists of 180 reused wooden doors. Each of these examples shows how upcycling is applied in architecture globally to minimize our environmental footprint. Now, let’s watch a video showing how these buildings were made.",
+  "choices": [
+   "Singapore",
+   "Mexico",
+   "Australia",
+   "Indonesia",
+   "France"
+  ],
+  "answer": 3,
+  "explain": "싱가포르·멕시코·인도네시아·프랑스는 예시로 나오지만 호주(Australia)는 나오지 않는다.",
+  "keyExpressions": [
+   [
+    "shipping containers",
+    "운송용 컨테이너"
+   ],
+   [
+    "constructed",
+    "건설된"
+   ],
+   [
+    "exterior",
+    "외관"
+   ]
+  ],
+  "tip": "🎯 세부내용 유형: first, Second, Next, Finally 뒤의 나라 이름(in Singapore 등)을 차례로 지우자."
+ }
+]
