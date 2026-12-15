@@ -198,6 +198,37 @@ var currentQIdx = 0;
 var progress = {};
 var scriptVisible = true;
 var audio = document.getElementById('player-audio');
+// 듣기 음원: 잠금 서버(Cloudflare Worker)에서 로그인한 학생에게만 몇 분짜리 링크를 받아 재생
+// AUDIO_API가 비어 있으면 예전 공개 주소를 씀
+var AUDIO_API = '';
+var AUDIO_PUBLIC = 'https://pub-01b22b967750499fbe6e99725c749e93.r2.dev/';
+var _audioSign = {}, _audioReq = 0, _audioRetried = false;
+async function getAudioUrl(dir, fileNum, fresh) {
+  if (!AUDIO_API) return AUDIO_PUBLIC + dir + '/' + fileNum + '.mp3';
+  var c = _audioSign[dir];
+  if (fresh || !c || c.expires - Date.now() / 1000 < 120) {
+    var tok = await DB.idToken();
+    if (!tok) throw new Error('login');
+    var r = await fetch(AUDIO_API + '/sign?set=' + encodeURIComponent(dir), { headers: { Authorization: 'Bearer ' + tok } });
+    if (!r.ok) throw new Error('sign ' + r.status);
+    c = _audioSign[dir] = await r.json();
+  }
+  return c.base + fileNum + '.mp3?' + c.query;
+}
+function loadQuestionAudio(dir, fileNum, fresh) {
+  var req = ++_audioReq;
+  return getAudioUrl(dir, fileNum, fresh).then(function(url) {
+    if (req === _audioReq) audio.src = url;
+    return true;
+  }).catch(function(e) {
+    if (req !== _audioReq) return false;
+    ttsMode = true;
+    audio.removeAttribute('src');
+    showBmToast(String(e && e.message) === 'login' ? '로그인하면 실제 음원으로 들을 수 있어요 · 지금은 읽어주기로 들려줄게요' : '음원을 불러오지 못해 읽어주기로 들려줄게요');
+    if (typeof lqTtsProgress === 'function') lqTtsProgress();
+    return false;
+  });
+}
 var ttsRate = 1.0;
 
 
@@ -390,8 +421,9 @@ async function openQuestion(idx) {
   // 오디오
   var fileNum = String(q.num).padStart(2, '0');
   // jsDelivr CDN - iOS Safari 완벽 호환
-  if (ttsMode) audio.removeAttribute('src');
-  else audio.src = 'https://pub-01b22b967750499fbe6e99725c749e93.r2.dev/' + currentSetInfo.audioDir + '/' + fileNum + '.mp3';
+  _audioRetried = false;
+  if (ttsMode) { _audioReq++; audio.removeAttribute('src'); }
+  else { audio.removeAttribute('src'); loadQuestionAudio(currentSetInfo.audioDir, fileNum); }
   audio.playbackRate = 1.0;
   document.getElementById('play-btn').textContent = '▶';
   document.getElementById('audio-fill').style.width = '0%';
@@ -602,6 +634,16 @@ function togglePlay() {
       playPromise.then(function() {
         document.getElementById('play-btn').textContent = '⏸';
       }).catch(function(err) {
+        // 잠금 링크가 만료됐으면 새 링크를 받아 한 번 더 (iOS는 다시 눌러야 재생)
+        if (AUDIO_API && audio.error && !_audioRetried && currentSetInfo) {
+          _audioRetried = true;
+          document.getElementById('play-btn').textContent = '▶';
+          var q0 = questions[currentQIdx];
+          loadQuestionAudio(currentSetInfo.audioDir, String(q0.num).padStart(2, '0'), true).then(function(ok) {
+            if (ok) showBmToast('음원을 다시 불러왔어요 · 재생을 한 번 더 눌러 주세요');
+          });
+          return;
+        }
         // 음원 파일이 없으면 읽어주기로 대신 재생
         if ((err && err.name === 'NotSupportedError') || audio.error) {
           ttsMode = true;

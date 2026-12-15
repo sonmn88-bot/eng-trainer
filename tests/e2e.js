@@ -443,6 +443,79 @@ async function listeningSuite() {
   ok(!p._errs.length, '듣기 화면 오류 없음 ' + p._errs.join('|'));
 }
 
+async function vocabListenSuite() {
+  console.log('\n## 단어·뜻 듣기 (회차·북마크 폴더)');
+  const wk = (w) => Buffer.from(w).toString('base64').replace(/=/g, '');
+  const p = await studentVocab({
+    settings: { appName: 'T' },
+    students: { stu_1: { id: 'stu_1', name: '가나다', password: 'abcd' } },
+    folders: { stu_1: { f1: { name: '틀린것', words: { [wk('abandon')]: { word: 'abandon', ko: '버리다' }, [wk('absorb')]: { word: 'absorb', ko: '~을 흡수하다/받아들이다' } } } } },
+  });
+  // 브라우저 음성 대신 기록용 가짜 (말한 문장·언어 기록)
+  await p.addInitScript(() => {
+    window.__spoken = [];
+    const fake = { speaking: false, getVoices: () => [], cancel() { window.__cancels = (window.__cancels || 0) + 1; }, speak(u) { window.__spoken.push({ t: u.text, l: u.lang }); setTimeout(() => u.onend && u.onend(), 5); } };
+    Object.defineProperty(window, 'speechSynthesis', { value: fake, configurable: true });
+    window.SpeechSynthesisUtterance = function (t) { this.text = t; };
+  });
+  await p.goto(BASE + '/vocab.html?stu=stu_1&name=x'); await p.waitForTimeout(2000);
+  // 단어장 회차(주차)에서 듣기 모드
+  ok(await p.evaluate(() => !!document.querySelector('.mode-sel-btn[data-mode="listen"]')), '학습 모드에 "단어·뜻 듣기" 버튼');
+  await p.evaluate(() => { localStorage.removeItem('et-listen-opts'); window._selectedWords = [['alpha', '첫째'], ['beta', '둘째'], ['gamma', '셋째']]; pickMode('listen'); });
+  ok(/듣기 시작/.test(await p.textContent('#btn-start-quiz')), '시작 버튼이 "듣기 시작"');
+  await p.evaluate(() => document.getElementById('btn-start-quiz').click());
+  await p.waitForFunction(() => !listen.playing, null, { timeout: 20000 }).catch(() => {});
+  const s1 = await p.evaluate(() => window.__spoken.map((x) => x.l.slice(0, 2) + ':' + x.t).join('|'));
+  ok(s1 === 'en:alpha|ko:첫째|en:beta|ko:둘째|en:gamma|ko:셋째', '회차 단어를 영어→뜻 순서로 끝까지 읽음 (' + s1 + ')');
+  ok(/끝까지/.test(await p.textContent('#lv-state')) && (await p.textContent('#lv-prog')).trim() === '3 / 3', '다 들으면 끝 표시');
+  // 영어 두 번 + 다시 재생
+  await p.evaluate(() => { window.__spoken = []; listenOpt('twice'); listen.idx = 0; listenPlay(); });
+  await p.waitForFunction(() => !listen.playing, null, { timeout: 20000 }).catch(() => {});
+  ok(await p.evaluate(() => window.__spoken.slice(0, 3).map((x) => x.t).join('|')) === 'alpha|alpha|첫째', '"영어 두 번" 켜면 단어를 두 번 읽음');
+  ok(await p.evaluate(() => JSON.parse(localStorage.getItem('et-listen-opts')).twice === true), '설정이 다음에도 유지');
+  await p.evaluate(() => listenOpt('twice'));
+  // 일시정지·뒤로가기
+  await p.evaluate(() => { listen.idx = 0; listenPlay(); listenPause(); });
+  ok(await p.evaluate(() => !listen.playing && document.getElementById('lv-play').textContent === '▶'), '일시정지하면 멈춤');
+  await p.evaluate(() => { listenPlay(); goBack(); });
+  ok(await p.evaluate(() => !listen.playing && document.getElementById('view-set').style.display !== 'none'), '뒤로 가면 소리 멈추고 범위 화면으로');
+  // 북마크 폴더에서 듣기 (뜻 기호 정리)
+  await p.evaluate(() => { showView('folders'); return loadFolders(); }); await p.waitForTimeout(500);
+  await p.evaluate(() => openFolder('f1')); await p.waitForTimeout(800);
+  ok(await p.isVisible('#folder-study-btns') && /단어·뜻 듣기/.test(await p.textContent('#folder-study-btns')), '폴더 화면에 듣기 버튼');
+  await p.evaluate(() => { window.__spoken = []; startFolderMode('listen'); });
+  await p.waitForFunction(() => !listen.playing, null, { timeout: 20000 }).catch(() => {});
+  const s2 = await p.evaluate(() => window.__spoken.map((x) => x.t));
+  ok(s2.length === 4 && s2.includes('abandon') && s2.includes('을 흡수하다, 받아들이다'), '폴더 단어를 읽고 뜻의 ~·/ 기호는 정리 (' + s2.join('|') + ')');
+  await p.evaluate(() => goBack());
+  ok(await p.evaluate(() => document.getElementById('view-folder-detail').style.display !== 'none'), '폴더에서 시작했으면 뒤로 가면 폴더로');
+  ok(!p._errs.length, '듣기 모드 오류 없음 ' + p._errs.join('|'));
+}
+
+async function audioLockSuite() {
+  console.log('\n## 듣기 음원 잠금 (앱 쪽)');
+  await reset({ settings: { appName: 'T' }, students: { stu_1: { id: 'stu_1', name: '가나다', password: 'abcd' } } });
+  const p = await page();
+  ok(await studentLogin(p, '가나다', 'abcd'), '학생 입장');
+  await setRules(STRICT);
+  let signAuth = '';
+  await p.route(/^https:\/\/lock\.test\/sign/, (r) => { signAuth = r.request().headers()['authorization'] || ''; r.fulfill({ contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ base: 'https://lock.test/a/2026-suneung/', query: 'e=9999999999&s=SIG', expires: 9999999999 }) }); });
+  await p.route(/^https:\/\/lock\.test\/a\//, (r) => r.fulfill({ status: 404, body: '' }));
+  await p.goto(BASE + '/listening.html?stu=stu_1&name=' + encodeURIComponent('가나다')); await p.waitForTimeout(2000);
+  await p.evaluate(() => { AUDIO_API = 'https://lock.test'; const c = LISTENING_CATALOG.find((x) => x.id === '2026-suneung'); c.noAudio = false; selectSet(c.id); }); await p.waitForTimeout(1500);
+  await p.evaluate(() => openQuestion(0)); await p.waitForTimeout(1500);
+  ok(/^Bearer \S{20,}/.test(signAuth), '로그인 토큰을 보내 링크를 받음');
+  ok(await p.evaluate(() => audio.src) === 'https://lock.test/a/2026-suneung/01.mp3?e=9999999999&s=SIG', '서명된 링크로 음원 연결');
+  ok(await p.evaluate(() => ttsMode === false), '로그인 학생은 실제 음원 모드');
+  // 로그인 안 한 손님은 읽어주기로
+  const g = await page();
+  await g.goto(BASE + '/listening.html?stu=guest&name=g'); await g.waitForTimeout(2000);
+  await g.evaluate(() => { AUDIO_API = 'https://lock.test'; const c = LISTENING_CATALOG.find((x) => x.id === '2026-suneung'); c.noAudio = false; selectSet(c.id); }); await g.waitForTimeout(1500);
+  await g.evaluate(() => openQuestion(0)); await g.waitForTimeout(1500);
+  ok(await g.evaluate(() => ttsMode === true && !audio.getAttribute('src')), '손님은 음원 대신 읽어주기');
+  ok(!p._errs.length && !g._errs.length, '잠금 연결 오류 없음 ' + p._errs.concat(g._errs).join('|'));
+}
+
 (async () => {
   if (!SDK || !fs.existsSync(path.join(SDK, 'firebase-app.js'))) { console.error('FIREBASE_SDK_DIR 없음 (tests/run.sh로 실행하세요)'); process.exit(2); }
   browser = await chromium.launch();
@@ -455,6 +528,8 @@ async function listeningSuite() {
     await srsSuite();
     await mailSuite();
     await listeningSuite();
+    await vocabListenSuite();
+    await audioLockSuite();
   } catch (e) {
     fail++; console.log('FAIL 실행 중 오류: ' + (e && e.stack || e));
   }

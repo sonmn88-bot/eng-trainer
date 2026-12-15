@@ -51,6 +51,12 @@ const DB = {
     await initDB();
     return _auth.currentUser ? _auth.currentUser.uid : null;
   },
+  // 로그인 토큰 (음원 잠금 서버가 앱 사용자인지 확인할 때 씀). 로그인 안 했으면 null
+  async idToken() {
+    await initDB();
+    if (!_auth.currentUser) return null;
+    try { return await _auth.currentUser.getIdToken(); } catch (e) { return null; }
+  },
   async isAdmin() {
     const { db, ref, get } = await initDB();
     if (!_auth.currentUser) return false;
