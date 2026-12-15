@@ -149,7 +149,6 @@ const LISTENING_CATALOG = [
     tag:      '수능',
     tagColor: '#C9A961',
     total:    17,
-    noAudio:  true,  // 음원 R2 업로드 전: 읽어주기로 재생
   },
   {
     id:       '2027-09',
@@ -162,7 +161,6 @@ const LISTENING_CATALOG = [
     tag:      '9모',
     tagColor: '#60A5FA',
     total:    17,
-    noAudio:  true,  // 음원 R2 업로드 전: 읽어주기로 재생
   },
   {
     id:       '2027-06',
@@ -175,7 +173,6 @@ const LISTENING_CATALOG = [
     tag:      '6모',
     tagColor: '#A78BFA',
     total:    17,
-    noAudio:  true,  // 음원 R2 업로드 전: 읽어주기로 재생
   },
   {
     id:       '2026-suneung',
@@ -200,7 +197,6 @@ const LISTENING_CATALOG = [
     tag:      '9모',
     tagColor: '#60A5FA',
     total:    17,
-    noAudio:  true,  // 음원 R2 업로드 전: 읽어주기로 재생
   },
   {
     id:       '2026-06',
@@ -213,7 +209,6 @@ const LISTENING_CATALOG = [
     tag:      '6모',
     tagColor: '#A78BFA',
     total:    17,
-    noAudio:  true,  // 음원 R2 업로드 전: 읽어주기로 재생
   },
   {
     id:       '2025-suneung',
@@ -226,7 +221,6 @@ const LISTENING_CATALOG = [
     tag:      '수능',
     tagColor: '#C9A961',
     total:    17,
-    noAudio:  true,  // 음원 R2 업로드 전: 읽어주기로 재생
   },
   {
     id:       '2025-09',
@@ -239,7 +233,6 @@ const LISTENING_CATALOG = [
     tag:      '9모',
     tagColor: '#60A5FA',
     total:    17,
-    noAudio:  true,  // 음원 R2 업로드 전: 읽어주기로 재생
   },
   {
     id:       '2025-06',
@@ -252,7 +245,6 @@ const LISTENING_CATALOG = [
     tag:      '6모',
     tagColor: '#A78BFA',
     total:    17,
-    noAudio:  true,  // 음원 R2 업로드 전: 읽어주기로 재생
   },
   {
     id:       '2024-suneung',
@@ -265,7 +257,6 @@ const LISTENING_CATALOG = [
     tag:      '수능',
     tagColor: '#C9A961',
     total:    17,
-    noAudio:  true,  // 음원 R2 업로드 전: 읽어주기로 재생
   },
   {
     id:       '2024-09',
@@ -278,7 +269,6 @@ const LISTENING_CATALOG = [
     tag:      '9모',
     tagColor: '#60A5FA',
     total:    17,
-    noAudio:  true,  // 음원 R2 업로드 전: 읽어주기로 재생
   },
   {
     id:       '2024-06',
@@ -291,7 +281,6 @@ const LISTENING_CATALOG = [
     tag:      '6모',
     tagColor: '#A78BFA',
     total:    17,
-    noAudio:  true,  // 음원 R2 업로드 전: 읽어주기로 재생
   },
   {
     id:       '2023-suneung',
@@ -304,7 +293,6 @@ const LISTENING_CATALOG = [
     tag:      '수능',
     tagColor: '#C9A961',
     total:    17,
-    noAudio:  true,  // 음원 R2 업로드 전: 읽어주기로 재생
   },
   {
     id:       '2023-09',
@@ -317,7 +305,6 @@ const LISTENING_CATALOG = [
     tag:      '9모',
     tagColor: '#60A5FA',
     total:    17,
-    noAudio:  true,  // 음원 R2 업로드 전: 읽어주기로 재생
   },
   {
     id:       '2023-06',
@@ -330,7 +317,6 @@ const LISTENING_CATALOG = [
     tag:      '6모',
     tagColor: '#A78BFA',
     total:    17,
-    noAudio:  true,  // 음원 R2 업로드 전: 읽어주기로 재생
   },
   // ── 여기에 새 회차 추가 ──
 ];
