@@ -1,0 +1,223 @@
+[
+  {
+    "num": 1,
+    "question": "다음을 듣고, 여자가 하는 말의 목적으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "계절별 꽃의 종류를 소개하려고",
+      "꽃꽂이 동호회 가입을 독려하려고",
+      "정기적인 꽃 배송 서비스를 홍보하려고",
+      "꽃을 신선하게 관리하는 법을 알리려고",
+      "전문적으로 꽃을 가꾸는 사람을 모집하려고"
+    ],
+    "answer": 3,
+    "script": "W: Hello, viewers! Are you too busy to visit a flower shop but want to experience the happiness that comes from flowers? Happy Florette can save you time and energy while you enjoy the benefits of fresh flowers. You can have them delivered weekly, every other week, or monthly at a reasonable price. The beautiful seasonal flowers are selected by our professional florists, and they are regularly delivered with advice to keep them fresh longer. Plus, for new customers, we send a special vase as a gift. Don’t miss out on our regular flower delivery service, and bring the beauty of the season into your house."
+  },
+  {
+    "num": 2,
+    "question": "대화를 듣고, 남자의 의견으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "자녀의 인터넷 사용 시간을 제한해야 한다.",
+      "소셜 미디어는 자녀의 학업에 도움이 된다.",
+      "소셜 미디어를 통한 영화 홍보는 효과적이다.",
+      "온라인에서 사생활을 공유하는 것은 위험하다.",
+      "소셜 미디어를 통해 자녀를 더 잘 이해할 수 있다."
+    ],
+    "answer": 5,
+    "script": "M: Honey, you look worried.\nW: Yeah. I don’t know what’s happening in our son Dave’s life since we don’t talk much these days.\nM: I felt the same way. But using social media helps me understand him better.\nW: What do you mean?\nM: I follow him on his favorite social media service, and it allows me to know him more deeply.\nW: Honestly, I’m not a fan of social media.\nM: I know. [Tapping sound] But look at this. Dave often posts his thoughts and feelings on it.\nW: Wow, he posts so many things about himself.\nM: Yes. You can see what music and movies he’s interested in. I think if parents use social media like me, they will understand their children better.\nW: Hmm. I guess I should start using it."
+  },
+  {
+    "num": 3,
+    "question": "다음을 듣고, 여자가 하는 말의 요지로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "적성에 맞는 업무를 맡으면 직장에 대한 만족도가 높아진다.",
+      "세미나에 참여하는 것은 팀워크 향상에 효과가 있다.",
+      "동료의 피드백은 업무 능력 향상에 도움이 된다.",
+      "동료와의 과도한 경쟁은 업무 효율성을 떨어뜨린다.",
+      "프로젝트를 잘 수행하기 위해서는 사전 계획이 필수적이다."
+    ],
+    "answer": 3,
+    "script": "W: Good morning, everyone. I’m Sharon Parker from the Lenyard Consulting Company. I’m honored to be here for the employee training seminar. I’ve heard many of you are struggling to get your projects done well. However, there’s one simple and effective way to improve your work performance. Ask your co-workers to give you feedback on your work. They may have fresh perspectives and be able to find creative solutions that you haven’t thought of. Furthermore, this feedback helps identify your strong and weak points at work. So, you should seek your colleagues’ feedback, which will help you to perform better in the workplace. Give it a try and see the difference."
+  },
+  {
+    "num": 4,
+    "question": "대화를 듣고, 그림에서 대화의 내용과 일치하지 않는 것을 고르시오.",
+    "choices": [
+      "그림 ①",
+      "그림 ②",
+      "그림 ③",
+      "그림 ④",
+      "그림 ⑤"
+    ],
+    "answer": 4,
+    "script": "M: Hey, Rachel. How was your weekend?\nW: Hi, Liam. I had fun with my kids on my rooftop. Here’s a picture.\nM: It looks nice. [Pause] Wow. I like the round pool.\nW: Yeah. It’s perfect for my kids to play in. Do you see this stripe-patterned chair?\nM: Yes. I love it. You can sit in the chair and watch your kids.\nW: You’re right. I just noticed my dog is under the table. Isn’t she cute?\nM: Oh, she’s so lovely. I also see there are three beach balls on the bench. Your kids must love playing with them.\nW: Yes, they do. They’re gifts from their grandmother.\nM: Look at the “NO RUNNING” sign on the wall. Does it make your kids more careful?\nW: Yes, it does. I’m glad I put it up there. Why don’t you bring your kids next weekend?\nM: Sounds great!"
+  },
+  {
+    "num": 5,
+    "question": "대화를 듣고, 남자가 할 일로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "회의실 예약하기",
+      "참가 인원 확인하기",
+      "유인물 복사하기",
+      "음료 주문하기",
+      "점심 메뉴 정하기"
+    ],
+    "answer": 4,
+    "script": "W: Steve, we’ve been working on the Greener Path Workshop for a few weeks. It’s just around the corner.\nM: Right. I really want to make this workshop successful. We should go over the preparations.\nW: Sure. Let’s start with the conference room. I’ve got the confirmation that the room is for 100 people. Is that okay?\nM: Of course. Around 80 people are expected to come, so it’ll be large enough. How about the presentation handouts?\nW: I got them from Mr. Lee and made copies of them.\nM: Great. I’m sure that they’ll be helpful for the audience. Also, I’ve confirmed that lunch will be served right after the presentation.\nW: Good. One last thing. Did you order drinks?\nM: Not yet. Thanks for reminding me. I’ll take care of it.\nW: Perfect! It seems like everything will be ready in time."
+  },
+  {
+    "num": 6,
+    "question": "대화를 듣고, 여자가 지불할 금액을 고르시오.",
+    "choices": [
+      "$54",
+      "$60",
+      "$72",
+      "$80",
+      "$90"
+    ],
+    "answer": 3,
+    "script": "M: Welcome to the filming site of Secrets in Paris. How may I help you?\nW: Hi, I’d like to buy admission tickets.\nM: Certainly, admission tickets are $20 per adult and $10 per child.\nW: I need two adult tickets and one child ticket.\nM: All right. Do you want the family photo service?\nW: I’m not sure. What is it?\nM: We take family photos at each special filming location and provide you with a book of the photos.\nW: How interesting! How much is it?\nM: It’s $30.\nW: Then, we’ll get that as well.\nM: Okay. So that’s tickets for two adults and one child along with the family photo service, right?\nW: Yes. Are there any discounts available?\nM: Sure. You’ll get a 10% discount off the total because today is a weekday.\nW: Great. Here is my credit card."
+  },
+  {
+    "num": 7,
+    "question": "대화를 듣고, 남자가 Prime Travel Writing Contest에 참가할 수 없는 이유를 고르시오.",
+    "choices": [
+      "여행이 계획되어 있어서",
+      "결혼식에 참석해야 해서",
+      "글쓰기 수업을 들어야 해서",
+      "다른 대회에 참가해야 해서",
+      "대회를 준비할 시간이 없어서"
+    ],
+    "answer": 2,
+    "script": "[Cell phone rings.]\nW: Hello, Brian.\nM: Hello, Kate. What’s up?\nW: I heard about the Prime Travel Writing Contest, and I thought you might be interested.\nM: Oh, I know about it. But I can’t participate.\nW: Really? You love writing. Are you planning to attend a different contest?\nM: Not at all. There aren’t any other contests at that time.\nW: Why not then? You have almost one month to prepare because the contest will be on July 13th.\nM: Well, I don’t have a problem preparing by then.\nW: That’s good. Hmm. Is it because you have vacation plans?\nM: No, I’m not traveling.\nW: Then, why can’t you participate?\nM: The simple truth is that I’m attending my sister’s wedding that day.\nW: Oh, now I understand. Tell her congratulations for me.\nM: Of course, I’ll let her know."
+  },
+  {
+    "num": 8,
+    "question": "대화를 듣고, Starry Family Reading Night 행사에 관해 언급 되지 않은 것을 고르시오.",
+    "choices": [
+      "주제",
+      "시작 시간",
+      "장소",
+      "신청 방법",
+      "참가비"
+    ],
+    "answer": 5,
+    "script": "M: Honey, Tony’s school is going to have the Starry Family Reading Night.\nW: Oh, isn’t it the event where we read and share about books?\nM: Yes. The theme of this year’s event is “Female Adventurers.”\nW: That sounds interesting. When is the event?\nM: It’ll be held next Friday night.\nW: I see. I have an important meeting that afternoon. What time will it start?\nM: It starts at 8 p.m. Can you make it?\nW: Yes, I’m sure I can. Do you know where it will be? I heard the school library is being remodeled.\nM: Actually, it was finished last week. So the reading night is going to be in the library.\nW: Oh, I didn’t know that. How can we sign up?\nM: We can sign up on the school’s website. I’ll do it tomorrow.\nW: Terrific! It’s going to be a great night."
+  },
+  {
+    "num": 9,
+    "question": "Wondrous Tastes 행사에 관한 다음 내용을 듣고, 일치하지 않는 것을 고르시오.",
+    "choices": [
+      "3일 동안 진행된다.",
+      "한 개의 매장에서만 열린다.",
+      "새로운 다섯 종류 도넛의 샘플이 제공된다.",
+      "모든 방문객은 무료로 커피를 받는다.",
+      "도넛 한 상자를 구매한 사람들은 할인 쿠폰을 받는다."
+    ],
+    "answer": 2,
+    "script": "M: Hello, listeners. This is John Brady from Creamery Doughnut. I’m pleased to introduce the event, Wondrous Tastes, where you can taste our new doughnuts. This event will be held for three days from June 21st to 23rd. So make sure to mark your calendar. Wondrous Tastes will take place at all of our stores. You can find the closest store to you on our website. At the event, samples of five new kinds of doughnuts will be provided. These doughnuts have special flavored creams and toppings. Also, all visitors to the event will receive a free coffee. And you know, that’s not the end of it. Those who buy a box of doughnuts will get a discount coupon. Come and enjoy the wonderful tastes of our new doughnuts."
+  },
+  {
+    "num": 10,
+    "question": "다음 표를 보면서 대화를 듣고, 여자가 주문할 연필꽂이를 고르시오.",
+    "choices": [
+      "A $10 plastic elephant ☓",
+      "B $10 metal bear ◯",
+      "C $15 metal elephant ◯",
+      "D $20 wood bear ☓",
+      "E $25 wood bear ◯"
+    ],
+    "answer": 2,
+    "script": "W: Hi, Ben. Could you help me buy a pencil holder for my nephew?\nM: Sure, Jessie. Have you already found some online?\nW: Yes, and I narrowed them down to these five models.\nM: Let me see. I think a 25-dollar pencil holder is too expensive.\nW: You’re right. Hmm, they come in several materials. Which one would be good?\nM: I don’t recommend plastic. Since it’s light, it’s too easily knocked over.\nW: That’s true. You know, the bear ones look cuter than the elephant ones. Plus, bears are my nephew’s favorite.\nM: Well, you have two options left. Do you think your nephew needs one with a phone stand?\nW: Of course. It’ll be convenient for him.\nM: Then you should go with this one.\nW: Thanks for helping me. I’ll order it now."
+  },
+  {
+    "num": 11,
+    "question": "대화를 듣고, 남자의 마지막 말에 대한 여자의 응답으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "I agree. Let’s look for another resort.",
+      "How disappointing! The rooms are fully booked.",
+      "Congratulations! You did a good job at the conference.",
+      "That’s okay. I’m sure we can reschedule the conference.",
+      "What a relief! Now I don’t need to change the reservation."
+    ],
+    "answer": 5,
+    "script": "M: Honey, what are you doing?\nW: I’m about to change the date for our booking at the resort. You told me you need to attend a conference on that day, right?\nM: Oh, I forgot to tell you. The conference has been canceled, so I’ll be completely free then.\nW:"
+  },
+  {
+    "num": 12,
+    "question": "대화를 듣고, 여자의 마지막 말에 대한 남자의 응답으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "I’m sorry. You’re on the wrong train.",
+      "Good point. I’ll check the train schedule.",
+      "Don’t worry. The concert lasts less than one hour.",
+      "Hurry up! You’d better take a taxi rather than a train.",
+      "No problem. I’m glad to give you a ride to the concert."
+    ],
+    "answer": 2,
+    "script": "W: Hello, Andy. Do you have plans tonight?\nM: Hi, Lisa. I’m going to a jazz concert in Midtown City. How long does it take to get there by car? I need to be there by 7.\nW: Usually, one hour. But today’s Friday, so the traffic will be horrible. Why don’t you find a train that works for you?\nM:"
+  },
+  {
+    "num": 13,
+    "question": "대화를 듣고, 남자의 마지막 말에 대한 여자의 응답으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "Why not? You can take my math class.",
+      "I hope so. I’ll send him an email right away.",
+      "Probably not. He should’ve checked his message.",
+      "Certainly. Thanks for choosing me to be your guest.",
+      "That’s right. We’ve already invited a mathematician."
+    ],
+    "answer": 2,
+    "script": "[Cell phone rings.]\nM: Hello, Ms. Miller. Did you see the message I sent this morning?\nW: Hi, Mr. Peterson. No, I didn’t. I was busy all morning. What’s it about?\nM: It’s about our math club activity on the last Friday of next month. I was thinking we could invite a mathematician as our special guest.\nW: Oh, I see. Can you tell me more?\nM: Students would hear about a mathematician’s life and work experiences. I think it would further inspire those who are interested in mathematics.\nW: Hmm, that makes sense. Actually, there are several students who want to be mathematicians in the future. So, let’s do it.\nM: Okay, but I can’t think of any mathematicians to invite.\nW: I know someone I can contact. I met him at the math workshop I attended.\nM: Really? I wonder if he’s available on that day.\nW:"
+  },
+  {
+    "num": 14,
+    "question": "대화를 듣고, 여자의 마지막 말에 대한 남자의 응답으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "I see. Then I’ll come back with it later.",
+      "Oh, no. I can’t find a pharmacy nearby.",
+      "That’s terrible. I hope you get well soon.",
+      "Of course. Relaxing is good for your eyes.",
+      "I’m not sure. You’d better try another medicine."
+    ],
+    "answer": 1,
+    "script": "W: Good afternoon. May I help you?\nM: Yes. I’m looking for eye drops.\nW: We have various kinds. Do you have something in mind?\nM: Not really. What would you recommend?\nW: It depends on your symptoms.\nM: My eyes are dry and red.\nW: Hmm. How long have you had those symptoms?\nM: I’ve had them for around one week.\nW: Have you used these eye drops to relieve your symptoms?\nM: Yes, I’m using those eye drops now. They help but the problem isn’t going away.\nW: In that case, people usually take stronger eye drops.\nM: Can I get those? I really want to get better as soon as possible.\nW: I’m sorry. But to get the stronger eye drops, you need a prescription from a doctor.\nM:"
+  },
+  {
+    "num": 15,
+    "question": "다음 상황 설명을 듣고, Jason이 Kathy에게 할 말로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "Thanks for buying me a new pair of pants.",
+      "You need to wash your car as quickly as possible.",
+      "Get the dust off your clothes before getting in the car.",
+      "Can you first take off your jacket when we get home?",
+      "Don’t forget to put on warm clothes before you go hiking."
+    ],
+    "answer": 3,
+    "script": "W: Jason has a new car and tries to keep it from getting dirty. On one weekend, Jason and his daughter Kathy take a camping trip together. During the trip, they go fishing, hiking and rock climbing. Due to the intense activities, their jackets and pants become covered with dust. Now it’s time to go home. Jason shakes the dust off from his clothes before he gets into the car because he wants to keep his car clean. However, Kathy isn’t concerned about the dust on her jacket and pants. So Jason wants to tell her to remove the dust from her clothes before she sits in the car. In this situation, what would Jason most likely say to Kathy?"
+  },
+  {
+    "num": 16,
+    "question": "남자가 하는 말의 주제로 가장 적절한 것은?",
+    "choices": [
+      "practical use of photography in various fields",
+      "importance of choosing a practical field for research",
+      "applications of high-speed cameras in academic fields",
+      "sudden decline of photography in the contemporary era",
+      "how to take photographs effectively in specialized fields"
+    ],
+    "answer": 1,
+    "script": "M: Hello, students. Do you know how widespread photography is in our contemporary life? Today, I’d like to talk about the practical applications of photography. It’s commonly used in several areas. Here are some examples. First, people use photography to look out into space. Photographs are used in space science to study other planets in our solar system and even distant stars. Second, photography is heavily used in biology to show what cannot be seen with the naked eye. Biologists often use photographic images to study life forms that are extremely small. Third, photography is used extensively in medicine. X-ray film reveals patients’ inner structures, which helps doctors to choose the best treatment. Lastly, photography provides a useful tool for education. Photographs allow learners to visualize unfamiliar concepts and abstract ideas in clear and concrete ways. Various uses of photography are constantly being developed in the modern era. Now let’s watch a video about how photography is applied for practical purposes."
+  },
+  {
+    "num": 17,
+    "question": "언급된 분야가 아닌 것은?",
+    "choices": [
+      "space science",
+      "biology",
+      "medicine",
+      "psychology",
+      "education 이제 듣기 문제가 끝났습니다. 18번부터는 문제지의 지시에 따라 답을 하시기 바랍니다."
+    ],
+    "answer": 4,
+    "script": "M: Hello, students. Do you know how widespread photography is in our contemporary life? Today, I’d like to talk about the practical applications of photography. It’s commonly used in several areas. Here are some examples. First, people use photography to look out into space. Photographs are used in space science to study other planets in our solar system and even distant stars. Second, photography is heavily used in biology to show what cannot be seen with the naked eye. Biologists often use photographic images to study life forms that are extremely small. Third, photography is used extensively in medicine. X-ray film reveals patients’ inner structures, which helps doctors to choose the best treatment. Lastly, photography provides a useful tool for education. Photographs allow learners to visualize unfamiliar concepts and abstract ideas in clear and concrete ways. Various uses of photography are constantly being developed in the modern era. Now let’s watch a video about how photography is applied for practical purposes."
+  }
+]

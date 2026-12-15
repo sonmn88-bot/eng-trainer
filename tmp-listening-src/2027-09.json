@@ -1,0 +1,223 @@
+[
+  {
+    "num": 1,
+    "question": "다음을 듣고, 남자가 하는 말의 목적으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "해변 출입 금지를 당부하려고",
+      "환경 보호 단체 가입을 독려하려고",
+      "물놀이 장비 대여 방법을 안내하려고",
+      "해변의 다양한 동식물의 특징을 소개하려고",
+      "해변에서 돌을 가져가지 말 것을 공지하려고"
+    ],
+    "answer": 5,
+    "script": "M: Hello, visitors to Cryston Beach. This is an announcement from the management office. As you know, this beach is famous for its beautiful black stones. Unfortunately, there were some cases where visitors damaged the beach by taking stones. To protect the beach, you must not take any stones from the beach. This is actually the law, so if you take any stones, you may have to pay a penalty of 1,000 dollars. Once again, do not take the stones from the beach. This will help protect its natural beauty and ecosystem. Please enjoy your time at Cryston Beach. Thank you."
+  },
+  {
+    "num": 2,
+    "question": "대화를 듣고, 여자의 의견으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "혼자 어느 정도의 시간을 가지면 에너지를 재충전할 수 있다.",
+      "정신 건강을 위해서는 음악을 자주 들어야 한다.",
+      "다양한 행사에 참여하는 것은 기분 전환에 도움이 된다.",
+      "비언어적 표현은 원활한 의사소통에 필수적이다.",
+      "경청을 통해 상대방의 감정 상태를 파악할 수 있다."
+    ],
+    "answer": 1,
+    "script": "W: Mike, you look exhausted. Is everything okay?\nM: Yes, Mom. I just feel tired because I have lots of social events these days.\nW: Yeah, you’ve seemed busy meeting people.\nM: It’s usually fun hanging out with others, but lately I feel mentally tired.\nW: You know, having some time alone can recharge your energy.\nM: Really? How does that help me regain energy?\nW: Well, when meeting people, you use lots of energy. You have to listen carefully to what others say.\nM: And it takes my full attention to respond to them.\nW: Exactly. That’s why being a conversation partner takes so much energy.\nM: It explains why my energy level is low these days.\nW: Right. So, spending some time by yourself can refill your energy.\nM: Okay. I’ll try that. Thanks, Mom."
+  },
+  {
+    "num": 3,
+    "question": "다음을 듣고, 여자가 하는 말의 요지로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "자기 전에 목표를 소리 내어 읽으면 목표 달성에 도움이 된다.",
+      "책을 소리 내어 읽는 것은 발음 교정에 효과적이다.",
+      "목표 달성을 위해서는 규칙적인 운동이 필요하다.",
+      "수면 시 몸의 자세는 건강에 영향을 준다.",
+      "귀마개를 착용하면 숙면을 취할 수 있다."
+    ],
+    "answer": 1,
+    "script": "W: Hello, viewers. I’m your life coach, Jinny Brown. Have you ever tried to accomplish a goal but failed? If so, reading your goals aloud before going to bed can help you to achieve them. When you do this before sleeping, your brain receives a signal that your goals are very important. This prepares your brain to focus on opportunities related to your goals the next day. Simply speaking, by reading your goals aloud before sleeping, your brain will search for ways to achieve them when you wake up. So, if you want your goals to become reality, it’s helpful to read your goals out loud before going to bed. How about giving it a try tonight?"
+  },
+  {
+    "num": 4,
+    "question": "대화를 듣고, 그림에서 대화의 내용과 일치하지 않는 것을 고르시오.",
+    "choices": [
+      "그림 ①",
+      "그림 ②",
+      "그림 ③",
+      "그림 ④",
+      "그림 ⑤"
+    ],
+    "answer": 5,
+    "script": "M: Lucy, I heard you stayed at your grandparents’ farm during the summer vacation. How was it?\nW: It was great. [Pause] Here, look at this picture.\nM: Wow, it looks peaceful. There is a table between two chairs.\nW: Yeah. We ate breakfast there often. It was a perfect place to eat.\nM: You’re so lucky. I like the heart-patterned tablecloth.\nW: My grandmother made it herself. Do you see the dog under the parasol? He’s my grandparents’ dog, Simba.\nM: He’s very cute.\nW: Yes, he is. You see the swing hanging from the tree, don’t you? I sat there to enjoy the view.\nM: It must’ve been wonderful. Look! There are three sheep.\nW: I even got to feed them. It was fun.\nM: Sounds like you had the best summer."
+  },
+  {
+    "num": 5,
+    "question": "대화를 듣고, 남자가 할 일로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "유인물 준비하기",
+      "책과 크레용 옮기기",
+      "참가자 명단 출력하기",
+      "선물용 배지 주문하기",
+      "스캐너 작동 여부 점검하기"
+    ],
+    "answer": 5,
+    "script": "W: Hi, Mr. Smith. Our school library’s Book Cover Design Day is tomorrow. Our students are excited about it.\nM: Yes, they are, Ms. Thompson. Let’s make sure we’re ready for it.\nW: Sure. I already prepared handouts for the participants.\nM: Good. And yesterday, I printed the list of participating students.\nW: Great. You ordered the gift badges for them, right?\nM: I did, and they arrived this morning. I’m sure the students will love them.\nW: Wonderful. Did you check if the scanner is working? The students will need to scan their book cover designs.\nM: No, I didn’t. I’ll check it this afternoon.\nW: Perfect. I’ll move the books and crayons to the library lobby while you’re doing that.\nM: Thank you."
+  },
+  {
+    "num": 6,
+    "question": "대화를 듣고, 여자가 지불할 금액을 고르시오.",
+    "choices": [
+      "$40",
+      "$45",
+      "$50",
+      "$54",
+      "$63"
+    ],
+    "answer": 2,
+    "script": "M: Welcome to the Cherrymarsh Bakery Fair. How may I help you?\nW: Hi, I’d like to buy admission tickets.\nM: Sure. Admission tickets are 15 dollars per adult and 10 dollars per child. How many tickets would you like?\nW: I need two adult tickets and one child ticket.\nM: All right. Would you be interested in a baking class as well? You’ll learn how to bake cookies.\nW: Oh, my daughter will love it. How much is it?\nM: It’s 10 dollars per person.\nW: Then, one baking class ticket for my daughter, please.\nM: Okay. So, that’s two adult admission tickets, one child admission ticket, and one baking class ticket, right?\nW: That’s correct. Can I use this discount coupon?\nM: Let me check. [Pause] Yes, you’ll get a 10 percent discount on the total purchase.\nW: Great. Here’s my credit card."
+  },
+  {
+    "num": 7,
+    "question": "대화를 듣고, 여자가 필라테스 수업을 그만둔 이유를 고르시오.",
+    "choices": [
+      "기구가 낡아서",
+      "수강생이 너무 많아서",
+      "일대일 수업 시간이 변경되어서",
+      "강사가 수업에 자주 늦어서",
+      "수강료가 비싸서"
+    ],
+    "answer": 4,
+    "script": "M: Hey, Grace. How are your Pilates lessons going?\nW: Hi, Andy. Actually, I quit going to my Pilates lessons.\nM: Why did you quit? You liked the class because it was not expensive.\nW: Yeah. In fact, the lessons were the cheapest in town.\nM: Then, was it because there were too many people in a lesson?\nW: No, that wasn’t the problem. I usually did one-on-one sessions.\nM: I see. Did you have an issue with the equipment?\nW: No, I liked the equipment. It was all brand new.\nM: Then, what was the problem?\nW: Well, my instructor was often late for lessons.\nM: Oh, no. You must’ve been disappointed. Now, what’s your plan?\nW: I guess I’ll find another place.\nM: I’m sure you will."
+  },
+  {
+    "num": 8,
+    "question": "대화를 듣고, UXZ Time Capsule Event에 관해 언급되지 않은 것을 고르시오.",
+    "choices": [
+      "개최 목적",
+      "참가 대상",
+      "후원 기업",
+      "물품 제출 장소",
+      "물품 제출 기간"
+    ],
+    "answer": 3,
+    "script": "W: Hi, Liam. Did you hear that our university is holding the UXZ Time Capsule Event?\nM: A time capsule event? What’s the purpose?\nW: It’s to celebrate our university’s 100th anniversary. They’re collecting meaningful items about campus life.\nM: That’s interesting! Who can participate?\nW: All professors and students can join in.\nM: Good. Then, I’ll bring the medal I won at the English speech contest. Where can we submit our items?\nW: We should take them to the student council office. I think I’ll bring my club T-shirt.\nM: Nice idea. Do you know when we should submit our items?\nW: They’re collecting items from this Wednesday until next Friday.\nM: Great. Let’s take our items together this week."
+  },
+  {
+    "num": 9,
+    "question": "Senior Dinner Cruise에 관한 다음 내용을 듣고, 일치하지 않는 것을 고르시오.",
+    "choices": [
+      "10월 1일부터 운항될 것이다.",
+      "해산물 뷔페와 전통 춤 공연을 포함한다.",
+      "반려동물을 데리고 올 수 있다.",
+      "최소 4인의 단체 예약 시 할인을 받을 것이다.",
+      "모든 승객들은 신분증을 지참해야 한다."
+    ],
+    "answer": 3,
+    "script": "M: Hello, listeners. Are you looking for a perfect way to enjoy a memorable dinner on the water? I’m happy to tell you about the Senior Dinner Cruise. This cruise is for those who are 55 years old or older. The cruise will run every day from October 1st until November 30th. This unforgettable dinner cruise includes a seafood buffet and a traditional dance performance. But due to our recent regulation changes, I’m afraid you cannot take your pets on the cruise. The price is 100 dollars, but if you book a group of at least four people, you’ll receive a 20 percent discount. And please remember that every passenger needs to bring their ID card. Don’t miss this opportunity to enjoy a relaxing dinner cruise for seniors. Thank you."
+  },
+  {
+    "num": 10,
+    "question": "다음 표를 보면서 대화를 듣고, 두 사람이 예약할 우주 박물관 프로그램을 고르시오.",
+    "choices": [
+      "A Under 10 Moon Observation 30 min. Not Included",
+      "B Under 12 Star Watching 40 min. Included",
+      "C Under 12 Toy Rocket Building 50 min. Not Included",
+      "D Under 15 VR Drone Operation 60 min. Included",
+      "E Under 15 Flight Simulation 70 min. Included"
+    ],
+    "answer": 4,
+    "script": "W: Honey, what are you looking at on your computer?\nM: I’m looking at the Space Museum programs for our son, David. He’s interested in space these days. Can you help me choose one?\nW: Sure, let me see. David is 11 years old, so this program for kids under 10 is not for him.\nM: Right. As for the activities, we should not choose ‘Star Watching’ because he went to a star-watching event at school.\nW: Good point. What about the program duration?\nM: Hmm. I think this 70-minute program is too long for him. He can’t stay focused that long.\nW: You’re right. Then, we have two options left. Should we go with the one that includes a 4D space movie?\nM: Yeah. David would love it. He’s never watched one before.\nW: True. Then, let’s book that program.\nM: Sounds good."
+  },
+  {
+    "num": 11,
+    "question": "대화를 듣고, 남자의 마지막 말에 대한 여자의 응답으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "Of course. Let’s go there right away.",
+      "No way. Skateboarding needs a lot of practice.",
+      "No problem. I already know how to skateboard.",
+      "Certainly. Your driving is improving.",
+      "Sorry. I hope you get well soon."
+    ],
+    "answer": 1,
+    "script": "M: Mom, the skateboarding class I signed up for finally starts tomorrow.\nW: Great. Did you prepare everything, like your helmet and knee pads? They’re very important for your safety.\nM: Oh, no! I forgot to buy a helmet. Can you drive me to the store before it closes?\nW:"
+  },
+  {
+    "num": 12,
+    "question": "대화를 듣고, 여자의 마지막 말에 대한 남자의 응답으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "Too bad. You need to shop online sometime.",
+      "Oh, really? I should try getting beef at that time.",
+      "Definitely! It’s better to get a refund for the beef.",
+      "I disagree. Vegetables are much healthier than meat.",
+      "You’re right. I should’ve paid with a different credit card."
+    ],
+    "answer": 2,
+    "script": "W: Good morning, John. I see you’re on your way back from grocery shopping. How did it go?\nM: Hi, Ms. Parker. I got most of what I wanted, but I couldn’t buy beef because it was too expensive.\nW: Well, meats like beef and pork are on sale in the evening. So, I’d recommend going to the grocery store after 7 p.m.\nM:"
+  },
+  {
+    "num": 13,
+    "question": "대화를 듣고, 남자의 마지막 말에 대한 여자의 응답으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "Absolutely! I won’t buy any tickets on the website.",
+      "Super! Bigger stadiums are better to enjoy games.",
+      "What a shame. We missed the game again.",
+      "Oh, no. The instant noodles are sold out.",
+      "I agree. It’s worth checking before we go."
+    ],
+    "answer": 5,
+    "script": "M: Hey, Alice. Do you remember that we’re going to the baseball game tomorrow?\nW: Of course! I’m so excited. This is my first time watching a baseball game at a stadium.\nM: I’m so glad that I can take you there.\nW: Thanks. I think we need to bring something to eat and drink.\nM: We don’t have to. There are many food stands selling various foods like pizza or fried chicken at the stadium.\nW: Fantastic. Do they have instant noodles, too? If they don’t, I’d like to bring some.\nM: Actually, instant noodles are not allowed in the stadium. It’s because hot water can be dangerous.\nW: That makes sense. Then, are there other items we shouldn’t bring?\nM: There are, but I can’t remember them all. It would be better to look them up on the stadium website.\nW:"
+  },
+  {
+    "num": 14,
+    "question": "대화를 듣고, 여자의 마지막 말에 대한 남자의 응답으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "Definitely not. I don’t like your fish sauce.",
+      "Well, I’ll repair your house lamp as soon as possible.",
+      "No worries. I’ll bring the flashlight to you later today.",
+      "I’ll let you know when the barbecue is ready to eat.",
+      "Hmm, I have no idea where to buy a fishing net."
+    ],
+    "answer": 3,
+    "script": "M: Hey, Emma. What are you doing? You look busy.\nW: Hi, Uncle Joe. I’m packing things for my night fishing trip tomorrow.\nM: That sounds fun! You got everything you need?\nW: Almost. There’s just one thing missing. I can’t find my flashlight anywhere.\nM: When was the last time you used it?\nW: I took it with me to the barbecue party at Grandma’s house.\nM: Did you ask her about the flashlight?\nW: Yes. She checked this morning and said it wasn’t there.\nM: Well, I have an extra flashlight at my house. You can use it if you want.\nW: That would be great! I hope it’s not any trouble for you.\nM:"
+  },
+  {
+    "num": 15,
+    "question": "다음 상황 설명을 듣고, Chris가 Judy에게 할 말로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "You shouldn’t allow strangers to see your pictures on social media.",
+      "Have you considered choosing images that AI has generated?",
+      "How about uploading the pictures I took onto your account?",
+      "You must cut back the time you spend on online platforms.",
+      "You don’t have to care about the comments on your posts."
+    ],
+    "answer": 1,
+    "script": "W: Chris and Judy are father and daughter. Judy likes posting pictures of herself on her social media account. Chris often sees her pictures when he’s on social media. One day, he notices her pictures are available for anyone to see. Chris starts to worry because he remembers reading a recent news article about the dangers of AI technology. The article said AI can easily generate fake images from publicly available pictures on social media. He’s concerned that strangers might use her pictures to create fake images with AI. He wants to protect Judy from this kind of problem. So, Chris wants to tell Judy that she should block strangers’ access to her pictures on social media. In this situation, what would Chris most likely say to Judy?"
+  },
+  {
+    "num": 16,
+    "question": "남자가 하는 말의 주제로 가장 적절한 것은?",
+    "choices": [
+      "areas where traditional songs are disappearing",
+      "connections between music and marketing fields",
+      "use of songs to build group unity at various places",
+      "effects of selecting good locations on public events",
+      "roles of group unity in boosting individual creativity"
+    ],
+    "answer": 3,
+    "script": "M: Welcome back to the Music and Life course. Songs are known to have several functions. Today, we’re learning about how songs are used at a variety of places to create group unity. First, people sing songs together in sports stadiums. Most sports teams have unique fight songs that their fans sing to express connection to the team, which works as a kind of musical uniform that unites fans. Second, the use of songs promotes group identity at schools. Students sing their school song together during important events, which helps share common values and develops a sense of unity. Next, soldiers sing songs at military bases. While they march and train, they sing their military songs together. Through this process, they build group bonds and develop into one unified force. Finally, people are brought together by work songs on farms. When people sing songs together while working on farms, they feel connected to one another and gain a sense of unity. Now, let’s listen to some example songs."
+  },
+  {
+    "num": 17,
+    "question": "언급된 장소가 아닌 것은?",
+    "choices": [
+      "sports stadiums",
+      "schools",
+      "concert halls",
+      "military bases",
+      "farms 이제 듣기 문제가 끝났습니다. 18번부터는 문제지의 지시에 따라 답을 하시기 바랍니다."
+    ],
+    "answer": 3,
+    "script": "M: Welcome back to the Music and Life course. Songs are known to have several functions. Today, we’re learning about how songs are used at a variety of places to create group unity. First, people sing songs together in sports stadiums. Most sports teams have unique fight songs that their fans sing to express connection to the team, which works as a kind of musical uniform that unites fans. Second, the use of songs promotes group identity at schools. Students sing their school song together during important events, which helps share common values and develops a sense of unity. Next, soldiers sing songs at military bases. While they march and train, they sing their military songs together. Through this process, they build group bonds and develop into one unified force. Finally, people are brought together by work songs on farms. When people sing songs together while working on farms, they feel connected to one another and gain a sense of unity. Now, let’s listen to some example songs."
+  }
+]

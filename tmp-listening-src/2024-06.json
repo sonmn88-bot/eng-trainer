@@ -1,0 +1,223 @@
+[
+  {
+    "num": 1,
+    "question": "다음을 듣고, 남자가 하는 말의 목적으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "수족관 직원 채용 광고를 하려고",
+      "수족관 내 기념품 상점을 홍보하려고",
+      "수족관 내부 사진 촬영 금지를 안내하려고",
+      "수족관 물고기에게 먹이를 주지 말 것을 당부하려고",
+      "수족관 수조의 유리벽을 두드리지 말 것을 요청하려고"
+    ],
+    "answer": 5,
+    "script": "M: Visitors, may I have your attention please? This is Anderson Thompson, manager of Benjiville Aquarium. While enjoying your time at our aquarium, we kindly request that you not hit the glass walls of the aquarium tanks. Even light knocking can be quite loud for the fish in the water. The vibrations from the knocking can make the fish stressed, and they might become sick. So, to keep our fish healthy, we ask you not to hit the glass walls of the aquarium tanks. Thank you for your cooperation."
+  },
+  {
+    "num": 2,
+    "question": "대화를 듣고, 여자의 의견으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "아기용 선물은 깨끗이 소독해야 한다.",
+      "아기의 체온 유지에 모자가 도움이 된다.",
+      "실내에서는 모자를 벗는 것이 바람직하다.",
+      "아기의 방은 적절한 온도 유지가 중요하다.",
+      "에어컨 사용 시 주기적인 환기가 필요하다."
+    ],
+    "answer": 2,
+    "script": "M: Hey, Laura. Mom asked me what we’re going to buy for our newborn baby cousin.\nW: Oh, yeah. What should we get? Did Mom suggest anything?\nM: She said a hat might be a good choice.\nW: That sounds good. As far as I know, wearing a hat helps maintain babies’ body temperature.\nM: It’s the beginning of summer, though. Do you think the baby will really need one?\nW: Yes. Without a hat on, the baby might get cold when the air conditioning is on.\nM: I didn’t consider that. Now I understand why I’ve seen so many babies wearing hats indoors in the summer.\nW: Right. Hats help to keep babies’ body temperature steady.\nM: Okay. Let’s find the cutest hat in the world for our baby cousin!\nW: Absolutely."
+  },
+  {
+    "num": 3,
+    "question": "다음을 듣고, 남자가 하는 말의 요지로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "생각을 비울 수 있는 취미가 필요하다.",
+      "악기 연주는 감수성 발달에 도움이 된다.",
+      "작문 능력 향상에는 생각의 정리가 중요하다.",
+      "올바른 자세를 위해 운동을 꾸준히 해야 한다.",
+      "메시지를 명확하게 전달하는 습관을 길러야 한다."
+    ],
+    "answer": 1,
+    "script": "M: Hello, listeners. This is Claude’s Radio Advice Show. One of our listeners sent me a message. It says that she’s having a hard time these days because she has a lot on her mind. I think many of you may be having a similar problem. If this is true for you, you need a hobby that can help clear your mind. For example, you can try going camping, gardening, or playing a musical instrument. And any kind of exercise, such as hiking, can also be good. How about clearing your mind with one of these hobbies? We’ll be right back after the break with more tips. Stay tuned!"
+  },
+  {
+    "num": 4,
+    "question": "대화를 듣고, 그림에서 대화의 내용과 일치하지 않는 것을 고르시오.",
+    "choices": [
+      "그림 ①",
+      "그림 ②",
+      "그림 ③",
+      "그림 ④",
+      "그림 ⑤"
+    ],
+    "answer": 5,
+    "script": "W: Arthur, how did the rehearsal for your drama club go?\nM: It went well. Oh, I have a picture of it on my smartphone. Do you want to see it?\nW: Sure. Let me have a look. [Pause] You must be the knight in front of the window.\nM: Yeah. That’s me.\nW: You look so cool in the costume.\nM: Thanks. Do you see the two paintings on the wall? I painted them myself.\nW: Wow, they look great. I also like the tea pot on the table. Where did you get that?\nM: I bought it at a flea market. I also got the flower-patterned rug at the market.\nW: They all fit the setting well. Oh, there’s a cat under the chair. I think it’s so cute.\nM: I agree. By the way, you’re going to come and see my play, right?\nW: Of course! I’m looking forward to seeing you perform."
+  },
+  {
+    "num": 5,
+    "question": "대화를 듣고, 여자가 할 일로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "청소 업체 예약하기",
+      "인터넷 설치 신청하기",
+      "아들의 새 학교에 연락하기",
+      "버릴 의자에 스티커 붙이기",
+      "이사 업체에 이사 날짜 확인하기"
+    ],
+    "answer": 1,
+    "script": "W: Honey, our moving day is coming up in two weeks.\nM: Yeah. I think we need to check our to-do list again.\nW: Okay. We got the confirmation from the moving company for the date, right?\nM: Yes, we did. Did you sign up for the Internet at our new place?\nW: Uh-huh, I did. It should be connected by the move-in date. And I already put stickers on the chairs we will throw away.\nM: Great. Oh, I still have to wrap the crystal vases.\nW: That’s okay. You have time. Did you call our son’s new school? Did they tell you what he needs to take with him on his first day?\nM: Yes, he has to bring the uniform for his gym class. Oh, we forgot to make a reservation with the cleaning company.\nW: No worries. I’ll do it right now.\nM: Thanks."
+  },
+  {
+    "num": 6,
+    "question": "대화를 듣고, 남자가 지불할 금액을 고르시오.",
+    "choices": [
+      "$36",
+      "$40",
+      "$45",
+      "$50",
+      "$54"
+    ],
+    "answer": 3,
+    "script": "W: Welcome to the Fresh Salad Store. What would you like to have?\nM: Hi. I’m not sure. What do you recommend?\nW: The beef salad is pretty popular. And some people like the chicken salad too.\nM: Okay. How much are they?\nW: It’s $20 for the beef salad and $15 for the chicken salad.\nM: Then, I’ll take one beef salad and two chicken salads.\nW: Good choice.\nM: Is dressing included with the salads?\nW: Yes. All salads come with lemon dressing for free. But if you want a different kind of dressing, you need to pay $5 extra for each.\nM: I’ll just take the lemon dressing. Can I use this 10% discount coupon?\nW: Yes, you can. So, that’s one beef salad and two chicken salads. Will that be all?\nM: Yes. Here’s my coupon and credit card."
+  },
+  {
+    "num": 7,
+    "question": "대화를 듣고, 여자가 독서 모임에 참석하지 못한 이유를 고르시오.",
+    "choices": [
+      "고객과의 대화가 계획보다 오래 걸려서",
+      "아이를 돌봐 줄 사람을 찾지 못해서",
+      "공상 과학 장르를 이해하지 못해서",
+      "신제품을 온라인에 출시해야 해서",
+      "모임 날짜를 전달받지 못해서"
+    ],
+    "answer": 1,
+    "script": "M: Sandra, I didn’t see you at the company book club meeting yesterday.\nW: Yeah, I really wanted to go, but I couldn’t make it.\nM: You missed a really interesting discussion about our science fiction novel. That’s your favorite genre.\nW: It is. But I had to take care of something.\nM: What was that? You couldn’t find a babysitter for your son like last time?\nW: No. My husband was with him.\nM: Well, then was it because your department launched a new product online yesterday?\nW: No, I wasn’t involved with that.\nM: Then, why couldn’t you come to the meeting?\nW: A conversation with a client took longer than I had planned.\nM: Oh, I see. I was worried about you. I hope everything went well.\nW: Yes, it did. Thanks for asking."
+  },
+  {
+    "num": 8,
+    "question": "대화를 듣고, Now-and-Then Tech Showcase에 관해 언급되지 않은 것을 고르시오.",
+    "choices": [
+      "목적",
+      "시작일",
+      "장소",
+      "관람 시간",
+      "입장료"
+    ],
+    "answer": 4,
+    "script": "M: Hannah, I saw a poster at the library that you might be interested in.\nW: What’s it about, Dad?\nM: It says the Now-and-Then Tech Showcase is coming to our city soon. The purpose of the showcase is to introduce social robot technologies that local companies have developed.\nW: Great! When does it start?\nM: It’ll open from Saturday, June 24th.\nW: Good! I think I can go then. Do you remember where it’s going to be held?\nM: Yes, at Golden Maples Field Stadium.\nW: That’s awesome! I can walk there. Is there an admission fee?\nM: Um... I don’t remember. Maybe you can check that online.\nW: Yeah. Just a second. [Tapping sounds] Oh, the admission fee is $12 per person.\nM: Sounds good. You should go.\nW: Definitely. Thanks for telling me about it."
+  },
+  {
+    "num": 9,
+    "question": "Found 211에 관한 다음 내용을 듣고, 일치하지 않는 것을 고르시오.",
+    "choices": [
+      "H-rail 기차에서 분실한 물건에 대한 정보를 제공한다.",
+      "웹사이트 회원이 아니어도 사용할 수 있다.",
+      "분실한 물건 발견 시 문자 메시지로 통지한다.",
+      "다양한 언어로 외국어 서비스가 제공된다.",
+      "모바일 앱에서도 사용할 수 있다."
+    ],
+    "answer": 2,
+    "script": "W: Attention, H-rail train passengers. We would like to introduce a new website called Found 211 to help you find your lost items. Found 211 provides information about items you’ve lost on H-rail trains. To use Found 211, you first have to be a member of the website. Then, you need to post the details of your lost items to the website. If your lost items are found, Found 211 will inform you by a text message. In addition, foreign language services are provided in various languages, including French, Spanish and Chinese. You can also use Found 211 through our mobile application. We hope you have a pleasant trip to your destination. Thank you."
+  },
+  {
+    "num": 10,
+    "question": "다음 표를 보면서 대화를 듣고, 여자가 구매할 쿠키 커터 세트를 고르시오.",
+    "choices": [
+      "A Heart $11 Metal Yellow",
+      "B Circle $11 Plastic Red",
+      "C Heart $14 Silicone Yellow",
+      "D Star $14 Metal Red",
+      "E Circle $20 Silicone Yellow"
+    ],
+    "answer": 3,
+    "script": "M: Ellie, what are you looking at on your tablet PC?\nW: I’m looking for a set of new cookie cutters. Can you help me pick a new set out from among these five?\nM: Sure. There are many shapes to choose from. Do you have one in mind?\nW: The star-shaped cutters look cool.\nM: They do, but I’ve heard it’s difficult to take the dough out of them.\nW: Really? Then, I don’t want to get the star-shaped ones.\nM: That makes sense. How much do you want to spend?\nW: I’d like to spend less than $20.\nM: I see. Which material do you prefer?\nW: I’ve been using metal cutters. But I want to use a different kind this time.\nM: Okay, then you have two options left.\nW: Yellow is my favorite color, so I’ll buy the yellow set."
+  },
+  {
+    "num": 11,
+    "question": "대화를 듣고, 여자의 마지막 말에 대한 남자의 응답으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "Sorry. I forgot to invite him to my birthday party last week.",
+      "That’s too bad. I’ll let him know the meeting is cancelled.",
+      "That’s weird. He took all the pictures away with him.",
+      "Alright. Please say thanks to Mr. Williams for them.",
+      "I’d be happy to. He’ll love to have the pictures."
+    ],
+    "answer": 5,
+    "script": "W: Grandpa, I took some pictures at your birthday party last week. And your best friend Mr. Williams was in a few of them.\nM: Oh, really? That’s great. I’m meeting him today, and he might want those pictures.\nW: Well, I can print out the pictures now. Would you like to take them to him?\nM:"
+  },
+  {
+    "num": 12,
+    "question": "대화를 듣고, 남자의 마지막 말에 대한 여자의 응답으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "What do you mean? The trip was last week.",
+      "I’m sorry to hear that. I hope he’ll get better soon.",
+      "That’s a relief. I’m glad that he’s doing well in school.",
+      "Pardon me? I completely forgot the festival tomorrow.",
+      "It’s no big deal. I’ll check the opening day for the festival."
+    ],
+    "answer": 2,
+    "script": "[Cell phone rings.]\nM: Hello, Ms. Davis. This is Kevin’s father. His class is visiting the Pop Art Culture Festival tomorrow, right?\nW: Yes. We’re going to go as scheduled. Is there anything wrong?\nM: Actually, Kevin has a fever, so I don’t think he can go tomorrow.\nW:"
+  },
+  {
+    "num": 13,
+    "question": "대화를 듣고, 여자의 마지막 말에 대한 남자의 응답으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "Of course. He’ll be grateful for my valuable tips.",
+      "I hope not. You don’t have enough time to study psychology.",
+      "Good idea. I can definitely get information on that from him.",
+      "What a shame! I should’ve invited the former graduates.",
+      "No wonder. They didn’t show up yesterday."
+    ],
+    "answer": 3,
+    "script": "W: Liam, have you decided what you want to study at college?\nM: Not yet, Mom. Yesterday, some former graduates came to our school and gave us some tips on choosing a major.\nW: Great. What did they say?\nM: They told us that we should first think about what we are most interested in.\nW: That’s good advice. Are there any particular subjects that you like?\nM: I like children very much, so I’d like to study something related to children.\nW: How about studying early childhood education?\nM: That sounds interesting, but I’m also interested in psychology.\nW: Then, you might want to major in psychology and become a counselor for children.\nM: I’ve never thought of that. But I’m not sure about which colleges have a psychology major.\nW: Me, neither. But your teacher, Mr. Scott, might be able to help you find out more about that.\nM:"
+  },
+  {
+    "num": 14,
+    "question": "대화를 듣고, 남자의 마지막 말에 대한 여자의 응답으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "No problem. I can walk him and get some exercise too.",
+      "Certainly. He can help me with my assignment this weekend.",
+      "Absolutely! You can join me on my business trip tomorrow.",
+      "Keep it up! You can take care of yourself by working out.",
+      "Not at all. I don’t mind walking you to your house."
+    ],
+    "answer": 1,
+    "script": "[Cell phone rings.]\nM: Hello, Claire.\nW: Hi, Uncle Louis. How are you doing?\nM: I’m good. Are you busy this weekend?\nW: Not really. I’ll be home doing my assignment. Do you need anything?\nM: Yeah, I was wondering if you could take care of my dog for the weekend.\nW: Sure. He’s such a good dog. Are you going somewhere?\nM: Yes. I have an unexpected business trip.\nW: I see. Are you going to drop him off at my house tomorrow?\nM: Sorry, I can’t. I have a few things to do before the trip. Could you come and get him this evening?\nW: Yes, I can. Is there anything I need to know to take care of him?\nM: Actually, he’s on a diet. Do you think you can take him for a walk once a day?\nW:"
+  },
+  {
+    "num": 15,
+    "question": "다음 상황 설명을 듣고, Kate가 Professor Lee에게 할 말로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "Do you mind if I change my topic for the writing contest?",
+      "I was wondering why my presentation was postponed.",
+      "I’m looking forward to awarding you the first prize.",
+      "I’m afraid you’re not allowed to attend the ceremony.",
+      "Could I switch my presentation date with another student’s?"
+    ],
+    "answer": 5,
+    "script": "M: Kate is taking Professor Lee’s East Asian history class. She is given an assignment to make an individual presentation on Monday of the following week. However, she finds out that she won the first prize in a national essay writing contest, and she is asked to attend the awards ceremony. She’s happy to hear the good news and really wants to go to the ceremony to receive her award. But she’s not sure about whether she can go because the awards ceremony and the presentation are both scheduled for the same time. So, she wants to ask Professor Lee if it is possible for her to change the date of the presentation with another student in the class. In this situation, what would Kate most likely say to Professor Lee?"
+  },
+  {
+    "num": 16,
+    "question": "여자가 하는 말의 주제로 가장 적절한 것은?",
+    "choices": [
+      "the communication patterns of insects",
+      "the reasons why insects dry their wings",
+      "the ways insects protect their eggs in the rain",
+      "the behavior of various insects on a rainy day",
+      "the significance of insects’ role in the food chain"
+    ],
+    "answer": 4,
+    "script": "W: Hello, students. Have you ever thought about what’s happening in the insect world when it’s raining? Today, we’re going to talk about what insects do on a rainy day. Some insects come outside from their home. For example, cockroaches living in drains have to escape from there to survive when it rains. It’s because their homes get flooded easily. They leave, so they will not drown. To give another example, mosquitos come out in the rain to lay eggs. Rainy days are the best time since newborn mosquitos need water to grow. However, other insects have to hide to stay alive. For instance, some types of ants hide themselves to get away from the rain because their body temperature drops when it rains. If they get cold during a rainy day, their bodies can freeze and they could die. Also, some kinds of flies go underground to avoid the rain. When their wings get wet, they can’t fly, so they have to find some place to stay dry. As we can see, the rain affects various insects’ behavior in different ways. Now, let’s watch a video."
+  },
+  {
+    "num": 17,
+    "question": "언급된 곤충이 아닌 것은?",
+    "choices": [
+      "cockroaches",
+      "beetles",
+      "mosquitos",
+      "ants",
+      "flies 이제 듣기 문제가 끝났습니다. 18번부터는 문제지의 지시에 따라 답을 하시기 바랍니다."
+    ],
+    "answer": 2,
+    "script": "W: Hello, students. Have you ever thought about what’s happening in the insect world when it’s raining? Today, we’re going to talk about what insects do on a rainy day. Some insects come outside from their home. For example, cockroaches living in drains have to escape from there to survive when it rains. It’s because their homes get flooded easily. They leave, so they will not drown. To give another example, mosquitos come out in the rain to lay eggs. Rainy days are the best time since newborn mosquitos need water to grow. However, other insects have to hide to stay alive. For instance, some types of ants hide themselves to get away from the rain because their body temperature drops when it rains. If they get cold during a rainy day, their bodies can freeze and they could die. Also, some kinds of flies go underground to avoid the rain. When their wings get wet, they can’t fly, so they have to find some place to stay dry. As we can see, the rain affects various insects’ behavior in different ways. Now, let’s watch a video."
+  }
+]

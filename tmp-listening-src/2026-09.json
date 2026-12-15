@@ -1,0 +1,223 @@
+[
+  {
+    "num": 1,
+    "question": "다음을 듣고, 여자가 하는 말의 목적으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "스마트 워치 특별 할인 행사를 안내하려고",
+      "스마트 워치 수리 신청 절차를 알려주려고",
+      "사은품 증정 행사 당첨자를 발표하려고",
+      "스마트 워치 사용 방법을 소개하려고",
+      "신상품 출시 연기를 공지하려고"
+    ],
+    "answer": 1,
+    "script": "W: Good afternoon, valued customers. Thank you for visiting our Bistow smartwatch store. We’re excited to let you know that a special discount event for our smartwatches will be held this weekend. We’re inviting all customers to this special event to check out a variety of smartwatches which are at reduced prices. If you buy one of the smartwatches during this event, you’ll also get watchbands and protective films at lower prices. So, please check the event schedule. Don’t miss these great smartwatch deals at our special discount event. As always, we’re happy you’re choosing to shop with us."
+  },
+  {
+    "num": 2,
+    "question": "대화를 듣고, 남자의 의견으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "규칙적인 달리기로 일상생활에서 스트레스를 줄일 수 있다.",
+      "달리면서 빠른 박자의 음악을 들으면 더 오래 달릴 수 있다.",
+      "다양한 장르의 음악 듣기로 건강한 삶을 유지할 수 있다.",
+      "공공장소에서는 음악을 이어폰으로 들어야 한다.",
+      "달리기를 지속하기 위해 목표 설정을 해야 한다."
+    ],
+    "answer": 2,
+    "script": "M: Hey, Sarah, how’s your running these days?\nW: Well, I’m trying to run more, but I can’t run for as much time as I want to.\nM: I see. Then, what about listening to fast tempo music while running? That way, you can run for a longer time.\nW: Hmm, listening to fast tempo music? How could that help?\nM: Fast tempo music can raise your heartbeat and give you an energy boost.\nW: That sounds interesting.\nM: Also, that kind of music can make you focus on running and get less distracted.\nW: I’ve never thought about it like that.\nM: Yeah. You should try listening to some fast tempo music while running next time. I’m sure it’ll make you run for longer.\nW: Okay. Let me try. Thanks."
+  },
+  {
+    "num": 3,
+    "question": "다음을 듣고, 여자가 하는 말의 요지로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "패션은 자신의 가치관을 표현하는 수단이다.",
+      "대화할 때 상대방의 표정에 집중하는 것이 필요하다.",
+      "상대방의 패션에 대해 좋은 점을 말하면 대화를 시작하기 좋다.",
+      "대화는 서로에 대한 고정 관념을 해소하는 데 효과적이다.",
+      "기술 혁신은 패션의 변화에 중요한 영향을 미친다."
+    ],
+    "answer": 3,
+    "script": "W: Hello, everyone. I’m Jennifer Miler from the Miler’s Radio Show. Sometimes, you don’t know what to say when trying to begin a conversation with others, right? Today, I’d like to share a helpful tip with you. Saying something nice about their fashion is a good way to start a conversation. Why don’t you mention something that you like about their clothes or other fashion items such as shoes, hats or accessories? It’ll create a friendly and welcoming atmosphere. After that, the conversation should go smoothly. So, if you have difficulty finding the words when you start to talk to others, try saying something nice about their fashion."
+  },
+  {
+    "num": 4,
+    "question": "대화를 듣고, 그림에서 대화의 내용과 일치하지 않는 것을 고르시오.",
+    "choices": [
+      "그림 ①",
+      "그림 ②",
+      "그림 ③",
+      "그림 ④",
+      "그림 ⑤"
+    ],
+    "answer": 5,
+    "script": "M: Honey, are you ready to go to the mall?\nW: Yeah. But do they have a nursing room?\nM: Yes, they do. [Pause] Here’s a photo on their website.\nW: Oh, there are two microwaves on the table. Let’s heat up the baby food there.\nM: Okay. Do you see the sink under the window? We could wash our baby’s stuff in it.\nW: Good. And look at the lamp in the corner. It gives the room a warm feeling.\nM: It really does. Also, there’s a baby bed with a star-patterned pad next to the wall. We can lay our baby down there if she falls asleep.\nW: Definitely! Look at the heart-shaped cushion on the sofa. It’s lovely.\nM: The room looks perfect! Now, let’s head out to the mall."
+  },
+  {
+    "num": 5,
+    "question": "대화를 듣고, 남자가 할 일로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "호텔 예약 확인하기",
+      "배 탑승권 구매하기",
+      "고객 요청 사항 정리하기",
+      "현지 관광 가이드 연락하기",
+      "선물 주문하기"
+    ],
+    "answer": 4,
+    "script": "W: Hi, Mr. Park. As you know, our company’s Motata Island tour package is sold out.\nM: Yeah, Ms. Kim. That’s wonderful.\nW: Let’s make sure we didn’t miss anything. Have you checked the hotel reservation?\nM: Yes. I have a confirmation from the hotel. Did you buy tickets for a ferry to the island?\nW: Yes, I did. We got a great deal on the tickets.\nM: Perfect. It seems like most of the preparation is already finished.\nW: That’s good. Did you also contact the local tour guide?\nM: Not yet. I’ll handle that this afternoon. We have some children on our tour. Did you order gifts for them?\nW: Sure. I ordered toy boats. They’ll be delivered to our office later today.\nM: Excellent. I’m glad everything is finally sorted out."
+  },
+  {
+    "num": 6,
+    "question": "대화를 듣고, 여자가 지불할 금액을 고르시오.",
+    "choices": [
+      "$55",
+      "$60",
+      "$70",
+      "$75",
+      "$80"
+    ],
+    "answer": 4,
+    "script": "M: Welcome to Lucie’s Pet World. How may I help you?\nW: Hi, I’d like to buy some hamster food.\nM: We have two types, regular and organic.\nW: How much are they?\nM: The regular is 20 dollars per bag, and the organic is 30 dollars per bag.\nW: Hmm, let me see. I’ll have two bags of organic food.\nM: Okay. Would you like anything else? We have balls for hamsters to play with.\nW: My hamster would love those. How much do they cost?\nM: They are 10 dollars each.\nW: I’ll buy two balls.\nM: So that’s two bags of organic food and two balls.\nW: Right. Can I get a member discount? Here’s my membership card.\nM: Sure. You’ll get 5 dollars off your total purchase.\nW: Sounds great. I’ll pay with my credit card."
+  },
+  {
+    "num": 7,
+    "question": "대화를 듣고, 남자가 Fly Your Paper Airplane Competition에 참가할 수 없는 이유를 고르시오.",
+    "choices": [
+      "콘서트에 가야 해서",
+      "축구 경기를 해야 해서",
+      "봉사 활동에 참여해야 해서",
+      "생물학 보고서를 끝내야 해서",
+      "커뮤니티 센터 특강을 들어야 해서"
+    ],
+    "answer": 1,
+    "script": "W: Hey, William. Our school is holding the Fly Your Paper Airplane Competition this Saturday.\nM: Yeah, that’s where students compete to fly their paper airplane for the longest distance, right?\nW: Yes. I’ll be joining it. What about you?\nM: I don’t think I can participate in it.\nW: Is it because of your biology report?\nM: No, I already submitted it yesterday.\nW: Ah, I remember you volunteer at a community center on the weekends. Is it because of that?\nM: Not really. I don’t have any volunteer work this Saturday.\nW: Then why can’t you come to the competition?\nM: Actually, I’m going to a concert with my mom. She’s been waiting for a year to see it.\nW: Oh, I see. Have a good time there."
+  },
+  {
+    "num": 8,
+    "question": "대화를 듣고, Bookscape Outdoor Library 행사에 관해 언급되지 않은 것을 고르시오.",
+    "choices": [
+      "목적",
+      "장소",
+      "대여 물품",
+      "참가비",
+      "신청 방법"
+    ],
+    "answer": 4,
+    "script": "W: Honey, did you hear that there’ll be a Bookscape Outdoor Library event this Friday?\nM: Bookscape Outdoor Library? What’s it for?\nW: Its purpose is to let people read books outdoors while enjoying nature.\nM: Hmm. Sounds great. Where is it being held?\nW: It’s going to be at Mooni Lake. Here’s the flyer.\nM: Look at this. We can borrow items like books, along with tables, chairs, and even reading lights.\nW: Nice. What do you think about taking our kids there? It could be both an educational and memorable experience.\nM: I agree. How do we sign up?\nW: It says we need to scan the QR code and complete the form to apply. And they’re only accepting the first 100 people.\nM: Then we’d better hurry."
+  },
+  {
+    "num": 9,
+    "question": "Evergreen Garden Festival에 관한 다음 내용을 듣고, 일치하지 않는 것을 고르시오.",
+    "choices": [
+      "9월 13일에 시작할 것이다.",
+      "Rubyflower Park에서 열릴 것이다.",
+      "정원들 중 세 개는 지역 시민들이 설계하였다.",
+      "정원을 가꾸는 도구를 판매하는 시장이 있을 것이다.",
+      "비가 오면 취소될 것이다."
+    ],
+    "answer": 5,
+    "script": "M: Hello, listeners. This is your local news reporter, Jack Smith. Are you feeling stuck in the city and do you want some fresh air? Well, I’m happy to announce that the Evergreen Garden Festival is coming soon. It’ll begin on September 13th and continue for one month. The festival will be held at Rubyflower Park, where you can enjoy various beautiful flowers and plants in the gardens. You can explore ten unique gardens, and three of the gardens were designed by local citizens. Also, here’s good news for those who’re interested in gardening. There’s going to be a market selling gardening tools. This festival is open to everyone, and it will take place even if it’s raining. Spend time in the beautiful gardens and take home special memories."
+  },
+  {
+    "num": 10,
+    "question": "다음 표를 보면서 대화를 듣고, 여자가 구입할 스포츠 가방을 고르시오.",
+    "choices": [
+      "A $40 Small ☓",
+      "B $45 Medium ☓",
+      "C $50 Large ◯",
+      "D $55 Medium ◯",
+      "E $65 Large ◯"
+    ],
+    "answer": 4,
+    "script": "W: Hey, Chris. Could you help me?\nM: Sure. What do you need?\nW: I’m trying to buy a new sports bag.\nM: Let me see. There are five options on your computer. Oh, this one is over $60. I think it’s too pricey.\nW: I agree. That’s a bit too much.\nM: I don’t recommend the small bag. It’s not large enough to carry workout equipment.\nW: True. And as for the number of pockets, I don’t have any preference.\nM: The more pockets, the better. And you’ll need at least four.\nW: You’re right. Then I can separate even more items into different pockets.\nM: Okay. Now, you have two options left.\nW: I like the water-resistant one better.\nM: That’s good because it’ll protect your equipment from getting wet.\nW: Exactly. So, I’ll buy this one. Thanks."
+  },
+  {
+    "num": 11,
+    "question": "대화를 듣고, 남자의 마지막 말에 대한 여자의 응답으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "You should’ve come here last month.",
+      "Sure. You can’t have any food after 9 p.m.",
+      "There’s no available spot for your checkup.",
+      "Yes. I’ll let you know the checkup result soon.",
+      "I see. Stopping eating after 6 p.m. is a good habit."
+    ],
+    "answer": 2,
+    "script": "M: Hello, I’m here to ask about my regular health checkup tomorrow morning. My name is Jamie Lee.\nW: Hi, let me check. [Typing sounds] You’re on the list, Mr. Lee. How can I help you?\nM: The doctor said I need to have an empty stomach for my checkup, but I forgot what time to stop eating. Could you tell me again?\nW:"
+  },
+  {
+    "num": 12,
+    "question": "대화를 듣고, 여자의 마지막 말에 대한 남자의 응답으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "Okay. I’ll be at the airport when you arrive.",
+      "Of course. My car will be fixed by then.",
+      "All right. Let’s go on a trip together.",
+      "Never mind. My flight has been canceled.",
+      "I know. I wish I could find a new coffee table."
+    ],
+    "answer": 1,
+    "script": "W: Dad, thanks for giving me a ride. Can you pick me up here at the airport when I’m returning next Tuesday as well?\nM: I’d love to, but your mom is taking the car on that day. Can I use your car?\nW: Sure. You can find the key on the coffee table in our living room.\nM:"
+  },
+  {
+    "num": 13,
+    "question": "대화를 듣고, 남자의 마지막 말에 대한 여자의 응답으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "No problem. I’ve found better postings for you.",
+      "That’s too bad. I’ll help you to upload the video.",
+      "I agree. It’s good to subscribe to many channels.",
+      "Good idea. You should check your subscribers daily.",
+      "Thanks for your advice. I guess I’d better post more often."
+    ],
+    "answer": 5,
+    "script": "M: Hi, Diane. What are you doing on your computer?\nW: Hello, Dennis. I’m checking the number of subscribers to my social media channel.\nM: You mean Diane’s Wonderful Life channel? How’s it going?\nW: When I first posted my content last month, there were several subscribers enjoying it, but there have been no new subscribers this month.\nM: I’m sorry to hear that. What have you posted this month?\nW: Not anything yet. I was planning to post the content once a month.\nM: Oh, no. You should post the content at least once a week. I believe more posting attracts more viewers.\nW: That sounds like a good strategy.\nM: Yeah. When people subscribe to a social media channel, they expect to see new content.\nW:"
+  },
+  {
+    "num": 14,
+    "question": "대화를 듣고, 여자의 마지막 말에 대한 남자의 응답으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "Why not? You can change your schedule.",
+      "For sure. I’d rather buy a new bicycle today.",
+      "Oh, really? I’m going to remove the bike right now.",
+      "Remember you should always watch out for fires.",
+      "Sorry to hear that the fire drill was canceled."
+    ],
+    "answer": 3,
+    "script": "[Cell phone rings.]\nM: Hello, Ms. Burke.\nW: Hello, Dustin. Are you in your dormitory room?\nM: Yes, I am. Is everything all right?\nW: I’m wondering if the red bicycle in the hallway is yours.\nM: Yes, it is.\nW: I just wanted to let you know that you’re not allowed to leave your personal items in the hallways.\nM: I’m sorry about that. But I had to put my bike there last night because of the heavy rain.\nW: I understand, but blocking common areas such as hallways may cause a safety problem.\nM: Do you mind if I move it later today?\nW: Actually, a fire drill will be happening in our dormitory soon. The students may have a problem getting through the hallways during the drill.\nM:"
+  },
+  {
+    "num": 15,
+    "question": "다음 상황 설명을 듣고, Jake가 Rachel에게 할 말로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "You need to buy a new phone for your grandmother.",
+      "Why don’t you follow the recipes when cooking them?",
+      "Let’s add some new photos of dishes to your recipe book.",
+      "Consider publishing a book of your grandmother’s recipes.",
+      "How about taking pictures of them to keep on your phone?"
+    ],
+    "answer": 5,
+    "script": "W: Jake and Rachel are a married couple. Rachel loves to cook with the recipes that she received from her grandmother. One day, Jake asks Rachel to cook him his favorite chicken soup from one of her grandmother’s recipes. Rachel tries to cook the dish, but she can’t find its recipe. So she requests that Jake look for it with her, and they search the entire house for a whole day. Luckily, they find it. Because her grandmother’s recipes can’t be replaced, Rachel tells Jake she’s worried that this might happen again. After hearing about her worries, Jake would like to help her. So, Jake wants to suggest that she photograph the recipes with her cell phone to save there. In this situation, what would Jake most likely say to Rachel?"
+  },
+  {
+    "num": 16,
+    "question": "남자가 하는 말의 주제로 가장 적절한 것은?",
+    "choices": [
+      "how the human body changed over time",
+      "comparison of human and animal bodies",
+      "why balance is important for the human body",
+      "relationship between human body shape and health",
+      "role of nutrients in the development of the human body"
+    ],
+    "answer": 1,
+    "script": "M: Good afternoon, students. Have you ever wondered why our bodies are the way they are? Today, we’re going to learn about the changes in the human body over the history of humans. First of all, human jaws gradually became smaller. As the human diet shifted away from tough, uncooked foods to cooked ones, humans didn’t need the same powerful chewing ability in their jaws as before. Second, human necks got thinner. As humans started to stand upright, their necks didn’t play as big a role as before in balancing and supporting their body. Third, human legs got longer. The shift to walking on two legs led to an increase in their length. Longer legs contributed to more efficient and energy-saving walking and running. Lastly, human heels became thicker. As humans began hunting and had to run longer distances, they needed thicker heels to better absorb the impact from each step. Now, let’s look at some photos that illustrate these amazing changes."
+  },
+  {
+    "num": 17,
+    "question": "언급된 신체 부위가 아닌 것은?",
+    "choices": [
+      "jaws",
+      "necks",
+      "hands",
+      "legs",
+      "heels 이제 듣기 문제가 끝났습니다. 18번부터는 문제지의 지시에 따라 답을 하시기 바랍니다."
+    ],
+    "answer": 3,
+    "script": "M: Good afternoon, students. Have you ever wondered why our bodies are the way they are? Today, we’re going to learn about the changes in the human body over the history of humans. First of all, human jaws gradually became smaller. As the human diet shifted away from tough, uncooked foods to cooked ones, humans didn’t need the same powerful chewing ability in their jaws as before. Second, human necks got thinner. As humans started to stand upright, their necks didn’t play as big a role as before in balancing and supporting their body. Third, human legs got longer. The shift to walking on two legs led to an increase in their length. Longer legs contributed to more efficient and energy-saving walking and running. Lastly, human heels became thicker. As humans began hunting and had to run longer distances, they needed thicker heels to better absorb the impact from each step. Now, let’s look at some photos that illustrate these amazing changes."
+  }
+]

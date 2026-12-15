@@ -1,0 +1,223 @@
+[
+  {
+    "num": 1,
+    "question": "다음을 듣고, 여자가 하는 말의 목적으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "학생 회장 투표 기간의 연장을 알리려고",
+      "투표 결과에 따른 학생 라운지 이름을 발표하려고",
+      "학생 라운지 디자인 아이디어를 공모하려고",
+      "학교 시설 이용에 관한 새로운 수칙을 안내하려고",
+      "학교 내부 공사로 인한 출입 제한을 공지하려고"
+    ],
+    "answer": 2,
+    "script": "W: Hello, Kairnsville High School students. This is Vice Principal Hudson. As you know, last week we asked students to vote for a name for the new student lounge. Well, we’ve collected all the votes, and we finally have the result. So, I’d like to take this time to announce the name of the student lounge, which is Deep Breath Station. This name received more than 70% of the votes. Once again, I’m happy to announce that the name of the student lounge, based on your votes, is Deep Breath Station. I hope that everyone is pleased with the name as well as the new student lounge. Thank you."
+  },
+  {
+    "num": 2,
+    "question": "대화를 듣고, 남자의 의견으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "컵 쌓기 활동은 집중력 향상에 효과적이다.",
+      "피라미드 구조는 심신의 안정감을 줄 수 있다.",
+      "같은 일을 반복하면 장기 기억을 강화할 수 있다.",
+      "장시간 게임에 몰두하는 것은 집중력을 저하시킨다.",
+      "실수하는 경험을 통해 위기 대처 능력을 기를 수 있다."
+    ],
+    "answer": 1,
+    "script": "W: Honey, I noticed that Brian can’t seem to focus on anything for more than a few minutes. I wonder if there’s anything we can try to help him.\nM: Well, what about a cup pyramid activity?\nW: You mean piling up cups like a pyramid? I thought that’s just a simple game.\nM: It’s more than that. A cup pile-up activity is effective for improving concentration.\nW: Really? How does it help?\nM: This activity is based on practicing a short task repetitively, which increases attention length.\nW: Hmm... That makes sense.\nM: Also, trying to handle cups precisely to avoid errors naturally leads to high levels of focus.\nW: Now I understand. This can be very helpful for Brian, then.\nM: Exactly. Piling up cups is an effective activity for improving children’s concentration.\nW: Great! Let’s have him try it."
+  },
+  {
+    "num": 3,
+    "question": "다음을 듣고, 남자가 하는 말의 요지로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "오래 달리기는 관절에 무리가 될 수 있다.",
+      "바른 자세로 걷는 것은 다리 통증을 완화시킨다.",
+      "달릴 때 보폭을 짧게 하는 것이 부상 위험을 줄일 수 있다.",
+      "무릎 보호대 착용은 달릴 때 관절 보호에 도움이 된다.",
+      "걸을 때와 달릴 때는 다른 호흡법을 적용해야 한다."
+    ],
+    "answer": 3,
+    "script": "M: Hello, FitQuest4U subscribers! I’m John Willer. Do you often feel pain in your legs after a run? Then, the following tip may help you. Shortening your steps can reduce the risk of injury when you run. If you take long steps, additional stress is put on the hips, knees, and ankles, increasing the risk of injury. Instead, if you shorten your steps, your body is placed in a natural forward-moving position, which decreases the amount of force coming down on your joints. So, to lower the chance of injury when you run, shortening your steps may be the answer. That’s all for this video, and I’ll see you in the next one."
+  },
+  {
+    "num": 4,
+    "question": "대화를 듣고, 그림에서 대화의 내용과 일치하지 않는 것을 고르시오.",
+    "choices": [
+      "그림 ①",
+      "그림 ②",
+      "그림 ③",
+      "그림 ④",
+      "그림 ⑤"
+    ],
+    "answer": 5,
+    "script": "M: Jenny, look at this picture. I found it in our family album.\nW: Wow, it’s an old photo of Dad.\nM: Yeah. He’s sitting on the chair in his room as usual.\nW: He was quite proud that he made that chair himself.\nM: I know. And there are two books on the table.\nW: He loves to buy new books and read them after work.\nM: That’s right. Does the round clock on the wall look familiar?\nW: Uh-huh. Now it’s in your room, isn’t it?\nM: Yes. It’s amazing that it still works well after all these years.\nW: It is. Also, do you remember the painting next to the door?\nM: I do. He enjoys finding hidden treasures like that at flea markets.\nW: Oh, look! There’s the check-patterned rug.\nM: We have lots of good memories playing on it.\nW: I love this picture. We should show it to Dad."
+  },
+  {
+    "num": 5,
+    "question": "대화를 듣고, 여자가 할 일로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "선물 포장하기",
+      "현수막 설치하기",
+      "우편함 만들기",
+      "음악 재생 목록 준비하기",
+      "편지지와 봉투 구매하기"
+    ],
+    "answer": 3,
+    "script": "W: Good morning, Liam. Our student council’s event is finally tomorrow.\nM: Right. It’ll give students a chance to thank their teachers and friends by writing heartfelt letters. Let’s check to make sure everything is ready.\nW: Okay. Yesterday, I put up a banner for the event.\nM: Yeah, I saw it at the entrance to the multipurpose room.\nW: Did you prepare a playlist for the background music?\nM: Yes, I did. I’m sure those songs will create a comfortable atmosphere to help students write their letters.\nW: Good. Next, I bought letter paper and envelopes for students to use.\nM: Wonderful. Oh, we don’t have a mailbox for the event. Can you make one for students to put their letters in?\nW: Sure, I’ll take care of it. What about the gifts for the participants?\nM: I already finished wrapping them.\nW: Great. I hope the event is a hit."
+  },
+  {
+    "num": 6,
+    "question": "대화를 듣고, 남자가 지불할 금액을 고르시오.",
+    "choices": [
+      "$16",
+      "$18",
+      "$21",
+      "$31",
+      "$33"
+    ],
+    "answer": 1,
+    "script": "W: Welcome to Jasmine Gardening Shop. How can I help you?\nM: Hi, I’m looking for a pair of gardening scissors.\nW: Do you want premium or standard ones?\nM: Well, what’s the price difference?\nW: A premium pair is $30, and a standard pair is $15.\nM: In that case, I’ll take one pair of standard scissors.\nW: Okay. Is there anything else you need?\nM: Yeah. I also want to buy a watering can. How much is it?\nW: It’s $3 for a small-sized can and $6 for a large-sized can.\nM: Then, I’ll take the small-sized one.\nW: Great. So, that’s one pair of standard gardening scissors and one small-sized watering can, right?\nM: That’s right. Also, can I use this $2 discount coupon?\nW: Let me see. [Pause] Yes. Would you like to use it now?\nM: Yes. Here’s my credit card."
+  },
+  {
+    "num": 7,
+    "question": "대화를 듣고, 여자가 Sunflower Festival에 갈 수 없는 이유를 고르시오.",
+    "choices": [
+      "조카를 돌봐야 해서",
+      "테니스 레슨이 있어서",
+      "브런치 모임이 있어서",
+      "아르바이트를 해야 해서",
+      "여름 여행 일정이 있어서"
+    ],
+    "answer": 1,
+    "script": "M: Amy, did you see the flyer for the Sunflower Festival?\nW: Yes, I saw it. It’d be lovely to visit there sometime soon.\nM: I agree. How about going this Sunday and enjoying this beautiful summer atmosphere?\nW: This Sunday? I wish I could, but I can’t.\nM: Why not? Do you have a tennis lesson?\nW: No, it’s on Saturday.\nM: Now I remember. You’re meeting your friends for brunch.\nW: No, it was cancelled. Actually my sister Katy is working this Sunday.\nM: Oh, she’s the one with the young son, right?\nW: Yeah. So, I need to take care of my nephew on that day.\nM: I see. Then let me know when you’re free."
+  },
+  {
+    "num": 8,
+    "question": "대화를 듣고, Inner Peacefulness Workshop에 관해 언급되지 않은 것을 고르시오.",
+    "choices": [
+      "날짜",
+      "장소",
+      "활동 내용",
+      "준비물",
+      "신청 기한"
+    ],
+    "answer": 4,
+    "script": "M: Paige, are you going to attend the company’s Inner Peacefulness Workshop?\nW: Oh, they’re putting it on again this year? When is it?\nM: It’ll be held on June 17th.\nW: That’s next week. Where is it going to take place?\nM: In the main hall on the first floor.\nW: Okay. I wonder what kind of activities will be involved this time.\nM: It’ll include writing inspirational phrases and sharing positive thoughts.\nW: That sounds really beneficial.\nM: I agree. We need that kind of workshop.\nW: It’s going to be very popular. When do we have to sign up by?\nM: By June 12th. We don’t have much time left.\nW: Right. Let’s go and sign up now."
+  },
+  {
+    "num": 9,
+    "question": "2026 National Youth Biology Program에 관한 다음 내용을 듣고, 일치하지 않는 것을 고르시오.",
+    "choices": [
+      "Pellington University에서 열린다.",
+      "고등학생을 대상으로 한다.",
+      "DNA를 추출하는 팀별 활동이 있다.",
+      "유명 생물학자의 특별 강연이 있다.",
+      "등록비에 점심이 포함된다."
+    ],
+    "answer": 5,
+    "script": "W: Hello, listeners. I’m Olivia Brown from the National Biology Association. Are you curious about the hidden world of cells? Then, come to the 2026 National Youth Biology Program, which will be held at Pellington University on July 10th from 10 a.m. to 3 p.m. This program requires scientific knowledge beyond basic levels, so it’s for high school students. There’ll be hands-on activities where you’ll work in teams to extract DNA and grow bacteria. In addition, there’ll be a special lecture given by celebrity biologist Dominic Albright, along with a Q & A session. The registration fee is $20, but lunch is not included. To join, submit your application form on the website of our association. Thank you!"
+  },
+  {
+    "num": 10,
+    "question": "다음 표를 보면서 대화를 듣고, 남자가 구입할 선글라스 케이스를 고르시오.",
+    "choices": [
+      "A $12 Yellow Leather ☓",
+      "B $15 Pink Fabric ◯",
+      "C $17 Pink Leather ◯",
+      "D $25 Black Leather ◯",
+      "E $32 Yellow Fabric ☓"
+    ],
+    "answer": 3,
+    "script": "W: David, what are you looking at?\nM: Hey, Lisa. I’m looking for a sunglasses case for my mom. Can you help me choose one?\nW: That’s so sweet. Of course I’ll help.\nM: Thanks. These are the five options I’m considering.\nW: Okay. First, what’s your budget?\nM: I can’t afford to spend more than $30.\nW: Then, what color do you think your mom would like?\nM: She likes bright colors, so I’m not going to choose the black one.\nW: Got it. Now for material, I would go with leather. I feel like it would protect sunglasses better.\nM: I agree. Then, should I buy one with a strap?\nW: Yes, it’ll be handy since it’s more convenient to carry around.\nM: You’re right. I’ll buy this one, then."
+  },
+  {
+    "num": 11,
+    "question": "대화를 듣고, 여자의 마지막 말에 대한 남자의 응답으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "Absolutely. You can order it now.",
+      "I’m afraid that I can’t pick you up.",
+      "I’ll let you know when the cake is ready.",
+      "Thanks. I’ll be sure to come before then.",
+      "I appreciate you bringing the cake to the party."
+    ],
+    "answer": 4,
+    "script": "[Receipt printing sound]\nW: Here’s your receipt. Let me just pack the cake in a box for you.\nM: Oh, actually can I pick it up a bit later? It’s for a birthday party, but it doesn’t start until 6 p.m.\nW: Sure. We can keep your cake here until we close at 8 p.m.\nM:"
+  },
+  {
+    "num": 12,
+    "question": "대화를 듣고, 남자의 마지막 말에 대한 여자의 응답으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "Don’t worry. I can take him to the dentist.",
+      "Why not? I’ll buy toothpaste for you.",
+      "Amazing. He’ll be a good dentist.",
+      "I’m sorry. I didn’t know you had a toothache.",
+      "Perfect. We’re more than ready for the meeting."
+    ],
+    "answer": 1,
+    "script": "M: Honey, can you take Thomas to the dentist this afternoon? I already made an appointment.\nW: Sure. Is his tooth still bothering him?\nM: Yes, he was up all night because of the pain. But I have a meeting this afternoon, so I won’t be able to take him.\nW:"
+  },
+  {
+    "num": 13,
+    "question": "대화를 듣고, 여자의 마지막 말에 대한 남자의 응답으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "Well, I’m going to be a bit late for the exhibition.",
+      "Unfortunately, the photos won’t be ready in time.",
+      "Great! We’ll meet you in the online conference then.",
+      "Fantastic. I can’t wait to go overseas for a wildlife shoot.",
+      "No problem. Please send us your recorded video message."
+    ],
+    "answer": 5,
+    "script": "[Cell phone rings.]\nW: Hello?\nM: Hi, I’m Daniel Jones from the Bump-into-Nature Channel. Is this Jessica Hunter?\nW: Yes, this is she.\nM: I’m calling because your work has won first prize in the field of wildlife photography.\nW: Thank you. It’s truly an honor.\nM: That’s not all. We’re holding an exhibition for the award-winning works on August 8th. Could you come and speak about your work?\nW: Oh, I’d love to, but I’ll be overseas in August.\nM: Then, you have two options. The first option is joining via online conference. And the second is sending a recorded video message by next Monday.\nW: Well, I’d rather join the online conference than send the video message. What time should I join?\nM: It’s scheduled from 3 p.m. to 5 p.m.\nW: Oh, no. I’ll be taking photos during that time. So I’m afraid I have to go with the second option.\nM:"
+  },
+  {
+    "num": 14,
+    "question": "대화를 듣고, 남자의 마지막 말에 대한 여자의 응답으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "Congrats. I’m glad you got the job.",
+      "Okay. I’ll see you at the student center.",
+      "I can’t. I have to wait for the electrician.",
+      "Too bad. I hope you find your phone soon.",
+      "Sorry. There are no available seats in the library."
+    ],
+    "answer": 2,
+    "script": "M: Angela, I’m glad I ran into you. I tried calling you early this morning, but your phone was off.\nW: Sorry, Kevin. My phone died, and I’m just recharging it now.\nM: Oh, then you must not have gotten the text message about the job fair.\nW: No. What was the message about?\nM: The location for the job fair has been changed to the student center because of some electrical issues.\nW: Then, what about our original plan to meet before the fair?\nM: I know we agreed to meet at the library and then go to the job fair together. But now it’s a bit inconvenient for me.\nW: What’s the problem?\nM: Actually, my last class is very close to the student center.\nW: I see. It’s better for you to go directly to the student center.\nM: Right. Then, how about meeting at the job fair?\nW:"
+  },
+  {
+    "num": 15,
+    "question": "다음 상황 설명을 듣고, Susan이 Mike에게 할 말로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "You need to wait a while before signing up for a course.",
+      "How about trying a shorter course to see if it suits you?",
+      "You should pick one instrument and stick with it.",
+      "You’d better post a flyer to promote the courses.",
+      "Why don’t you buy a second-hand guitar?"
+    ],
+    "answer": 2,
+    "script": "M: Susan and Mike are close friends. On his way to school, Mike receives a flyer about an academy offering one-month and three-month courses in various musical instruments. Mike shows the flyer to Susan and expresses that he has an interest in learning the guitar. He tells Susan he’s considering signing up for a three-month course and wants to get her opinion. Susan, however, doesn’t think it’s a good idea since he’s never played the guitar before and may get bored with it. So, Susan wants to suggest that he should sign up for a month first to check if it’s right for him. In this situation, what would Susan most likely say to Mike?"
+  },
+  {
+    "num": 16,
+    "question": "여자가 하는 말의 주제로 가장 적절한 것은?",
+    "choices": [
+      "dog-related metaphors around the globe",
+      "effective teaching strategies of dog trainers",
+      "most popular types of dogs around the world",
+      "evolutionary features tied to dogs’ sense of smell",
+      "uncommon roles that dogs have in different countries"
+    ],
+    "answer": 5,
+    "script": "W: Good afternoon, students. Dogs are known to be loyal pets, but they’re capable of much more. So today, we’ll learn about rare jobs that dogs do around the world. First, there are dogs in France that find valuable mushrooms called truffles. Their sharp sense of smell allows them to locate the truffles precisely, which saves people time and effort to harvest them. Second, on an island in southern Australia, there’s a type of sheepdog that protects the penguin population. These dogs guard the shores where the penguins live to keep them safe from foxes. Next, winemakers in Chile use dogs in wine storage facilities for quality control. The dogs smell the wine barrels to detect if any are spoiled or contain harmful elements. Finally, Italy has specially trained dogs that act as lifeguards for its most popular beaches. These dogs pull drowning people to safety and even jump out of helicopters to rescue people in the water. Now, let’s watch a video showing these dogs in action."
+  },
+  {
+    "num": 17,
+    "question": "언급된 나라가 아닌 것은?",
+    "choices": [
+      "France",
+      "Australia",
+      "Chile",
+      "Germany",
+      "Italy 이제 듣기 문제가 끝났습니다. 18번부터는 문제지의 지시에 따라 답을 하시기 바랍니다."
+    ],
+    "answer": 4,
+    "script": "W: Good afternoon, students. Dogs are known to be loyal pets, but they’re capable of much more. So today, we’ll learn about rare jobs that dogs do around the world. First, there are dogs in France that find valuable mushrooms called truffles. Their sharp sense of smell allows them to locate the truffles precisely, which saves people time and effort to harvest them. Second, on an island in southern Australia, there’s a type of sheepdog that protects the penguin population. These dogs guard the shores where the penguins live to keep them safe from foxes. Next, winemakers in Chile use dogs in wine storage facilities for quality control. The dogs smell the wine barrels to detect if any are spoiled or contain harmful elements. Finally, Italy has specially trained dogs that act as lifeguards for its most popular beaches. These dogs pull drowning people to safety and even jump out of helicopters to rescue people in the water. Now, let’s watch a video showing these dogs in action."
+  }
+]

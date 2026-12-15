@@ -1,0 +1,223 @@
+[
+  {
+    "num": 1,
+    "question": "다음을 듣고, 여자가 하는 말의 목적으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "멸종 위기 동물을 소개하려고",
+      "동물원 관람 예절을 안내하려고",
+      "어린이 동물 캠프를 홍보하려고",
+      "신입 동물 훈련사를 모집하려고",
+      "야생 동물 보호를 독려하려고"
+    ],
+    "answer": 3,
+    "script": "W: Hello, viewers! Are you looking for a fun activity for your kids to enjoy on the weekend? Then, come and join our animal camp for kids. Happy Animal Friends Camp will be held every weekend in September. We’ll provide hands-on activities with a wide variety of animals such as rabbits, turtles, and parrots. Your kids will learn how to care for and interact with the animals under the guidance of experienced trainers. If your children like spending time with animals, sign them up for the Happy Animal Friends Camp! You can find more information on our website. Don’t miss this great opportunity!"
+  },
+  {
+    "num": 2,
+    "question": "대화를 듣고, 남자의 의견으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "점심시간에 운동하는 것은 활력과 집중력을 높인다.",
+      "개인의 건강 상태에 따라 운동 강도를 조절해야 한다.",
+      "부상 방지를 위해 올바른 자세로 운동하는 것이 중요하다.",
+      "규칙적인 운동은 정서 안정에 도움을 줄 수 있다.",
+      "과도한 아침 운동은 업무에 방해가 될 수 있다."
+    ],
+    "answer": 1,
+    "script": "W: Hey, Kevin! Where are you going?\nM: I’m going to take the staff fitness program.\nW: Oh, is it the 25-minute lunch break workout that the company is offering?\nM: That’s right. I find that exercising at lunch time boosts my energy and helps me focus on my work.\nW: Really? I think it would make me more tired. I usually just want to take a rest.\nM: I did, too. But I actually feel more energized after the lunch break workout. It even improves my concentration.\nW: You mean you have more energy and can focus better when you get back to your desk?\nM: Exactly. It’s been very helpful for me.\nW: Okay. Maybe I’ll join. Thanks for the information.\nM: My pleasure."
+  },
+  {
+    "num": 3,
+    "question": "다음을 듣고, 여자가 하는 말의 요지로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "정기적인 학습 상담은 학습 능률을 높여 줄 수 있다.",
+      "메모하는 것은 과제를 관리하는 데 효율적인 방법이다.",
+      "자신만의 암기법을 활용하면 성적을 향상시킬 수 있다.",
+      "두뇌의 균형적인 발달은 메모하는 습관으로 촉진된다.",
+      "실천 가능한 계획 수립이 과제 해결의 출발점이다."
+    ],
+    "answer": 2,
+    "script": "W: Good morning, students. I’m Ms. Thompson, your learning consultant for today’s workshop. Many of you have expressed concerns that you’re having difficulty submitting your homework on time. But you know what? Making a memo is an efficient way to manage your assignments. You can’t only rely on your memory. You need to make a note about what to do and when to do it so that you don’t forget. Writing a memo might be annoying at first, but you’ll get used to it in no time. With a memo, you can organize your assignments better. Now, we’re going to see some good examples of students’ memos. Let’s look at the screen."
+  },
+  {
+    "num": 4,
+    "question": "대화를 듣고, 그림에서 대화의 내용과 일치하지 않는 것을 고르시오.",
+    "choices": [
+      "그림 ①",
+      "그림 ②",
+      "그림 ③",
+      "그림 ④",
+      "그림 ⑤"
+    ],
+    "answer": 3,
+    "script": "M: Clara, I took a picture of the new reading room at our community center. Come and take a look!\nW: Okay, Dad. Let me see. [Pause] Oh, look at the table in front of the window! There are three chairs at the table.\nM: You’re right. So we can enjoy reading books together. How about the lamp standing in the left corner?\nW: Cool! It looks much taller than me. Wow, I love the star-patterned rug under the bookshelf.\nM: It’s nice, isn’t it?\nW: Yeah, we can also read books sitting on the rug.\nM: And look! There’s a heart-shaped cushion on the sofa.\nW: It’s so cute. Hmm... Dad, what’s the board under the clock for?\nM: That’s for introducing new events at the community center.\nW: I see. I want to go soon."
+  },
+  {
+    "num": 5,
+    "question": "대화를 듣고, 여자가 할 일로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "간식 준비하기",
+      "유인물 출력하기",
+      "학교 체육관 예약하기",
+      "강사에게 연락하기",
+      "배너 배송 일정 확인하기"
+    ],
+    "answer": 4,
+    "script": "M: Ms. Jackson, the traffic safety education is just one week away.\nW: You’re right, Mr. Kim. I think it’ll be helpful for our 1st graders since many of them are starting to walk to school.\nM: Shall we check if everything’s ready?\nW: Sure. Let’s see... Did you reserve the school gym?\nM: Yes, I did it yesterday.\nW: How about the traffic safety handouts?\nM: I’ve already printed them out. Ah, do you know when the banner will be delivered?\nW: Yeah, I checked it already. It’ll arrive tomorrow.\nM: Okay. Did you call the instructor?\nW: That’s right! I almost forgot. I’ll contact him this afternoon.\nM: Great. And I’m going to prepare some snacks for the students.\nW: Good idea! The kids will love it."
+  },
+  {
+    "num": 6,
+    "question": "대화를 듣고, 남자가 지불할 금액을 고르시오.",
+    "choices": [
+      "$60",
+      "$63",
+      "$70",
+      "$75",
+      "$80"
+    ],
+    "answer": 3,
+    "script": "W: Hello, welcome to the Monet Art Museum. What can I do for you?\nM: Hi, I’d like to purchase admission tickets.\nW: Sure. Tickets are $30 for adults, and $15 for children under 12.\nM: My sons are both under 12. So, I’ll get one adult and two child tickets.\nW: Okay.\nM: We’re also interested in the kids’ oil painting program. How much is it?\nW: It’s $5 per child, and parents are welcome to join for free.\nM: That’s great. Then, two tickets for the program as well.\nW: Okay. Do you want to join our annual membership? It’s only $10, and you’ll receive our monthly art magazine.\nM: No, thank you. Just the tickets, please.\nW: Alright. So, that’s admission tickets for one adult and two children. And, two oil painting program tickets, right?\nM: Perfect. Here’s my credit card."
+  },
+  {
+    "num": 7,
+    "question": "대화를 듣고, 여자가 콘서트에 갈 수 없는 이유를 고르시오.",
+    "choices": [
+      "콘서트 티켓을 예매하지 못해서",
+      "과학 토론 대회에 참가해야 해서",
+      "아르바이트 대체 근무자를 찾지 못해서",
+      "부모님과 함께 여행을 가야 해서",
+      "축구 경기에 출전해야 해서"
+    ],
+    "answer": 2,
+    "script": "M: Hey, Stella. Aren’t you a fan of Miracle Girls?\nW: I sure am. Any good news?\nM: They’re going to have a comeback concert in our city next month.\nW: Nice. I’ve been waiting so long to see them perform. When is the concert?\nM: It’s on October 6th.\nW: Oh, no! I can’t make it.\nM: Why not? Is it because you have to work at your part-time job?\nW: No, it’s not that. I could easily change my schedule with another person.\nM: What is it then? Don’t tell me you have to play soccer.\nW: No. Actually, I have to join a science debate competition that day.\nM: Science debate competition? That’s amazing! I’ll keep my fingers crossed.\nW: Thanks. I hope I can make it next time."
+  },
+  {
+    "num": 8,
+    "question": "대화를 듣고, Raven Elliott의 책 사인회에 관해 언급되지 않은 것을 고르시오.",
+    "choices": [
+      "날짜",
+      "장소",
+      "시작 시간",
+      "기념품",
+      "신청 방법"
+    ],
+    "answer": 4,
+    "script": "[Cell phone rings.]\nW: What’s up, James?\nM: Hey, Amanda. What are you doing this Friday?\nW: Not much. Why?\nM: Raven Elliott’s book signing event is on Friday.\nW: Really? That’s November 3rd, right?\nM: That’s right. The event will be held at Pineway bookstore. You know, she released her new novel.\nW: Yes, I know. I heard it’s really good. What time does the event start?\nM: It starts at 7 p.m. Do you want to go?\nW: Definitely! Do we need to sign up?\nM: Yeah, I just did it. I’ll send you the link to the form. You should fill it out and submit it soon.\nW: Thanks. I’ll do it today.\nM: You’d better hurry! It’s limited to only 100 people.\nW: Got it."
+  },
+  {
+    "num": 9,
+    "question": "Grandhill Park Cleanup 행사에 관한 다음 내용을 듣고, 일치 하지 않는 것을 고르시오.",
+    "choices": [
+      "9월 30일에 열릴 것이다.",
+      "참가자들은 둘이서 짝을 이루어 쓰레기를 주울 것이다.",
+      "유명 인사들이 참가할 것이다.",
+      "모든 참가자들은 에코백을 받을 것이다.",
+      "참가자들은 쓰레기봉투와 장갑을 가져와야 한다."
+    ],
+    "answer": 5,
+    "script": "M: Hello, listeners. I’m John Anderson, president of Greenism, an environmental volunteering group. We’ll be holding the Grandhill Park Cleanup event on September 30th. Come and help clean up the local park! In this event, participants will pick up trash in pairs. It’ll be good for the environment and our community. Over 20 celebrities will join in our event, including local influencers and entertainers. I’m sure you’ll have a meaningful time enjoying the beautiful scenery. At the end of the event, all participants will be given an eco bag made from recycled materials. You don’t need to bring trash bags and gloves. We’ll provide them! I look forward to seeing you all there!"
+  },
+  {
+    "num": 10,
+    "question": "다음 표를 보면서 대화를 듣고, 여자가 수강할 스포츠 프로그램을 고르시오.",
+    "choices": [
+      "A Volleyball All Monday ◯",
+      "B Baseball All Tuesday ◯",
+      "C Soccer 3rd Wednesday ☓",
+      "D Badminton 1st & 2nd Thursday ☓",
+      "E Table tennis 2nd & 3rd Friday ◯"
+    ],
+    "answer": 5,
+    "script": "M: Anna, what are you doing on your tablet?\nW: I’m checking out the list of after-school sports programs. Did you pick one?\nM: No, I’m learning computer programming this time. Do you want some help?\nW: Sure.\nM: Which sports do you like?\nW: Anything but baseball. I don’t like baseball that much.\nM: Okay. This one is out. Some programs are limited to certain grades.\nW: Yeah. We’re in 2nd grade, so I cannot take this one.\nM: What about the day?\nW: Hmm... I have a piano lesson on Mondays, so that day doesn’t work for me.\nM: Now you have two options.\nW: Well, the school provides equipment for this program but not for the other one.\nM: Which one do you like more?\nW: I like this program better, and the school provides equipment for it. So I’ll take this one."
+  },
+  {
+    "num": 11,
+    "question": "대화를 듣고, 남자의 마지막 말에 대한 여자의 응답으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "Why don’t you download the app first?",
+      "I agree! We can open a new pizza place.",
+      "Really? I wonder why they don’t deliver.",
+      "That’s great! Can you order the pizza now?",
+      "Okay. I’ll attend the meeting in person then."
+    ],
+    "answer": 4,
+    "script": "M: Honey, shall we go to the new pizza place that you keep talking about?\nW: I’d really love to. But I have to stay home to attend an online meeting soon. Do they deliver?\nM: Let me check the delivery app. [Tapping sound] Yep, they have delivery service. Oh, they have shrimp pizza, your favorite.\nW:"
+  },
+  {
+    "num": 12,
+    "question": "대화를 듣고, 여자의 마지막 말에 대한 남자의 응답으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "That’s a good idea. You’d better take it.",
+      "Sorry, but you’re not allowed to go outside.",
+      "Cheer up. We’ll take a trip to the mountains.",
+      "That’s true. We saw a shooting star last night.",
+      "Don’t worry. I can give you a ride to your school."
+    ],
+    "answer": 1,
+    "script": "W: Dad, I’m so excited. It’s my first time to go on a school trip to the mountains in the fall.\nM: Right. It’ll be especially great to look at the stars outside. Maybe you’ll need something to keep yourself warm because it’s getting colder at night.\nW: So, do you think I should bring my little blanket?\nM:"
+  },
+  {
+    "num": 13,
+    "question": "대화를 듣고, 남자의 마지막 말에 대한 여자의 응답으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "Excellent! I’ll see you at 7 p.m. on Sunday.",
+      "I’d appreciate it if you could do that for me.",
+      "Why not? I want to pick them up right now.",
+      "Please remember to fix the zipper on time.",
+      "Well done! The repaired pants fit me well."
+    ],
+    "answer": 2,
+    "script": "[Cell phone rings.]\nW: Hello?\nM: Good afternoon, Ms. Ford. This is Fine Line clothing repair shop.\nW: Oh, hi.\nM: I’m calling to let you know that your pants are ready to be picked up.\nW: The pants with the broken zipper? Wow! You fixed them earlier than expected.\nM: Yes. Do you want to stop by and pick them up sometime today?\nW: Actually, I’m out of town on a business trip, but I’ll be back on Sunday. I can come in then.\nM: I’m sorry, but we’re closed on Sundays.\nW: I see. Then, how late are you open this coming Monday?\nM: We’re open until 7 p.m.\nW: Hmm, I finish work at 6:30 p.m. I’m afraid I might be a little bit late.\nM: It’s alright. I can wait until you arrive.\nW:"
+  },
+  {
+    "num": 14,
+    "question": "대화를 듣고, 여자의 마지막 말에 대한 남자의 응답으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "I know what you mean. You can stay home.",
+      "Absolutely. I would never go barefoot walking.",
+      "Sounds good to me. Let’s try it this weekend!",
+      "It’s my fault. I should’ve booked the event earlier.",
+      "I had a nice time there. You should do it."
+    ],
+    "answer": 3,
+    "script": "W: Honey, do we have any plans this weekend?\nM: Nothing special. Why?\nW: I saw an interesting event in a brochure.\nM: Oh, yeah? What’s that?\nW: Barefoot walking in the woods. Have you heard of it?\nM: You mean walking without shoes? That doesn’t sound comfortable. Why would people want to do that?\nW: According to the brochure, it’s effective for relieving foot pain.\nM: Really? My feet have been a little bit sore these days. How does it work?\nW: It works like a foot massage.\nM: Aha! Walking in bare feet probably improves blood circulation.\nW: Yes. Plus, it can help you reduce stress.\nM: It seems like barefoot walking will be good for both body and mind.\nW: Exactly. I think we should do it.\nM:"
+  },
+  {
+    "num": 15,
+    "question": "다음 상황 설명을 듣고, Jack이 Amy에게 할 말로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "No problem. We can reschedule our meeting.",
+      "Don’t be upset. I’ll record the interview for you.",
+      "Calm down. Did you call the computer service center?",
+      "I see. We can exchange your laptop for a new one.",
+      "No way. Are you done editing the video clips?"
+    ],
+    "answer": 1,
+    "script": "M: Jack and Amy are members of their high school orchestra club. They’re creating a video to introduce their club at the freshmen orientation next month. Jack records the orchestra during practice and interviews some members. Amy says she’ll edit the video clips so they can review them in their meeting tomorrow. However, she cannot finish the work because her laptop suddenly stops working. She takes her laptop to the computer service center, but it’ll take two days to fix. Amy feels bad that she cannot complete the work by tomorrow and calls Jack to explain. Jack thinks that they have enough time to finish the video. So Jack wants to let Amy know that it’s okay and offer to change their meeting date. In this situation, what would Jack most likely say to Amy?"
+  },
+  {
+    "num": 16,
+    "question": "여자가 하는 말의 주제로 가장 적절한 것은?",
+    "choices": [
+      "survival strategies of endangered animals",
+      "impacts of environmental changes on animals’ diet",
+      "methods animals adopt to make up for lack of sleep",
+      "hunting patterns used by animals in the wild",
+      "factors that affect animals’ sleep patterns"
+    ],
+    "answer": 5,
+    "script": "W: Hello, students. As you know, sleep is common to all animals, but their sleep patterns vary in many ways. Today, we’ll learn what makes animals sleep differently. First, what animals eat can impact their sleep patterns. As grass has much fewer calories than meat, large grass-eating animals sleep only a few hours and spend the majority of their time eating. Elephants sleep only three to four hours a day. Second, temperature affects animals’ sleep patterns. High temperatures can cause some animals to overheat. Thus, bats sleep during the day to avoid overheating. Next, another factor is the fear of dangerous meat-eating animals. For protection against these hunters, sheep generally sleep closely together. Finally, the living environment. Flamingos live in shallow waters that contain high amounts of salt. In such a harmful environment, there’s no place for them to lie down. This is a reason why flamingos sleep standing up. Now, let’s watch a video clip."
+  },
+  {
+    "num": 17,
+    "question": "언급된 동물이 아닌 것은?",
+    "choices": [
+      "elephants",
+      "bats",
+      "sheep",
+      "lions",
+      "flamingos 이제 듣기 문제가 끝났습니다. 18번부터는 문제지의 지시에 따라 답을 하시기 바랍니다."
+    ],
+    "answer": 4,
+    "script": "W: Hello, students. As you know, sleep is common to all animals, but their sleep patterns vary in many ways. Today, we’ll learn what makes animals sleep differently. First, what animals eat can impact their sleep patterns. As grass has much fewer calories than meat, large grass-eating animals sleep only a few hours and spend the majority of their time eating. Elephants sleep only three to four hours a day. Second, temperature affects animals’ sleep patterns. High temperatures can cause some animals to overheat. Thus, bats sleep during the day to avoid overheating. Next, another factor is the fear of dangerous meat-eating animals. For protection against these hunters, sheep generally sleep closely together. Finally, the living environment. Flamingos live in shallow waters that contain high amounts of salt. In such a harmful environment, there’s no place for them to lie down. This is a reason why flamingos sleep standing up. Now, let’s watch a video clip."
+  }
+]

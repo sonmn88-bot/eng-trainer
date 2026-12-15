@@ -1,0 +1,223 @@
+[
+  {
+    "num": 1,
+    "question": "다음을 듣고, 남자가 하는 말의 목적으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "대회 공연 관람 에티켓을 안내하려고",
+      "대회 공연 스케줄 확인을 당부하려고",
+      "공연 음악 파일 제출을 요청하려고",
+      "댄스 연습 스케줄 변경을 알리려고",
+      "댄스 대회 참여 신청을 독려하려고"
+    ],
+    "answer": 2,
+    "script": "M: Good afternoon, Grand High School students. This is Mr. Owen, your vice principal. Our school’s dance competition is next Friday. So, I want to ask all dance teams to check their performance schedule for the competition. We have a very tight schedule since there’ll be more than 15 teams and we need to finish the competition by 5 p.m. The performance schedule will be posted tomorrow morning on the auditorium’s door. Once again, don’t forget that all dance teams should check the performance schedule. Thank you for your cooperation."
+  },
+  {
+    "num": 2,
+    "question": "대화를 듣고, 여자의 의견으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "공간에 대한 취향은 개인마다 차이가 있다.",
+      "불필요한 감정 소모는 스트레스를 일으킨다.",
+      "방을 정리하는 것은 기분 전환에 도움이 된다.",
+      "작업 환경을 자주 바꾸면 불안감이 높아질 수 있다.",
+      "친숙한 물건을 주변에 두는 것은 편안함을 느끼게 한다."
+    ],
+    "answer": 5,
+    "script": "M: Amy, your workspace looks so different!\nW: Does it? I just put some familiar stuff like family photos and postcards from my travels on my desk.\nM: They really look nice.\nW: You know what? I think having familiar things around makes us feel more comfortable.\nM: Really? I usually don’t put any familiar stuff on my desk because I don’t think it would shift my feelings.\nW: When I’m stressed, I feel relaxed at the sight of my family photo on the desk.\nM: Hmm. That’s interesting.\nW: If you try to look at something familiar, you’ll feel more comfortable.\nM: I guess you’re probably right.\nW: I do think you’ll feel relaxed when you have those familiar things around you.\nM: I see. I should try it.\nW: You definitely should."
+  },
+  {
+    "num": 3,
+    "question": "다음을 듣고, 남자가 하는 말의 요지로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "변화를 위해 새로운 것을 꾸준히 시도할 필요가 있다.",
+      "혼자만의 시간을 통해 자기 자신을 돌아볼 수 있다.",
+      "여행을 통해 다양한 경험을 할 수 있다.",
+      "TV 시청이 언어 발달에 도움을 줄 수 있다.",
+      "친구와 시간을 보내는 것이 삶을 더 의미 있게 한다."
+    ],
+    "answer": 5,
+    "script": "M: Hey, everyone. It’s Kevin Allen from K.Allen Channel! Do you ever endlessly watch multiple TV episodes in one sitting by yourself? Even though everyone needs time alone, I strongly believe that spending time together with friends makes life more meaningful. Think back to when you tried a new restaurant with friends or had an unplanned adventure with them. Those shared meaningful experiences don’t just create wonderful memories. They also strengthen your bonds with your friends and provide support when you try something new. As you plan the week ahead, make sure to meet friends and create meaningful moments together. Remember, every person needs these connections to feel fulfilled."
+  },
+  {
+    "num": 4,
+    "question": "대화를 듣고, 그림에서 대화의 내용과 일치하지 않는 것을 고르시오.",
+    "choices": [
+      "그림 ①",
+      "그림 ②",
+      "그림 ③",
+      "그림 ④",
+      "그림 ⑤"
+    ],
+    "answer": 4,
+    "script": "W: Honey, look at this photo. It’s from a trip with my dad when I was a child.\nM: Can I see it more closely?\nW: Sure. Do you see the palm tree on the beach?\nM: It’s really beautiful. Wow, there are also two boats!\nW: Yeah. They look nice on the water.\nM: Oh, there’s a man wearing sunglasses.\nW: That’s my dad. He seems to be enjoying the weather.\nM: I recognize the girl in the heart-patterned tube.\nW: Right, that’s me. I was in the tube most of the day.\nM: It looks like you had fun! By the way, is that a ball on the chair?\nW: Yes, my dad and I played with the ball from time to time.\nM: You know, we should go there with our children."
+  },
+  {
+    "num": 5,
+    "question": "대화를 듣고, 남자가 할 일로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "물병 나눠 주기",
+      "준비 운동 하기",
+      "경기 장소 안내하기",
+      "우승자 이름 발표하기",
+      "달리기 연습하기"
+    ],
+    "answer": 4,
+    "script": "W: Hey, Mr. Davidson! Runners Day is going well, isn’t it?\nM: Definitely, Ms. Clark! I set up the race lines this morning, and I also handed out water bottles.\nW: Wow, you’ve been busy! I helped with the warm-up stretches.\nM: That’s great. Earlier, I noticed some students were unsure about where to go.\nW: I saw that as well, so I guided them to their event areas.\nM: That was really thoughtful of you.\nW: Thanks. Then, are you all done with everything?\nM: Not yet. I’ll announce the winners for the running events later this afternoon.\nW: Oh, you’re the one who’ll call out the winners’ names after each race?\nM: Yep! I’ve practiced the runners’ names. I really don’t want to mess up in front of everyone.\nW: I’m sure everything will go smoothly.\nM: I hope so, too."
+  },
+  {
+    "num": 6,
+    "question": "대화를 듣고, 여자가 지불할 금액을 고르시오.",
+    "choices": [
+      "$22",
+      "$30",
+      "$37",
+      "$47",
+      "$50"
+    ],
+    "answer": 3,
+    "script": "M: Hello. How may I help you?\nW: Hi, I’m looking for cleaning supplies.\nM: Well, we have glass cleaner, paper towels, and more over here.\nW: I need glass cleaner and paper towels. How much are they?\nM: A bottle of glass cleaner is $5. But the price of paper towels depends on the type.\nW: I need two bottles of glass cleaner. What types of paper towels do you have?\nM: A pack of reusable ones is $30, and a pack of regular ones is $20.\nW: Okay. I need one pack of reusable paper towels.\nM: Good. You want two bottles of glass cleaner and one pack of reusable paper towels. Right?\nW: Yes. Can I use a coupon that I got online?\nM: Let me see. [Pause] Yes, you get $3 off the total.\nW: Great. Here’s my credit card."
+  },
+  {
+    "num": 7,
+    "question": "대화를 듣고, 남자가 Old Ridge 퍼레이드에 갈 수 없는 이유를 고르시오.",
+    "choices": [
+      "동생의 숙제를 도와주어야 해서",
+      "아르바이트를 하러 가야 해서",
+      "몸이 아직 회복되지 않아서",
+      "사진을 찾으러 가야 해서",
+      "에세이를 써야 해서"
+    ],
+    "answer": 1,
+    "script": "W: Hey! The Old Ridge parade is this afternoon. It’s going to be so cool with music, costumes, and giant balloons! Want to come with me?\nM: I’d love to, but I can’t make it today.\nW: Really? Are you feeling sick? You looked tired yesterday.\nM: No, I’m fine.\nW: Then, is it because of your part-time job?\nM: Actually, I have the day off.\nW: I see. Oh, you haven’t finished your essay for the writing class, have you?\nM: It’s nothing like that. I already finished it.\nW: Can you tell me what’s going on?\nM: I promised my little brother I’d help him with his homework this afternoon.\nW: That’s really nice of you. I’ll take a lot of photos and send them to you later.\nM: Thanks. Let’s go together next time."
+  },
+  {
+    "num": 8,
+    "question": "대화를 듣고, Booktoon Workshop에 관해 언급되지 않은 것을 고르시오.",
+    "choices": [
+      "개최 장소",
+      "수업 내용",
+      "특별 강연",
+      "기념품",
+      "등록 마감일"
+    ],
+    "answer": 4,
+    "script": "W: Dad, could you look at this flyer?\nM: Oh, it’s about the Booktoon Workshop.\nW: Yes. I’ve been really into creating my own stories and illustrating them, but I’d like to learn more.\nM: All right. Where’s the workshop taking place?\nW: It’s at the Sunvilles Art Gallery. We’ve been there many times.\nM: Yes, I know that place. [Pause] Hmm. The workshop provides classes on developing multiple characters and drawing action scenes. You must be very interested.\nW: I am. It also has special lectures by invited speakers. One of them is Natalie Moodies, my favorite artist.\nM: Oh, I’ve heard you mention her before.\nW: Right. You know, there are only 15 spots open for each class, and the registration deadline is June 9th.\nM: There’s not much time left. Let’s get you registered right away.\nW: Dad, you’re the best!"
+  },
+  {
+    "num": 9,
+    "question": "2025 Summer Prehistoric Life Camp에 관한 다음 내용을 듣고, 일치하지 않는 것을 고르시오.",
+    "choices": [
+      "14세부터 17세까지의 학생을 대상으로 한다.",
+      "2일 동안 진행된다.",
+      "수렵과 채집 기술을 연습하는 활동이 있다.",
+      "참가자는 캠핑 장비를 가져와야 한다.",
+      "등록비는 환불되지 않는다."
+    ],
+    "answer": 4,
+    "script": "W: Good morning, students and parents. I’d like to tell you about the 2025 Summer Prehistoric Life Camp. This is an exciting opportunity for students from ages 14 to 17 to experience the lives of prehistoric people. The camp will run for two days from July 24th to July 25th at the Green Hill Mountain Campground. Participants will experience fun activities like dressing as prehistoric people and practicing hunting and gathering skills. In addition, they’ll learn how to craft prehistoric tools and pottery. Participants need to bring their personal items but not camping equipment. The registration fee is $100 and is not refundable. Sign up today for an incredible trip to the past."
+  },
+  {
+    "num": 10,
+    "question": "다음 표를 보면서 대화를 듣고, 남자가 구입할 베트남어 학습 앱을 고르시오.",
+    "choices": [
+      "A $13 Beginner Vocabulary Newspapers",
+      "B $15 Beginner Grammar Newspapers",
+      "C $17 Intermediate Vocabulary Video Clips",
+      "D $19 Advanced Vocabulary Newspapers",
+      "E $21 Intermediate Grammar Video Clips"
+    ],
+    "answer": 1,
+    "script": "W: Hi, Tim. What are you up to these days?\nM: I’m planning to go to Vietnam for a business trip this fall.\nW: Awesome! I guess you need to know Vietnamese.\nM: That’s right. So, I’ve been looking for a language learning app for Vietnamese. Can you help me?\nW: Of course. Let me see. What’s your budget?\nM: I’d like to keep it under $20 a month.\nW: That’s reasonable. How’s your Vietnamese?\nM: Well, it’s not great. So, the advanced level isn’t right for me.\nW: Okay. What do you want to focus on when learning the language?\nM: Since this is my first trip there, I need to learn a lot of new vocabulary.\nW: Alright, so you have two options left that would work.\nM: Which one do you think is better?\nW: Because you’re a businessman, I think the app that uses newspapers would be a great choice.\nM: I agree. I’ll go with that one. Thanks for helping me choose!"
+  },
+  {
+    "num": 11,
+    "question": "대화를 듣고, 남자의 마지막 말에 대한 여자의 응답으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "Wait. I can’t draw any pictures from now on.",
+      "Indeed. The group work wasn’t done yesterday.",
+      "Then, you need to come to class early tomorrow.",
+      "Not really. I’m meeting with parents next Friday.",
+      "Great. Tell everyone we’ll take a photo after class."
+    ],
+    "answer": 5,
+    "script": "M: Ms. Baker, it’s a beautiful day. Could our class go outside today to take a group photo with you after class?\nW: Good idea, Harry. Why don’t you ask everyone in the class if they all want to take a picture?\nM: Actually, I already did, and they all said yes.\nW:"
+  },
+  {
+    "num": 12,
+    "question": "대화를 듣고, 여자의 마지막 말에 대한 남자의 응답으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "Well, you didn’t skip breakfast this morning.",
+      "Wonderful. I’m glad you’re feeling much better.",
+      "No worries. I’ll take the medicine again this evening.",
+      "Sorry. I hope your coughing doesn’t bother you.",
+      "Yes. Having three meals a day is good for you."
+    ],
+    "answer": 3,
+    "script": "W: James, you’re still coughing. Did you take your medicine?\nM: Yes, Mom. I took it after breakfast, and I’ve been feeling a bit better since then.\nW: Good. But, don’t forget to take the medicine twice a day as the doctor said.\nM:"
+  },
+  {
+    "num": 13,
+    "question": "대화를 듣고, 남자의 마지막 말에 대한 여자의 응답으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "Never mind. He doesn’t like coffee at all.",
+      "Right. It’ll make your birthday wonderful.",
+      "Good idea. That’s the best option we have.",
+      "Unfortunately, he couldn’t find me at the cafe.",
+      "Too bad. I can’t make it to the party this Sunday."
+    ],
+    "answer": 3,
+    "script": "[Cell phone rings.]\nM: Hello, Rachel. What’s up?\nW: Hi, Benjamin. Are you going to Oscar’s birthday party this Sunday?\nM: Absolutely! How about you?\nW: Of course. By the way, did you buy a birthday gift for him?\nM: Not yet. I have no idea what he wants.\nW: Me, neither. Do you want to get him a gift together?\nM: Yes, that’s perfect! Do you know what he might like?\nW: Honestly, I have no clue. All I know is that he likes coffee.\nM: Oh! I think it’ll be good if we buy him a bag of coffee beans.\nW: Yeah, but we don’t know what kind of beans he likes.\nM: Then, why don’t we get him a gift card for a cafe? That way, he can use it for whatever he wants.\nW:"
+  },
+  {
+    "num": 14,
+    "question": "대화를 듣고, 여자의 마지막 말에 대한 남자의 응답으로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "Okay, I will. I’m grateful for your help.",
+      "No, I didn’t. I should’ve listened to them carefully.",
+      "That’s terrible. I’m not sure when the next meeting is.",
+      "Sounds fun! I think you should talk about the topics.",
+      "For sure. I believe you can do that."
+    ],
+    "answer": 1,
+    "script": "W: Hi, Will. You seem worried. What’s wrong?\nM: Hey, Kate. The student council meeting is tomorrow. I’m a little nervous because it’s my first meeting as the school president.\nW: Don’t worry too much. You’ll do just fine.\nM: You did a great job as the school president last year. So, I’m wondering if you can help me review what to do.\nW: Sure! The first thing you’ll do is start the meeting with a greeting.\nM: You’re right. And then I’ll introduce myself.\nW: Okay. After that, you should outline your vision for the year.\nM: Sounds good. Next, I’ll go over the plans for the semester.\nW: So far so good. You also need to lead the discussion about the topics for the meeting.\nM: That’s everything, isn’t it?\nW: Just one more thing. Be sure to thank everyone for their participation.\nM:"
+  },
+  {
+    "num": 15,
+    "question": "다음 상황 설명을 듣고, Steven이 Anna에게 할 말로 가장 적절한 것을 고르시오.",
+    "choices": [
+      "It’s better for us to select non-fiction books.",
+      "Our library needs more books in the education section.",
+      "We should add the books students want to read to the list.",
+      "Let’s choose the books recommended by experts.",
+      "I think you’d be happier if you read more."
+    ],
+    "answer": 3,
+    "script": "M: Steven and Anna are teachers in charge of their school library. They’re making a list of books to buy for the upcoming school year. Anna wants to include only classic literature and non-fiction books recommended by experts in the field of education. However, after talking with students, Steven realizes that students love science fiction and fantasy books that are not on the list. He thinks students will be happier and read more if the library has science fiction and fantasy books. So, Steven wants to suggest to Anna that on their list they should include the books students are interested in. In this situation, what would Steven most likely say to Anna?"
+  },
+  {
+    "num": 16,
+    "question": "여자가 하는 말의 주제로 가장 적절한 것은?",
+    "choices": [
+      "extent of international dependence on renewables",
+      "efforts to reduce carbon emissions by country",
+      "wide use of solar energy in Europe",
+      "cost of various countries’ energy transitions",
+      "features of the world’s biggest carbon polluters"
+    ],
+    "answer": 2,
+    "script": "W: Hello, everyone. Today, we’ll start by discussing how different countries are working to reduce carbon emissions. As you might know, Sweden was the first country to introduce carbon pricing and had the highest carbon tax in the world in 2023. The country is aiming to cut greenhouse gas emissions by 59% by 2030 compared with 2005. Also, Denmark is working to source at least half of its energy needs from renewables by 2030. The country’s energy mix has diversified to include more biofuels, wind and solar generation. Next, Hungary plans to generate 90% of its energy from carbon-free sources by 2030. Part of this plan includes financial support for the purchase of zero-emission vehicles and a huge increase of solar power. Lastly, France is aiming to achieve a net zero carbon economy by 2050. The country is reducing its reliance on fossil fuels and investing in renewables. These countries’ efforts to lower carbon emissions are clearly standing out. After a short break, we’ll explore the world’s biggest carbon polluters."
+  },
+  {
+    "num": 17,
+    "question": "언급된 나라가 아닌 것은?",
+    "choices": [
+      "Sweden",
+      "Denmark",
+      "Hungary",
+      "Norway",
+      "France 이제 듣기 문제가 끝났습니다. 18번부터는 문제지의 지시에 따라 답을 하시기 바랍니다."
+    ],
+    "answer": 4,
+    "script": "W: Hello, everyone. Today, we’ll start by discussing how different countries are working to reduce carbon emissions. As you might know, Sweden was the first country to introduce carbon pricing and had the highest carbon tax in the world in 2023. The country is aiming to cut greenhouse gas emissions by 59% by 2030 compared with 2005. Also, Denmark is working to source at least half of its energy needs from renewables by 2030. The country’s energy mix has diversified to include more biofuels, wind and solar generation. Next, Hungary plans to generate 90% of its energy from carbon-free sources by 2030. Part of this plan includes financial support for the purchase of zero-emission vehicles and a huge increase of solar power. Lastly, France is aiming to achieve a net zero carbon economy by 2050. The country is reducing its reliance on fossil fuels and investing in renewables. These countries’ efforts to lower carbon emissions are clearly standing out. After a short break, we’ll explore the world’s biggest carbon polluters."
+  }
+]
