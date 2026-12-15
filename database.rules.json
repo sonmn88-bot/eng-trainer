@@ -8,7 +8,7 @@
       }
     },
     "settings": {
-      ".read": true,
+      ".read": "auth != null",
       "teacherPw": {
         ".validate": false
       }

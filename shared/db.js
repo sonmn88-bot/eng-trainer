@@ -338,6 +338,8 @@ const DB = {
 
   async getSettings() {
     const { db, ref, get } = await initDB();
+    // 설정은 로그인한 사람만 읽을 수 있음(규칙). 로그인 전에는 기본값만 쓰고, 로그인 뒤 다시 읽는다
+    if (!_auth.currentUser) return { appName: 'English Trainer' };
     const snap = await get(ref(db, 'settings'));
     return snap.exists() ? snap.val() : { appName: 'English Trainer', teacherPw: '1234' };
   },

@@ -91,7 +91,7 @@ async function securitySuite() {
 
   console.log('\n## 엄격 규칙');
   await setRules(STRICT);
-  for (const [pth, want] of [['students', false], ['results', false], ['loginIndex', false], ['settings', true], ['notice', false]]) {
+  for (const [pth, want] of [['students', false], ['results', false], ['loginIndex', false], ['settings', false], ['notice', false]]) {
     const [c] = await rest(pth);
     ok(want ? c === 200 : (c === 401 || c === 403), `로그인 없이 ${pth} 읽기 ${want ? '허용' : '차단'} (${c})`);
   }

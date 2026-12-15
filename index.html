@@ -1247,6 +1247,13 @@ function enterAsStudent(id, name) {
 async function showMain() {
   document.getElementById('view-login').style.display = 'none';
   document.getElementById('view-main').style.display = 'block';
+  // 로그인 전에는 설정을 읽을 수 없으므로(규칙) 로그인 뒤 한 번 다시 읽는다
+  try {
+    state.settings = await DB.getSettings();
+    document.getElementById('app-title-display').textContent = state.settings.appName || 'English Trainer';
+    document.title = state.settings.appName || 'English Trainer';
+    if (state.settings.appEmoji) document.querySelectorAll('.logo-mark').forEach(function(m){ m.textContent = state.settings.appEmoji; });
+  } catch (e) {}
   // ── DB 캐시 초기화 (showMain당 1회 fetch, 이후 재사용) ──
   window._cachedResults = null;
   window._cachedWeakWords = null;
