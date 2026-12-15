@@ -1,0 +1,563 @@
+[
+ {
+  "num": 1,
+  "type": "목적",
+  "difficulty": "하",
+  "speakers": "M",
+  "topic": "버스 내 통화 자제",
+  "question": "다음을 듣고, 남자가 하는 말의 목적으로 가장 적절한 것을 고르시오.",
+  "script": "M: Good afternoon, Bolden Express Bus passengers. My name is Logan Campbell, and I’ll be your bus driver today. Before departing, I’d like to ask you to avoid talking on your cell phone on the bus. Loud conversations on the phone may bother the other passengers. We kindly ask you to wait until you’ve reached your destination to talk on the phone. If you must answer a call, please keep it short and lower your voice while speaking on the phone. Thank you for your cooperation.",
+  "choices": [
+   "비상 시 대피 장소를 안내하려고",
+   "버스 출발 시간 변경을 공지하려고",
+   "차량 운행 중 안전벨트 착용을 당부하려고",
+   "버스 내 휴대 전화 통화 자제를 요청하려고",
+   "차량 내 무선 인터넷 연결 방법을 설명하려고"
+  ],
+  "answer": 4,
+  "explain": "운전기사가 출발 전 'avoid talking on your cell phone on the bus'라며 버스 안 휴대 전화 통화를 삼가 달라고 요청한다.",
+  "keyExpressions": [
+   [
+    "departing",
+    "출발하는"
+   ],
+   [
+    "destination",
+    "목적지"
+   ],
+   [
+    "cooperation",
+    "협조"
+   ]
+  ],
+  "tip": "🎯 목적 유형: 자기소개 뒤 'I'd like to ask you to ~'에 목적이 나온다. 안전벨트·출발 시간은 언급되지 않은 함정."
+ },
+ {
+  "num": 2,
+  "type": "의견",
+  "difficulty": "하",
+  "speakers": "M/W",
+  "topic": "라디오 청취의 장점",
+  "question": "대화를 듣고, 여자의 의견으로 가장 적절한 것을 고르시오.",
+  "script": "M: Hi, Grandma. What are you doing?\nW: I’m listening to the radio. I really like it.\nM: I wonder why some people love the radio. It seems boring.\nW: You may think so. But listening to the radio can increase your sense of happiness.\nM: I don’t understand.\nW: Well, by listening to a radio talk show, for example, you often feel like you’re part of the conversation.\nM: Hmm... That makes sense.\nW: Then, you feel emotionally connected and less lonely.\nM: And that can eventually make you happy, right?\nW: That’s correct. Also, when you feel down, listening to the radio brings you joy and good laughs.\nM: Wow. I never thought that the radio has this much power.\nW: See? Listening to the radio can boost happiness.\nM: Now I understand why you love the radio so much.",
+  "choices": [
+   "라디오를 듣는 것은 행복감을 높여 준다.",
+   "인터넷 발달은 라디오의 대중화에 기여한다.",
+   "노년층을 위한 멀티미디어 교육이 필요하다.",
+   "대화할 때는 상대방의 말을 경청하는 것이 중요하다.",
+   "라디오 프로그램 편성 시 청취 연령을 고려해야 한다."
+  ],
+  "answer": 1,
+  "explain": "할머니가 라디오를 들으면 행복감이 커진다고 말하고, 마지막에 'Listening to the radio can boost happiness'로 정리한다.",
+  "keyExpressions": [
+   [
+    "sense of happiness",
+    "행복감"
+   ],
+   [
+    "emotionally connected",
+    "정서적으로 연결된"
+   ],
+   [
+    "boost",
+    "높이다, 북돋우다"
+   ]
+  ],
+  "tip": "🎯 의견 유형: 'But listening to the radio can ~'처럼 상대 말을 반박하는 부분과 마지막 'See? ~' 정리 문장이 의견이다."
+ },
+ {
+  "num": 3,
+  "type": "관계",
+  "difficulty": "하",
+  "speakers": "W/M",
+  "topic": "과일 농장 온라인 홍보",
+  "question": "대화를 듣고, 두 사람의 관계를 가장 잘 나타낸 것을 고르시오.",
+  "script": "[Telephone rings.]\nW: Good morning. Cathy Sullivan speaking.\nM: Hello, Ms. Sullivan. This is Josh Gordon from Gordon’s Fresh Fruits.\nW: Hi, Mr. Gordon! How’s this year’s fruit harvest?\nM: This has been the best year since I started my farm. I’ve already begun packaging the summer fruits for sale.\nW: That’s good to hear. How may I help you today?\nM: Well, I’d like to promote my fruit farm more actively on the Internet.\nW: In that case, we can make a digital banner and display it on personal blogs and social networking sites.\nM: That sounds like a good idea.\nW: Our advertisements will definitely help you attract new customers and increase your fruit sales.\nM: Sounds wonderful. When can you start promoting my farm?\nW: I’ll ask my boss and call you back.\nM: Great. Thank you.",
+  "choices": [
+   "건축가－건물 주인",
+   "코딩 강사－수강생",
+   "영양사－과일 도매상",
+   "음식 평론가－요리사",
+   "홍보 회사 직원－과일 농장 주인"
+  ],
+  "answer": 5,
+  "explain": "남자는 과일 농장을 운영하며 온라인 홍보를 원하고, 여자는 디지털 배너 광고를 제안하므로 홍보 회사 직원과 농장 주인이다.",
+  "keyExpressions": [
+   [
+    "harvest",
+    "수확"
+   ],
+   [
+    "promote",
+    "홍보하다"
+   ],
+   [
+    "attract new customers",
+    "새 고객을 끌어들이다"
+   ]
+  ],
+  "tip": "🎯 관계 유형: 'since I started my farm'으로 농장 주인, 'Our advertisements'로 광고 업체 직원임을 알 수 있다."
+ },
+ {
+  "num": 4,
+  "type": "그림",
+  "difficulty": "중",
+  "speakers": "M/W",
+  "topic": "공원 야외 수영장",
+  "question": "대화를 듣고, 그림에서 대화의 내용과 일치하지 않는 것을 고르시오.",
+  "script": "M: Honey, let’s take Jack to the outdoor pool at the park across the road.\nW: Does the park have a pool?\nM: Yes. Check out this picture I found on the Internet. Look! There’s a see-saw in the pool.\nW: I’m sure he’d want to go on it with you. And I see a painting of a dolphin on the slide.\nM: Jack loves dolphins. I bet he’ll go up and down the slide all day.\nW: I think so, too. There’s a striped bucket at the top of the slide. What’s that for?\nM: Hmm... I think it pours out water every few minutes. Look at the two tents near the shower.\nW: Those must be for changing clothes.\nM: That’s convenient. Oh, I see a bench between the trees.\nW: We could sit there while Jack plays in the pool.\nM: Yeah. That’ll be nice. Let’s get ready to go.",
+  "choices": [
+   "그림 ①",
+   "그림 ②",
+   "그림 ③",
+   "그림 ④",
+   "그림 ⑤"
+  ],
+  "answer": 4,
+  "explain": "남자는 샤워기 근처에 텐트가 두 개(two tents) 있다고 하는데, 그림 ④의 텐트가 이와 다르다.",
+  "keyExpressions": [
+   [
+    "see-saw",
+    "시소"
+   ],
+   [
+    "pours out",
+    "쏟아 내다"
+   ],
+   [
+    "convenient",
+    "편리한"
+   ]
+  ],
+  "tip": "🎯 그림 유형: 시소, 미끄럼틀 돌고래, 줄무늬 양동이, 텐트, 벤치 순서로 나온다. 'two tents'처럼 개수가 나오면 그림과 꼭 대조."
+ },
+ {
+  "num": 5,
+  "type": "할일",
+  "difficulty": "하",
+  "speakers": "W/M",
+  "topic": "야외 학교 음악회 준비",
+  "question": "대화를 듣고, 여자가 할 일로 가장 적절한 것을 고르시오.",
+  "script": "W: Hi, Mr. Kane. How’s the preparation going for tomorrow’s outdoor school concert?\nM: Hi, Ms. Anderson. I’ve been working on it all morning, and I just finished confirming the schedule with the DJ.\nW: Would you like me to help you with anything?\nM: That would be great. There are still a few more things that need to be done.\nW: Okay. Do you want me to place the chairs for the audience?\nM: No. That’s not necessary. I have volunteers to do that this afternoon.\nW: I see. How about hanging up the banners? I don’t see them anywhere.\nM: I’ll take care of it when they arrive. Actually, it would be helpful if you set up the camera on the stage.\nW: Sure. I’ll do that.\nM: Great! The camera is on that table. Thank you.",
+  "choices": [
+   "현수막 걸기",
+   "의자 배치하기",
+   "카메라 설치하기",
+   "디제이 일정 조율하기",
+   "마이크 상태 확인하기"
+  ],
+  "answer": 3,
+  "explain": "의자 배치와 현수막은 남자가 해결한다고 하고, 무대 위 카메라 설치를 부탁하자 여자가 'I'll do that'이라 답한다.",
+  "keyExpressions": [
+   [
+    "confirming",
+    "확정하는"
+   ],
+   [
+    "volunteers",
+    "자원봉사자"
+   ],
+   [
+    "set up",
+    "설치하다"
+   ]
+  ],
+  "tip": "🎯 할일 유형: 여자가 먼저 제안한 의자·현수막은 모두 거절당한다. 'Actually, it would be helpful if ~' 뒤 부탁이 정답."
+ },
+ {
+  "num": 6,
+  "type": "금액",
+  "difficulty": "중",
+  "speakers": "W/M",
+  "topic": "미술관 입장권 구매",
+  "question": "대화를 듣고, 남자가 지불할 금액을 고르시오.",
+  "script": "W: Welcome to the Mentonberg Paper Art Gallery. How may I help you?\nM: Hi. I need four admission tickets. How much do they cost?\nW: It’s $15 per adult and $10 per child under the age of 13.\nM: My twin daughters are only 10 years old, so I’ll get two adult tickets and two child tickets.\nW: Okay. So, you want four tickets.\nM: Yes. We’re also interested in your special program. How much is it?\nW: You mean the “Traditional Paper-Making” program? It’s $5 per person.\nM: Good. All four of us would love to participate in the program.\nW: All right. So, let me confirm. Admission tickets for two adults and two children. Plus, four special program tickets, right?\nM: That’s right. Can I get the 10% resident discount off the total price?\nW: Sure. Do you have your IDs with you?\nM: Yeah. Here are our IDs and my credit card.",
+  "choices": [
+   "$45",
+   "$54",
+   "$63",
+   "$65",
+   "$70"
+  ],
+  "answer": 3,
+  "explain": "어른 2명 $30, 어린이 2명 $20, 프로그램 4명 $20로 합계 $70이고 주민 10% 할인을 받아 $63이다.",
+  "keyExpressions": [
+   [
+    "admission tickets",
+    "입장권"
+   ],
+   [
+    "participate in",
+    "~에 참여하다"
+   ],
+   [
+    "resident discount",
+    "주민 할인"
+   ]
+  ],
+  "tip": "🎯 금액 유형: 13세 미만 어린이 요금, 1인당 프로그램 비용, 마지막 10% 할인까지 세 단계를 놓치지 말 것."
+ },
+ {
+  "num": 7,
+  "type": "이유",
+  "difficulty": "하",
+  "speakers": "M/W",
+  "topic": "밴드 오디션 불참",
+  "question": "대화를 듣고, 여자가 밴드 오디션에 참가하지 않은 이유를 고르시오.",
+  "script": "M: Hi, Nancy. How are you today? I heard you were sick last week.\nW: Hello, Scott. Yes. I had a stomachache but I’m all right now.\nM: I’m glad to hear that. So, how was the band audition yesterday?\nW: Actually, I didn’t go to the audition.\nM: Really? Why not? Did you have to do something with your family?\nW: Not at all. It had nothing to do with my family.\nM: Was there a problem with your guitar again?\nW: No. My guitar works just fine.\nM: Then, why didn’t you go to the audition?\nW: I had a job interview with a company I want to work for. Unfortunately, it was at the same time as the audition.\nM: Well, you were worried about what you should do after you graduate. How did the interview go?\nW: It went well. Thanks for asking.",
+  "choices": [
+   "기타에 문제가 생겨서",
+   "몸 상태가 좋지 않아서",
+   "졸업 시험을 치러야 해서",
+   "취업 면접 일정과 겹쳐서",
+   "가족 행사에 참여해야 해서"
+  ],
+  "answer": 4,
+  "explain": "여자는 가족 일도 기타 문제도 아니며, 가고 싶은 회사의 취업 면접이 오디션과 같은 시간이었다고 말한다.",
+  "keyExpressions": [
+   [
+    "audition",
+    "오디션"
+   ],
+   [
+    "had nothing to do with",
+    "~와 관계가 없었다"
+   ],
+   [
+    "job interview",
+    "취업 면접"
+   ]
+  ],
+  "tip": "🎯 이유 유형: 남자가 추측한 가족·기타 이유는 'Not at all', 'No'로 부정된다. 아팠던 것은 지난주 일이라 함정."
+ },
+ {
+  "num": 8,
+  "type": "언급",
+  "difficulty": "하",
+  "speakers": "M/W",
+  "topic": "초콜릿 박물관 견학",
+  "question": "대화를 듣고, Kint Chocolate Museum에 관해 언급되지 않은 것을 고르시오.",
+  "script": "M: Ms. Brown. Have you decided where you’re taking the students on the school trip next month?\nW: Yes, Principal Thompson. We’re going to the Kint Chocolate Museum.\nM: Oh, I’ve heard about that museum. It’s located in the center of Queen’s City, right?\nW: That’s right. We’re going to leave at 9 a.m. from the school because the museum opens at 10 a.m.\nM: I didn’t know it takes an hour to get there.\nW: It doesn’t. But we wanted to make sure that we arrive early.\nM: Well planned! How about the admission fee?\nW: Each entry ticket costs $12 and includes a chocolate-tasting event.\nM: The students will love it. I’m sure they’ll want to buy some chocolates.\nW: Absolutely. The museum is famous for its gift shop, and it has various chocolate-related items.\nM: Sounds great!",
+  "choices": [
+   "위치",
+   "개관 시간",
+   "입장료",
+   "선물 가게",
+   "휴관일"
+  ],
+  "answer": 5,
+  "explain": "위치(퀸스 시티 중심), 개관 시간(오전 10시), 입장료($12), 선물 가게는 나오지만 휴관일은 언급되지 않는다.",
+  "keyExpressions": [
+   [
+    "located in",
+    "~에 위치한"
+   ],
+   [
+    "make sure",
+    "확실히 하다"
+   ],
+   [
+    "chocolate-related items",
+    "초콜릿 관련 상품"
+   ]
+  ],
+  "tip": "🎯 언급 유형: 'located', 'opens at', 'admission fee', 'gift shop'이 차례로 나온다. 체크하고 남는 선택지를 고르자."
+ },
+ {
+  "num": 9,
+  "type": "내용일치",
+  "difficulty": "하",
+  "speakers": "W",
+  "topic": "멸종 위기 동물 사진전",
+  "question": "Endangered Animals Photo Exhibition에 관한 다음 내용을 듣고, 일치하지 않는 것을 고르시오.",
+  "script": "W: Hello, listeners. If you’re interested in wildlife photography, don’t miss the Endangered Animals Photo Exhibition at the Kenton Cultural Center. It starts on December 2nd, and continues for three weeks. Wildlife photographer, Richard Burrow, has taken pictures of many endangered species around the world. The exhibition displays 100 pictures of endangered animals, including birds and fish. Under the photographs, there are explanations for why the animals in the photos are in danger of extinction. Admission will be $20, and all the profits from the exhibition will be donated to an animal-protection center. At the end of the exhibition hall, posters of the endangered animals will be for sale at $5 each. For more information, please visit the website, www.kentonculturalcenter.com.",
+  "choices": [
+   "3주 동안 지속된다.",
+   "멸종 위기 동물들의 사진 100장이 전시된다.",
+   "사진 속 동물들이 멸종 위기에 처한 이유가 설명되어 있다.",
+   "수익금 전액은 동물 보호 센터에 기부될 것이다.",
+   "멸종 위기 동물 포스터를 무료로 제공할 것이다."
+  ],
+  "answer": 5,
+  "explain": "전시장 끝의 멸종 위기 동물 포스터는 장당 $5에 판매되므로 '무료로 제공'은 내용과 일치하지 않는다.",
+  "keyExpressions": [
+   [
+    "endangered species",
+    "멸종 위기종"
+   ],
+   [
+    "in danger of extinction",
+    "멸종 위기에 처한"
+   ],
+   [
+    "donated",
+    "기부된"
+   ]
+  ],
+  "tip": "🎯 내용일치 유형: 'for sale at $5 each'처럼 가격이 나오면 '무료' 선택지를 의심하자. 마지막 정보에서 자주 출제된다."
+ },
+ {
+  "num": 10,
+  "type": "도표",
+  "difficulty": "중",
+  "speakers": "W/M",
+  "topic": "기내용 가방 고르기",
+  "question": "다음 표를 보면서 대화를 듣고, 두 사람이 주문할 기내 휴대용 가방을 고르시오.",
+  "script": "W: Honey. Could you come here and help me buy a carry-on bag for Sarah?\nM: Of course. She’s old enough to have her own carry-on bag for our family trip next month.\nW: Right. Look at this website. There are five models to choose from.\nM: Hmm... How much should we spend?\nW: Let’s not spend more than $100.\nM: That sounds reasonable. What about the size? How tall should it be?\nW: The one that’s 14 inches in height isn’t big enough. She always likes to bring lots of toys and books with her.\nM: Okay. Do you think she’d like the black one?\nW: No. She doesn’t like the color black. So, there are only two options left.\nM: I don’t think the fabric one is practical. It’ll easily get dirty.\nW: I agree. Let’s order the other one.",
+  "choices": [
+   "A $35 Red Plastic",
+   "B $50 Blue Plastic",
+   "C $70 Pink Fabric",
+   "D $95 Black Fabric",
+   "E $110 Purple Aluminum"
+  ],
+  "answer": 2,
+  "explain": "$100 이하에서 14인치 제외, 검정 제외, 더러워지기 쉬운 천 소재 제외로 B가 남는다.",
+  "keyExpressions": [
+   [
+    "carry-on bag",
+    "기내 휴대용 가방"
+   ],
+   [
+    "reasonable",
+    "합리적인"
+   ],
+   [
+    "practical",
+    "실용적인"
+   ]
+  ],
+  "tip": "🎯 도표 유형: 가격→높이→색상→소재 순으로 하나씩 지운다. 'not ~ practical', 'get dirty'가 천 소재 제외 신호."
+ },
+ {
+  "num": 11,
+  "type": "짧은대화응답",
+  "difficulty": "중",
+  "speakers": "M/W",
+  "topic": "페트병 라벨 제거",
+  "question": "대화를 듣고, 남자의 마지막 말에 대한 여자의 응답으로 가장 적절한 것을 고르시오.",
+  "script": "M: Rachel, we have too many plastic bottles to throw away. Let’s take them to the recycling area.\nW: Okay, Dad. But wait. There are still labels on the bottles. They need to be removed first.\nM: Oh, you’re right! Then, could you give me a hand?\nW: ___",
+  "choices": [
+   "Sorry. I broke the bottles by accident.",
+   "Sure. Let’s remove the labels together.",
+   "You shouldn’t. Your hands are still dirty.",
+   "I agree. Recycled paper bags are cheaper.",
+   "No problem. I’m going to order some bottles."
+  ],
+  "answer": 2,
+  "explain": "아빠가 라벨 떼는 것을 도와 달라고 부탁하므로, 함께 라벨을 떼자고 수락하는 말이 알맞다.",
+  "keyExpressions": [
+   [
+    "throw away",
+    "버리다"
+   ],
+   [
+    "recycling area",
+    "분리수거장"
+   ],
+   [
+    "give me a hand",
+    "나를 도와주다"
+   ]
+  ],
+  "tip": "🎯 응답 유형: 마지막 'could you give me a hand?'는 도움 요청이다. 'hands'를 반복한 ③은 함정."
+ },
+ {
+  "num": 12,
+  "type": "짧은대화응답",
+  "difficulty": "중",
+  "speakers": "W/M",
+  "topic": "회의 일정 변경",
+  "question": "대화를 듣고, 여자의 마지막 말에 대한 남자의 응답으로 가장 적절한 것을 고르시오.",
+  "script": "W: Daniel, I’m sorry but can we reschedule our project meeting? I cannot attend it tomorrow.\nM: Oh. It’s impossible to have this meeting without your presentation, Ms. Robinson. May I ask what the problem is?\nW: Well, there was a last minute change to my business trip schedule. I’ll be available any day after next Monday.\nM: ___",
+  "choices": [
+   "Sounds wonderful! That fits our budget.",
+   "Terrific! I’m glad we’re done with the project.",
+   "Too bad. There’s no ticket available for your trip.",
+   "Okay. I’ll reschedule the meeting and let you know.",
+   "Thanks for offering. I’ll be happy to join your team."
+  ],
+  "answer": 4,
+  "explain": "여자가 출장 일정 때문에 다음 주 월요일 이후 아무 날이나 가능하다고 하므로, 회의를 다시 잡아 알려 주겠다고 답한다.",
+  "keyExpressions": [
+   [
+    "reschedule",
+    "일정을 변경하다"
+   ],
+   [
+    "presentation",
+    "발표"
+   ],
+   [
+    "last minute change",
+    "막판 변경"
+   ]
+  ],
+  "tip": "🎯 응답 유형: 마지막 말 'available any day after next Monday'는 새 일정을 정하라는 뜻이다. trip, ticket 반복 선택지는 함정."
+ },
+ {
+  "num": 13,
+  "type": "짧은대화응답",
+  "difficulty": "중",
+  "speakers": "M/W",
+  "topic": "발레 수업 등록",
+  "question": "대화를 듣고, 남자의 마지막 말에 대한 여자의 응답으로 가장 적절한 것을 고르시오.",
+  "script": "M: Good afternoon. Welcome to Swan Palace Ballet Studio.\nW: Hello. I’m here to register for one of your classes.\nM: Great. We offer three levels of classes from beginner to advanced. Which class do you want to take?\nW: I’d like to take the advanced class.\nM: Okay. Do you have any particular instructor in mind?\nW: Actually, I do. I heard Gina Miller has a really good reputation.\nM: Indeed. She’s a popular instructor. She has two advanced classes on Wednesdays, one at 7 p.m. and one at 8 p.m.\nW: I think the 7 p.m. class would be good.\nM: Sure. Let me check if there are any spots left. [Typing sound] Oh, her 7 p.m. class is full. Sorry.\nW: Hmm... Then, what about the 8 p.m. class? I really want to take her class.\nM: One moment, please. [Pause] Yes, there’s one spot left.\nW: ___",
+  "choices": [
+   "Of course. I accept the instructor position.",
+   "Great. Let me sign up for the 8 p.m. class, then.",
+   "Please write your name down on the waiting list.",
+   "Thanks for the refund of my class registration fee.",
+   "Sounds exciting. Good luck on your ballet performance."
+  ],
+  "answer": 2,
+  "explain": "원하는 강사의 8시 수업에 한 자리가 남았다고 하자, 여자는 그 수업에 등록하겠다고 답하는 것이 자연스럽다.",
+  "keyExpressions": [
+   [
+    "register for",
+    "~에 등록하다"
+   ],
+   [
+    "reputation",
+    "평판"
+   ],
+   [
+    "spots left",
+    "남은 자리"
+   ]
+  ],
+  "tip": "🎯 응답 유형: 'there's one spot left'가 마지막 정보다. 7시는 마감, 8시는 가능이라는 흐름을 놓치지 말 것."
+ },
+ {
+  "num": 14,
+  "type": "짧은대화응답",
+  "difficulty": "중",
+  "speakers": "M/W",
+  "topic": "동생 테니스 경기 불참",
+  "question": "대화를 듣고, 여자의 마지막 말에 대한 남자의 응답으로 가장 적절한 것을 고르시오.",
+  "script": "[Cell phone rings.]\nM: Hello, Clara. What’s up?\nW: Hi, Brian. I’ve been trying to reach you all morning. Why didn’t you answer your phone?\nM: Sorry. I just woke up. What’s the matter?\nW: Jane had her tennis match early this morning. We promised her that we would come and cheer for her.\nM: Oh, right! That was this morning! I forgot.\nW: Oh, no. How could you forget?\nM: I stayed up all night watching a fascinating TV series. I guess Jane’s tennis match completely slipped my mind.\nW: Well, after the match, Jane told me that she was disappointed because you didn’t come.\nM: Oh, I feel awful to have disappointed her.\nW: I think it would be good if you told her that you didn’t mean to miss it.\nM: ___",
+  "choices": [
+   "Thanks for telling me. I’ll call her and apologize.",
+   "Good idea. Don’t forget to bring your tennis shoes.",
+   "Not really. The match wasn’t as good as I expected.",
+   "Fine. Promise me you’ll do your best to win the match.",
+   "I understand. I’ll give you more time to finish the series."
+  ],
+  "answer": 1,
+  "explain": "Jane에게 일부러 빠진 게 아니라고 말해 주라는 조언에, 전화해서 사과하겠다고 답하는 것이 알맞다.",
+  "keyExpressions": [
+   [
+    "stayed up all night",
+    "밤을 새웠다"
+   ],
+   [
+    "slipped my mind",
+    "깜빡 잊었다"
+   ],
+   [
+    "didn’t mean to",
+    "~할 의도가 아니었다"
+   ]
+  ],
+  "tip": "🎯 응답 유형: 마지막 'it would be good if you told her ~'는 조언이다. 고마움과 함께 실천을 약속하는 응답을 고르자."
+ },
+ {
+  "num": 15,
+  "type": "상황적절표현",
+  "difficulty": "중",
+  "speakers": "M",
+  "topic": "드론 동아리 창설",
+  "question": "다음 상황 설명을 듣고, Randy가 Angela에게 할 말로 가장 적절한 것을 고르시오.",
+  "script": "M: Angela transferred to a new school a few months ago. She has adjusted to life at the new school and has made many new friends. However, there’s one thing that she isn’t happy about. Her previous school had a drone racing club, but her new school doesn’t. One day, she meets Randy, one of her old club members, and talks about how much she misses flying drones together. Randy thinks that there could be some students in Angela’s new school who would love racing drones. So, Randy wants to suggest to Angela that she look for members to start a drone racing club. In this situation, what would Randy most likely say to Angela?",
+  "choices": [
+   "Why don’t you find members to form a drone racing club?",
+   "I think you should become friends with the transfer student.",
+   "Practice more if you want to participate in the next race.",
+   "Safety comes first when it comes to flying drones.",
+   "How about buying a drone of your own?"
+  ],
+  "answer": 1,
+  "explain": "Randy는 새 학교에도 드론을 좋아할 학생이 있을 거라 보고, Angela에게 회원을 모아 동아리를 만들라고 제안하려 한다.",
+  "keyExpressions": [
+   [
+    "transferred",
+    "전학 갔다"
+   ],
+   [
+    "adjusted to",
+    "~에 적응했다"
+   ],
+   [
+    "previous school",
+    "이전 학교"
+   ]
+  ],
+  "tip": "🎯 상황 유형: 'So, Randy wants to suggest to Angela that ~' 뒤 내용이 그대로 정답이다. 'look for members' = 'find members'."
+ },
+ {
+  "num": 16,
+  "type": "주제",
+  "difficulty": "중",
+  "speakers": "W",
+  "topic": "식물 의사소통의 이유",
+  "question": "여자가 하는 말의 주제로 가장 적절한 것은?",
+  "script": "W: Good morning, students. Did you know that plants can send out messages? Today, we’re going to learn about the various reasons that plants communicate. First, plants communicate to call for help. When cotton plants are attacked by bugs, these plants send out a chemical signal to attract the bugs’ natural enemy that eats them. Second, plants communicate to recognize their relatives. When mustard plants recognize their family members by exchanging chemical signals, they grow shorter roots to avoid competing with one another. Third, some plants communicate with other plant species to scare insects away. For example, tomato plants use low vibrating sounds to attract other plants that produce a smell, which is unpleasant to insects. Last, plants communicate to warn other plants and defend their territory. Walnut trees spread toxic chemicals to hurt or kill plants nearby. It’s their way of saying, “Stay away from me.” Now, let’s watch some related videos.",
+  "choices": [
+   "positive effects of plants on insects",
+   "diverse purposes of plant communication",
+   "different methods for controlling toxic chemicals",
+   "key aspects of non-verbal human communication",
+   "important roles of plants in balancing the food chain"
+  ],
+  "answer": 2,
+  "explain": "강의 첫머리에 'the various reasons that plants communicate'라고 밝히므로 식물 소통의 다양한 목적이 주제다.",
+  "keyExpressions": [
+   [
+    "chemical signal",
+    "화학 신호"
+   ],
+   [
+    "natural enemy",
+    "천적"
+   ],
+   [
+    "defend their territory",
+    "영역을 지키다"
+   ]
+  ],
+  "tip": "🎯 주제 유형: 'Today, we're going to learn about ~'에 주제가 나온다. reasons = purposes로 바꿔 쓴 선택지를 찾자."
+ },
+ {
+  "num": 17,
+  "type": "세부내용",
+  "difficulty": "하",
+  "speakers": "W",
+  "topic": "식물 의사소통의 이유",
+  "question": "언급된 식물이 아닌 것은?",
+  "script": "W: Good morning, students. Did you know that plants can send out messages? Today, we’re going to learn about the various reasons that plants communicate. First, plants communicate to call for help. When cotton plants are attacked by bugs, these plants send out a chemical signal to attract the bugs’ natural enemy that eats them. Second, plants communicate to recognize their relatives. When mustard plants recognize their family members by exchanging chemical signals, they grow shorter roots to avoid competing with one another. Third, some plants communicate with other plant species to scare insects away. For example, tomato plants use low vibrating sounds to attract other plants that produce a smell, which is unpleasant to insects. Last, plants communicate to warn other plants and defend their territory. Walnut trees spread toxic chemicals to hurt or kill plants nearby. It’s their way of saying, “Stay away from me.” Now, let’s watch some related videos.",
+  "choices": [
+   "cotton plants",
+   "mustard plants",
+   "pine trees",
+   "tomato plants",
+   "walnut trees"
+  ],
+  "answer": 3,
+  "explain": "목화(cotton), 겨자(mustard), 토마토(tomato), 호두나무(walnut)는 나오지만 소나무(pine trees)는 언급되지 않는다.",
+  "keyExpressions": [
+   [
+    "recognize their relatives",
+    "친족을 알아보다"
+   ],
+   [
+    "vibrating sounds",
+    "진동음"
+   ],
+   [
+    "toxic chemicals",
+    "독성 화학 물질"
+   ]
+  ],
+  "tip": "🎯 세부내용 유형: First, Second, Third, Last마다 식물이 하나씩 나온다. 네 개를 체크하면 남는 하나가 정답."
+ }
+]

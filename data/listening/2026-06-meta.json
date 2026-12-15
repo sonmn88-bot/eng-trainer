@@ -1,121 +1,563 @@
 [
-  {
-    "num": 1, "type": "목적", "difficulty": "하", "speakers": "M",
-    "question": "다음을 듣고, 남자가 하는 말의 목적으로 가장 적절한 것을 고르시오.",
-    "script": "Hello, everyone. This is Principal Davidson from Riverside High School. I'm calling to inform you about an important change to our school schedule. Due to the upcoming renovation of our main building, all classes will be moved to the temporary classrooms starting next Monday. Students should check the new classroom assignments posted on the school website. Please note that the school library will remain open during regular hours. If you have any questions, please contact the main office. Thank you for your cooperation.",
-    "keyExpressions": [["renovation","보수 공사"],["temporary classrooms","임시 교실"],["classroom assignments","교실 배정"]],
-    "tip": "🎯 목적 유형: 'I'm calling to inform you about ~'가 목적을 직접 제시. 공사로 인한 교실 변경 안내."
-  },
-  {
-    "num": 2, "type": "의견", "difficulty": "하", "speakers": "W/M",
-    "question": "대화를 듣고, 여자의 의견으로 가장 적절한 것을 고르시오.",
-    "script": "M: Claire, what do you think about using social media for studying? W: I think it can actually be very effective if used correctly. M: Really? How so? W: Well, there are many educational communities where students share notes and explain concepts to each other. M: But isn't it distracting? W: It depends on how you use it. If you follow educational accounts and join study groups, it becomes a powerful learning tool. M: I've never thought about it that way. W: The key is to use it purposefully rather than just scrolling mindlessly. M: That's a good point.",
-    "keyExpressions": [["educational communities","교육 커뮤니티"],["powerful learning tool","강력한 학습 도구"],["purposefully","목적 있게"]],
-    "tip": "🎯 의견 유형: W의 첫 주장 'it can actually be very effective'가 핵심. 이후는 모두 근거 설명."
-  },
-  {
-    "num": 3, "type": "요지", "difficulty": "하", "speakers": "W",
-    "question": "다음을 듣고, 여자가 하는 말의 요지로 가장 적절한 것을 고르시오.",
-    "script": "Good afternoon. I'm Dr. Rachel Green, a nutritionist. Today I want to discuss the importance of eating breakfast. Many students skip breakfast because they're in a hurry or trying to cut calories. However, skipping breakfast can actually hurt your academic performance. Studies show that students who eat breakfast have better concentration and memory during morning classes. A healthy breakfast doesn't have to be complicated. Even a simple meal of fruit and yogurt can make a big difference. So, make time for breakfast every morning. It's one of the best investments you can make in your education.",
-    "keyExpressions": [["skip breakfast","아침을 거르다"],["academic performance","학업 성취"],["concentration and memory","집중력과 기억력"]],
-    "tip": "🎯 요지: 'However' 이후 반전이 핵심. 아침 식사가 학업 성취에 중요하다는 것이 요지."
-  },
-  {
-    "num": 4, "type": "그림", "difficulty": "중", "speakers": "M/W",
-    "question": "대화를 듣고, 그림에서 대화의 내용과 일치하지 않는 것을 고르시오.",
-    "script": "M: Honey, I just finished decorating the living room. Come take a look. W: Wow, it looks great! Is that a new clock above the fireplace? M: Yes, it's round with Roman numerals. W: I love it. And the two sofas facing each other look very cozy. M: Right. I also put a striped rug between them. W: Oh, and there's a plant in the corner by the window. M: That's a new addition. W: What's that on the coffee table? M: It's a stack of three books. W: Everything looks wonderful!",
-    "keyExpressions": [["Roman numerals","로마 숫자"],["facing each other","서로 마주보는"],["striped rug","줄무늬 러그"]],
-    "tip": "🎯 그림 유형: 위치(above, between, in the corner), 모양(round, striped), 숫자(two sofas, three books) 집중."
-  },
-  {
-    "num": 5, "type": "할일", "difficulty": "하", "speakers": "M/W",
-    "question": "대화를 듣고, 남자가 할 일로 가장 적절한 것을 고르시오.",
-    "script": "W: David, the school talent show is tomorrow. Are we all set? M: Almost. I've already arranged the stage lighting. W: Great. What about the sound system? M: It's been tested and it works perfectly. W: Did you print the programs for the audience? M: Not yet. I'll do that right after this. W: Okay. Can you also remind all the performers about the rehearsal at 4 p.m.? M: Sure, I'll send them a message now. Actually, could you handle that? I need to go print the programs right away. W: Of course, I'll take care of it.",
-    "keyExpressions": [["talent show","장기자랑"],["stage lighting","무대 조명"],["print the programs","프로그램을 인쇄하다"]],
-    "tip": "🎯 할일: 마지막 대화에서 역할 분담 재조정 주의. M이 최종적으로 하기로 한 것 = 프로그램 인쇄."
-  },
-  {
-    "num": 6, "type": "금액", "difficulty": "중", "speakers": "W/M",
-    "question": "대화를 듣고, 여자가 지불할 금액을 고르시오.",
-    "script": "M: Welcome to Sunny Flower Shop. How can I help you? W: I'd like to order a bouquet for my mother's birthday. M: Of course. We have rose bouquets for $40 and mixed flower bouquets for $60. W: I'll take the mixed flower bouquet. Can I add a greeting card? M: Sure. Cards are $5 each. W: Yes, please add one. M: Would you like a gift box as well? It's $10. W: No, thank you. Just the bouquet and card. Is there a delivery fee? M: Delivery is free for orders over $50. You qualify, so no extra charge. W: Perfect. Here's my credit card.",
-    "keyExpressions": [["mixed flower bouquet","혼합 꽃다발"],["greeting card","인사 카드"],["delivery fee","배달비"]],
-    "tip": "🎯 금액: $60(꽃다발) + $5(카드) = $65. 배달비는 $50 초과 시 무료. 최종 $65."
-  },
-  {
-    "num": 7, "type": "이유", "difficulty": "하", "speakers": "M/W",
-    "question": "대화를 듣고, 남자가 수영 수업에 참여할 수 없는 이유를 고르시오.",
-    "script": "W: Hey Mike, are you joining our swimming lessons this Saturday? M: I wish I could, but I can't make it. W: Oh, why not? Do you have other plans? M: Actually, my car is in the repair shop. W: Can't you take the bus? M: The community pool is quite far from the bus stop. W: What about getting a ride from someone? M: Everyone I know is busy that day. W: That's too bad. What about next week? M: I should have my car back by then, so I'll definitely join.",
-    "keyExpressions": [["repair shop","수리점"],["community pool","지역 수영장"],["getting a ride","차를 얻어 타다"]],
-    "tip": "🎯 이유: 여러 대안(버스, 카풀)이 제시되지만 모두 불가. 근본 원인 = 차가 수리점에 있음."
-  },
-  {
-    "num": 8, "type": "언급", "difficulty": "하", "speakers": "W/M",
-    "question": "대화를 듣고, Summer Art Camp에 관해 언급되지 않은 것을 고르시오.",
-    "script": "M: Lisa, did you see the flyer for the Summer Art Camp? W: Yes! It looks amazing. When does it start? M: It runs from July 15th to August 5th. W: Where is it held? M: At the Riverside Community Center. W: What kind of activities are there? M: They offer painting, sculpture, and digital art classes. W: That sounds great. How much does it cost? M: It's $200 for the full session. W: Is there an age requirement? M: Yes, it's for students aged 10 to 17. W: I should sign my brother up.",
-    "keyExpressions": [["sculpture","조각"],["digital art","디지털 아트"],["age requirement","나이 제한"]],
-    "tip": "🎯 언급 항목: 기간(7/15~8/5), 장소(Riverside Community Center), 활동 종류, 비용($200), 나이(10-17). 미언급 찾기."
-  },
-  {
-    "num": 9, "type": "내용일치", "difficulty": "하", "speakers": "M",
-    "question": "Greenfield Volunteer Program에 관한 다음 내용을 듣고, 일치하지 않는 것을 고르시오.",
-    "script": "Hello, everyone. I'm here to introduce the Greenfield Volunteer Program. This program was established in 2010 to support local environmental projects. Volunteers work every Saturday morning from 9 a.m. to noon. The minimum age requirement is 16 years old. Each volunteer must complete at least 20 hours of service to receive a certificate. Transportation to the volunteering sites is provided free of charge. Volunteers are also required to wear the program's official green vest during activities. If you're interested, please register on our website by the end of this month. We look forward to seeing you.",
-    "keyExpressions": [["established","설립된"],["minimum age requirement","최소 연령 요건"],["certificate","수료증"]],
-    "tip": "🎯 내용일치: 설립연도(2010), 활동시간(토요일 9-12시), 나이(16세 이상), 시간(20시간), 교통비(무료) 순으로 체크."
-  },
-  {
-    "num": 10, "type": "도표", "difficulty": "중", "speakers": "M/W",
-    "question": "다음 표를 보면서 대화를 듣고, 두 사람이 선택할 온라인 강좌를 고르시오.",
-    "script": "W: Let's pick an online course to take together this semester. M: Good idea. What's our budget? W: Let's not spend more than $100. M: Okay. How long do you want the course to be? W: At least 8 weeks. I want something comprehensive. M: Agreed. What subject interests you? W: I'm thinking programming or graphic design. M: I prefer programming. W: Me too, actually. Should we go for a beginner or intermediate level? W: Let's do intermediate. We both have some basics already. M: And do you want a course with a certificate? W: Absolutely. It'll be useful for job applications. M: Then this one is perfect for us.",
-    "keyExpressions": [["comprehensive","종합적인"],["intermediate level","중급 수준"],["certificate","수료증"]],
-    "tip": "🎯 도표: 예산($100 이하) → 기간(8주 이상) → 과목(프로그래밍) → 수준(중급) → 수료증(있음) 순으로 소거."
-  },
-  {
-    "num": 11, "type": "짧은대화응답", "difficulty": "하", "speakers": "W/M",
-    "question": "대화를 듣고, 여자의 마지막 말에 대한 남자의 응답으로 가장 적절한 것을 고르시오.",
-    "script": "M: Excuse me, is this seat taken? W: No, it's free. Please sit down. M: Thank you. Is this the right waiting room for the career counseling session? W: Yes, it is. The sessions start in about ten minutes. M: ___",
-    "keyExpressions": [["career counseling","직업 상담"],["waiting room","대기실"],["sessions start","세션이 시작되다"]],
-    "tip": "🎯 짧은 응답: 10분 후 시작된다는 정보에 대한 자연스러운 반응. 감사 표현이나 확인이 적절."
-  },
-  {
-    "num": 12, "type": "짧은대화응답", "difficulty": "중", "speakers": "M/W",
-    "question": "대화를 듣고, 남자의 마지막 말에 대한 여자의 응답으로 가장 적절한 것을 고르시오. [3점]",
-    "script": "W: Kevin, I need your advice. I'm thinking of starting a small online business selling handmade crafts. M: That sounds exciting! Have you done any market research? W: A little. I know there's demand, but I'm not sure how to price my products. M: Pricing handmade items can be tricky. You need to consider both material costs and your time. W: Right, but if I price too high, nobody will buy them. M: Have you looked at what similar products sell for? W: Yes, they range from $20 to $50. M: Then you should start in the middle range and adjust based on sales. What platform were you thinking of using? W: I was considering Etsy. M: ___",
-    "keyExpressions": [["market research","시장 조사"],["material costs","재료비"],["middle range","중간 가격대"]],
-    "tip": "🎯 응답: Etsy 플랫폼 선택에 대한 M의 의견. 플랫폼의 장단점 언급이나 조언이 자연스러운 응답."
-  },
-  {
-    "num": 13, "type": "짧은대화응답", "difficulty": "중", "speakers": "W/M",
-    "question": "대화를 듣고, 여자의 마지막 말에 대한 남자의 응답으로 가장 적절한 것을 고르시오. [3점]",
-    "script": "M: Dr. Peterson, I've been having trouble sleeping lately. W: I see. How long has this been going on? M: About three weeks. I can't fall asleep until 2 or 3 in the morning. W: Do you use electronic devices before bed? M: Yes, I usually watch videos on my phone until I feel sleepy. W: That's likely contributing to your problem. The blue light from screens affects your sleep hormones. M: Really? I didn't know that. W: I recommend stopping screen use at least an hour before bedtime. M: That's going to be difficult. I usually check my emails and messages at night. W: ___",
-    "keyExpressions": [["blue light","블루라이트"],["sleep hormones","수면 호르몬"],["screen use","화면 사용"]],
-    "tip": "🎯 응답: 이메일/메시지 확인 습관에 대한 의사의 대응. 대안 제시(낮에 확인)나 중요성 강조가 자연스러움."
-  },
-  {
-    "num": 14, "type": "짧은대화응답", "difficulty": "중", "speakers": "M/W",
-    "question": "대화를 듣고, 남자의 마지막 말에 대한 여자의 응답으로 가장 적절한 것을 고르시오. [3점]",
-    "script": "W: Hi, I'm calling about the apartment listing I saw online. M: Yes, the two-bedroom apartment on Oak Street? W: That's right. Is it still available? M: Yes, it is. Would you like to schedule a viewing? W: Absolutely. When would be convenient? M: We have openings this Thursday at 3 p.m. or Saturday at 10 a.m. W: Thursday works better for me. M: Great. May I have your name and contact number? W: Sure. I'm Jennifer Park and my number is 555-0123. M: Perfect. And just so you know, we require first and last month's rent plus a security deposit. W: ___",
-    "keyExpressions": [["apartment listing","아파트 매물"],["security deposit","보증금"],["schedule a viewing","관람 일정을 잡다"]],
-    "tip": "🎯 응답: 임대 조건(첫달+마지막달 임대료+보증금)에 대한 W의 반응. 확인이나 추가 질문이 자연스러움."
-  },
-  {
-    "num": 15, "type": "상황적절표현", "difficulty": "중", "speakers": "M",
-    "question": "다음 상황 설명을 듣고, Jason이 Emma에게 할 말로 가장 적절한 것을 고르시오.",
-    "script": "Jason and Emma are colleagues at an advertising company. They are preparing for a major client presentation next week. Emma has been working very hard on the creative concepts, while Jason is responsible for the data analysis. However, Jason realizes that he has made a significant error in his sales forecast data, which is a key part of their presentation. He knows that Emma has already incorporated his data into her slides. Jason feels he must tell Emma about the mistake immediately so they can correct it before the presentation. In this situation, what would Jason most likely say to Emma?",
-    "keyExpressions": [["significant error","중대한 오류"],["sales forecast","매출 예측"],["incorporated","통합했다"]],
-    "tip": "🎯 상황 표현: Jason이 데이터 오류를 Emma에게 알리려 하는 상황. 사과와 함께 수정 필요성을 전달하는 표현 선택."
-  },
-  {
-    "num": 16, "type": "주제", "difficulty": "중", "speakers": "M",
-    "question": "남자가 하는 말의 주제로 가장 적절한 것은?",
-    "script": "Hello, students. Today I'd like to discuss how animals use camouflage to survive in nature. Camouflage is a fascinating adaptation that allows animals to blend in with their environment. There are several types. First, background matching is when an animal's color or pattern resembles its surroundings. For example, the stick insect looks just like a twig. Second, disruptive coloration uses bold patterns to break up the animal's outline, making it harder to spot. Third, mimicry involves imitating another species, often a dangerous one, to avoid predators. The octopus can even change its color and texture to match different surfaces. These adaptations are truly remarkable examples of nature's creativity.",
-    "keyExpressions": [["camouflage","위장"],["background matching","배경 맞추기"],["disruptive coloration","파괴적 채색"]],
-    "tip": "🎯 주제: 첫 문장 'how animals use camouflage to survive'가 주제. First/Second/Third 구조로 유형 나열."
-  },
-  {
-    "num": 17, "type": "세부내용", "difficulty": "하", "speakers": "M",
-    "question": "언급된 camouflage의 유형이 아닌 것은?",
-    "script": "※ 16번과 같은 지문",
-    "keyExpressions": [["stick insect","대벌레"],["mimicry","의태"],["octopus","문어"]],
-    "tip": "🎯 세부내용: 언급된 유형 — background matching, disruptive coloration, mimicry (3가지). 미언급 유형이 정답."
-  }
+ {
+  "num": 1,
+  "type": "목적",
+  "difficulty": "하",
+  "speakers": "M",
+  "topic": "학교 댄스 대회 일정",
+  "question": "다음을 듣고, 남자가 하는 말의 목적으로 가장 적절한 것을 고르시오.",
+  "script": "M: Good afternoon, Grand High School students. This is Mr. Owen, your vice principal. Our school’s dance competition is next Friday. So, I want to ask all dance teams to check their performance schedule for the competition. We have a very tight schedule since there’ll be more than 15 teams and we need to finish the competition by 5 p.m. The performance schedule will be posted tomorrow morning on the auditorium’s door. Once again, don’t forget that all dance teams should check the performance schedule. Thank you for your cooperation.",
+  "choices": [
+   "대회 공연 관람 에티켓을 안내하려고",
+   "대회 공연 스케줄 확인을 당부하려고",
+   "공연 음악 파일 제출을 요청하려고",
+   "댄스 연습 스케줄 변경을 알리려고",
+   "댄스 대회 참여 신청을 독려하려고"
+  ],
+  "answer": 2,
+  "explain": "교감 선생님이 모든 댄스 팀은 공연 스케줄을 꼭 확인하라고 처음과 끝에서 두 번 당부하므로 ②가 정답이다.",
+  "keyExpressions": [
+   [
+    "performance schedule",
+    "공연 일정"
+   ],
+   [
+    "tight schedule",
+    "빡빡한 일정"
+   ],
+   [
+    "cooperation",
+    "협조"
+   ]
+  ],
+  "tip": "🎯 목적 유형: 'I want to ask ~'와 마지막 'don't forget ~'에서 반복되는 '스케줄 확인'이 목적이다. 연습 일정 변경(④)과 헷갈리지 말 것."
+ },
+ {
+  "num": 2,
+  "type": "의견",
+  "difficulty": "하",
+  "speakers": "M/W",
+  "topic": "책상 위 친숙한 물건",
+  "question": "대화를 듣고, 여자의 의견으로 가장 적절한 것을 고르시오.",
+  "script": "M: Amy, your workspace looks so different!\nW: Does it? I just put some familiar stuff like family photos and postcards from my travels on my desk.\nM: They really look nice.\nW: You know what? I think having familiar things around makes us feel more comfortable.\nM: Really? I usually don’t put any familiar stuff on my desk because I don’t think it would shift my feelings.\nW: When I’m stressed, I feel relaxed at the sight of my family photo on the desk.\nM: Hmm. That’s interesting.\nW: If you try to look at something familiar, you’ll feel more comfortable.\nM: I guess you’re probably right.\nW: I do think you’ll feel relaxed when you have those familiar things around you.\nM: I see. I should try it.\nW: You definitely should.",
+  "choices": [
+   "공간에 대한 취향은 개인마다 차이가 있다.",
+   "불필요한 감정 소모는 스트레스를 일으킨다.",
+   "방을 정리하는 것은 기분 전환에 도움이 된다.",
+   "작업 환경을 자주 바꾸면 불안감이 높아질 수 있다.",
+   "친숙한 물건을 주변에 두는 것은 편안함을 느끼게 한다."
+  ],
+  "answer": 5,
+  "explain": "여자가 친숙한 물건을 곁에 두면 더 편안함을 느낀다고 여러 번 말하므로 ⑤가 정답이다.",
+  "keyExpressions": [
+   [
+    "familiar stuff",
+    "익숙한 물건"
+   ],
+   [
+    "workspace",
+    "작업 공간"
+   ],
+   [
+    "shift my feelings",
+    "내 기분을 바꾸다"
+   ]
+  ],
+  "tip": "🎯 의견 유형: 여자의 'I think ~'와 'I do think ~' 뒤에 같은 주장이 반복된다. 남자의 반대 의견에 끌려가지 말 것."
+ },
+ {
+  "num": 3,
+  "type": "요지",
+  "difficulty": "하",
+  "speakers": "M",
+  "topic": "친구와 보내는 시간",
+  "question": "다음을 듣고, 남자가 하는 말의 요지로 가장 적절한 것을 고르시오.",
+  "script": "M: Hey, everyone. It’s Kevin Allen from K.Allen Channel! Do you ever endlessly watch multiple TV episodes in one sitting by yourself? Even though everyone needs time alone, I strongly believe that spending time together with friends makes life more meaningful. Think back to when you tried a new restaurant with friends or had an unplanned adventure with them. Those shared meaningful experiences don’t just create wonderful memories. They also strengthen your bonds with your friends and provide support when you try something new. As you plan the week ahead, make sure to meet friends and create meaningful moments together. Remember, every person needs these connections to feel fulfilled.",
+  "choices": [
+   "변화를 위해 새로운 것을 꾸준히 시도할 필요가 있다.",
+   "혼자만의 시간을 통해 자기 자신을 돌아볼 수 있다.",
+   "여행을 통해 다양한 경험을 할 수 있다.",
+   "TV 시청이 언어 발달에 도움을 줄 수 있다.",
+   "친구와 시간을 보내는 것이 삶을 더 의미 있게 한다."
+  ],
+  "answer": 5,
+  "explain": "화자가 'I strongly believe' 뒤에서 친구와 함께하는 시간이 삶을 더 의미 있게 한다고 밝히므로 ⑤가 정답이다.",
+  "keyExpressions": [
+   [
+    "in one sitting",
+    "한자리에서, 단번에"
+   ],
+   [
+    "strengthen your bonds",
+    "유대를 강화하다"
+   ],
+   [
+    "feel fulfilled",
+    "충만함을 느끼다"
+   ]
+  ],
+  "tip": "🎯 요지 유형: 'I strongly believe ~'가 요지 신호다. 초반의 혼자 TV 보는 이야기는 도입일 뿐이니 ②에 속지 말 것."
+ },
+ {
+  "num": 4,
+  "type": "그림",
+  "difficulty": "중",
+  "speakers": "W/M",
+  "topic": "어린 시절 해변 사진",
+  "question": "대화를 듣고, 그림에서 대화의 내용과 일치하지 않는 것을 고르시오.",
+  "script": "W: Honey, look at this photo. It’s from a trip with my dad when I was a child.\nM: Can I see it more closely?\nW: Sure. Do you see the palm tree on the beach?\nM: It’s really beautiful. Wow, there are also two boats!\nW: Yeah. They look nice on the water.\nM: Oh, there’s a man wearing sunglasses.\nW: That’s my dad. He seems to be enjoying the weather.\nM: I recognize the girl in the heart-patterned tube.\nW: Right, that’s me. I was in the tube most of the day.\nM: It looks like you had fun! By the way, is that a ball on the chair?\nW: Yes, my dad and I played with the ball from time to time.\nM: You know, we should go there with our children.",
+  "choices": [
+   "그림 ①",
+   "그림 ②",
+   "그림 ③",
+   "그림 ④",
+   "그림 ⑤"
+  ],
+  "answer": 4,
+  "explain": "대화에서는 여자아이가 하트 무늬 튜브를 탔다고 했으므로, 튜브 무늬가 다르게 그려진 ④가 일치하지 않는다.",
+  "keyExpressions": [
+   [
+    "palm tree",
+    "야자나무"
+   ],
+   [
+    "heart-patterned",
+    "하트 무늬의"
+   ],
+   [
+    "from time to time",
+    "가끔, 때때로"
+   ]
+  ],
+  "tip": "🎯 그림 유형: 언급 순서대로 ①~⑤가 나온다. 무늬(heart-patterned)·개수(two boats)·위치(on the chair)를 그림과 바로 대조할 것."
+ },
+ {
+  "num": 5,
+  "type": "할일",
+  "difficulty": "하",
+  "speakers": "W/M",
+  "topic": "달리기 행사 업무 분담",
+  "question": "대화를 듣고, 남자가 할 일로 가장 적절한 것을 고르시오.",
+  "script": "W: Hey, Mr. Davidson! Runners Day is going well, isn’t it?\nM: Definitely, Ms. Clark! I set up the race lines this morning, and I also handed out water bottles.\nW: Wow, you’ve been busy! I helped with the warm-up stretches.\nM: That’s great. Earlier, I noticed some students were unsure about where to go.\nW: I saw that as well, so I guided them to their event areas.\nM: That was really thoughtful of you.\nW: Thanks. Then, are you all done with everything?\nM: Not yet. I’ll announce the winners for the running events later this afternoon.\nW: Oh, you’re the one who’ll call out the winners’ names after each race?\nM: Yep! I’ve practiced the runners’ names. I really don’t want to mess up in front of everyone.\nW: I’m sure everything will go smoothly.\nM: I hope so, too.",
+  "choices": [
+   "물병 나눠 주기",
+   "준비 운동 하기",
+   "경기 장소 안내하기",
+   "우승자 이름 발표하기",
+   "달리기 연습하기"
+  ],
+  "answer": 4,
+  "explain": "남자는 물병 배부는 이미 끝냈고, 오후에 각 경기 우승자 이름을 발표할 것이라고 하므로 ④가 정답이다.",
+  "keyExpressions": [
+   [
+    "handed out",
+    "나눠 주었다"
+   ],
+   [
+    "warm-up stretches",
+    "준비 운동 스트레칭"
+   ],
+   [
+    "mess up",
+    "망치다, 실수하다"
+   ]
+  ],
+  "tip": "🎯 할일 유형: 이미 끝낸 일(물병 배부)과 여자가 한 일(준비 운동, 안내)은 함정이다. 'Not yet. I'll ~' 뒤가 답이다."
+ },
+ {
+  "num": 6,
+  "type": "금액",
+  "difficulty": "중",
+  "speakers": "M/W",
+  "topic": "청소용품 구매",
+  "question": "대화를 듣고, 여자가 지불할 금액을 고르시오.",
+  "script": "M: Hello. How may I help you?\nW: Hi, I’m looking for cleaning supplies.\nM: Well, we have glass cleaner, paper towels, and more over here.\nW: I need glass cleaner and paper towels. How much are they?\nM: A bottle of glass cleaner is $5. But the price of paper towels depends on the type.\nW: I need two bottles of glass cleaner. What types of paper towels do you have?\nM: A pack of reusable ones is $30, and a pack of regular ones is $20.\nW: Okay. I need one pack of reusable paper towels.\nM: Good. You want two bottles of glass cleaner and one pack of reusable paper towels. Right?\nW: Yes. Can I use a coupon that I got online?\nM: Let me see. [Pause] Yes, you get $3 off the total.\nW: Great. Here’s my credit card.",
+  "choices": [
+   "$22",
+   "$30",
+   "$37",
+   "$47",
+   "$50"
+  ],
+  "answer": 3,
+  "explain": "유리 세정제 2병($5×2=$10)과 재사용 종이 타월 1팩($30)으로 $40, 쿠폰 $3 할인 → $37이므로 ③이다.",
+  "keyExpressions": [
+   [
+    "cleaning supplies",
+    "청소용품"
+   ],
+   [
+    "reusable",
+    "재사용할 수 있는"
+   ],
+   [
+    "depends on",
+    "~에 따라 다르다"
+   ]
+  ],
+  "tip": "🎯 금액 유형: 개수(two bottles)와 고른 종류(reusable $30)를 메모하고, 마지막 쿠폰 '$3 off the total'을 꼭 뺄 것."
+ },
+ {
+  "num": 7,
+  "type": "이유",
+  "difficulty": "하",
+  "speakers": "W/M",
+  "topic": "퍼레이드 불참 이유",
+  "question": "대화를 듣고, 남자가 Old Ridge 퍼레이드에 갈 수 없는 이유를 고르시오.",
+  "script": "W: Hey! The Old Ridge parade is this afternoon. It’s going to be so cool with music, costumes, and giant balloons! Want to come with me?\nM: I’d love to, but I can’t make it today.\nW: Really? Are you feeling sick? You looked tired yesterday.\nM: No, I’m fine.\nW: Then, is it because of your part-time job?\nM: Actually, I have the day off.\nW: I see. Oh, you haven’t finished your essay for the writing class, have you?\nM: It’s nothing like that. I already finished it.\nW: Can you tell me what’s going on?\nM: I promised my little brother I’d help him with his homework this afternoon.\nW: That’s really nice of you. I’ll take a lot of photos and send them to you later.\nM: Thanks. Let’s go together next time.",
+  "choices": [
+   "동생의 숙제를 도와주어야 해서",
+   "아르바이트를 하러 가야 해서",
+   "몸이 아직 회복되지 않아서",
+   "사진을 찾으러 가야 해서",
+   "에세이를 써야 해서"
+  ],
+  "answer": 1,
+  "explain": "아픈 것·아르바이트·에세이는 모두 부정되고, 오후에 동생 숙제를 도와주기로 약속했다고 하므로 ①이다.",
+  "keyExpressions": [
+   [
+    "make it",
+    "(약속에) 가다, 참석하다"
+   ],
+   [
+    "have the day off",
+    "쉬는 날이다"
+   ],
+   [
+    "It’s nothing like that",
+    "전혀 그런 게 아니다"
+   ]
+  ],
+  "tip": "🎯 이유 유형: 여자가 추측한 이유(몸살, 알바, 에세이)는 모두 부정된다. 'what's going on?' 다음 남자의 답이 진짜 이유다."
+ },
+ {
+  "num": 8,
+  "type": "언급",
+  "difficulty": "하",
+  "speakers": "W/M",
+  "topic": "북툰 워크숍 안내",
+  "question": "대화를 듣고, Booktoon Workshop에 관해 언급되지 않은 것을 고르시오.",
+  "script": "W: Dad, could you look at this flyer?\nM: Oh, it’s about the Booktoon Workshop.\nW: Yes. I’ve been really into creating my own stories and illustrating them, but I’d like to learn more.\nM: All right. Where’s the workshop taking place?\nW: It’s at the Sunvilles Art Gallery. We’ve been there many times.\nM: Yes, I know that place. [Pause] Hmm. The workshop provides classes on developing multiple characters and drawing action scenes. You must be very interested.\nW: I am. It also has special lectures by invited speakers. One of them is Natalie Moodies, my favorite artist.\nM: Oh, I’ve heard you mention her before.\nW: Right. You know, there are only 15 spots open for each class, and the registration deadline is June 9th.\nM: There’s not much time left. Let’s get you registered right away.\nW: Dad, you’re the best!",
+  "choices": [
+   "개최 장소",
+   "수업 내용",
+   "특별 강연",
+   "기념품",
+   "등록 마감일"
+  ],
+  "answer": 4,
+  "explain": "장소, 수업 내용, 특별 강연, 등록 마감일(6월 9일)은 나오지만 기념품은 언급되지 않으므로 ④가 정답이다.",
+  "keyExpressions": [
+   [
+    "illustrating",
+    "삽화를 그리는"
+   ],
+   [
+    "taking place",
+    "열리는, 개최되는"
+   ],
+   [
+    "registration deadline",
+    "등록 마감일"
+   ]
+  ],
+  "tip": "🎯 언급 유형: 선택지를 미리 보고 들리는 대로 지운다. 장소→수업→강연→마감일 순으로 나오고 기념품은 끝까지 없다."
+ },
+ {
+  "num": 9,
+  "type": "내용일치",
+  "difficulty": "하",
+  "speakers": "W",
+  "topic": "선사 시대 체험 캠프",
+  "question": "2025 Summer Prehistoric Life Camp에 관한 다음 내용을 듣고, 일치하지 않는 것을 고르시오.",
+  "script": "W: Good morning, students and parents. I’d like to tell you about the 2025 Summer Prehistoric Life Camp. This is an exciting opportunity for students from ages 14 to 17 to experience the lives of prehistoric people. The camp will run for two days from July 24th to July 25th at the Green Hill Mountain Campground. Participants will experience fun activities like dressing as prehistoric people and practicing hunting and gathering skills. In addition, they’ll learn how to craft prehistoric tools and pottery. Participants need to bring their personal items but not camping equipment. The registration fee is $100 and is not refundable. Sign up today for an incredible trip to the past.",
+  "choices": [
+   "14세부터 17세까지의 학생을 대상으로 한다.",
+   "2일 동안 진행된다.",
+   "수렵과 채집 기술을 연습하는 활동이 있다.",
+   "참가자는 캠핑 장비를 가져와야 한다.",
+   "등록비는 환불되지 않는다."
+  ],
+  "answer": 4,
+  "explain": "참가자는 개인 물품만 가져오고 캠핑 장비는 가져올 필요가 없다고 했으므로 ④가 일치하지 않는다.",
+  "keyExpressions": [
+   [
+    "prehistoric",
+    "선사 시대의"
+   ],
+   [
+    "hunting and gathering",
+    "수렵과 채집"
+   ],
+   [
+    "not refundable",
+    "환불되지 않는"
+   ]
+  ],
+  "tip": "🎯 내용일치 유형: 선택지는 담화 순서대로 나온다. 'but not camping equipment'처럼 but not 뒤의 부정을 놓치면 ④에 속는다."
+ },
+ {
+  "num": 10,
+  "type": "도표",
+  "difficulty": "중",
+  "speakers": "W/M",
+  "topic": "베트남어 학습 앱 고르기",
+  "question": "다음 표를 보면서 대화를 듣고, 남자가 구입할 베트남어 학습 앱을 고르시오.",
+  "script": "W: Hi, Tim. What are you up to these days?\nM: I’m planning to go to Vietnam for a business trip this fall.\nW: Awesome! I guess you need to know Vietnamese.\nM: That’s right. So, I’ve been looking for a language learning app for Vietnamese. Can you help me?\nW: Of course. Let me see. What’s your budget?\nM: I’d like to keep it under $20 a month.\nW: That’s reasonable. How’s your Vietnamese?\nM: Well, it’s not great. So, the advanced level isn’t right for me.\nW: Okay. What do you want to focus on when learning the language?\nM: Since this is my first trip there, I need to learn a lot of new vocabulary.\nW: Alright, so you have two options left that would work.\nM: Which one do you think is better?\nW: Because you’re a businessman, I think the app that uses newspapers would be a great choice.\nM: I agree. I’ll go with that one. Thanks for helping me choose!",
+  "choices": [
+   "A $13 Beginner Vocabulary Newspapers",
+   "B $15 Beginner Grammar Newspapers",
+   "C $17 Intermediate Vocabulary Video Clips",
+   "D $19 Advanced Vocabulary Newspapers",
+   "E $21 Intermediate Grammar Video Clips"
+  ],
+  "answer": 1,
+  "explain": "월 $20 미만(E 제외), 고급 제외(D), 어휘 중심(B 제외)으로 A·C가 남고, 신문 활용을 골라 A이다.",
+  "keyExpressions": [
+   [
+    "business trip",
+    "출장"
+   ],
+   [
+    "budget",
+    "예산"
+   ],
+   [
+    "advanced level",
+    "고급 수준"
+   ]
+  ],
+  "tip": "🎯 도표 유형: 가격→수준→학습 초점→자료 순으로 하나씩 지운다. 'two options left' 이후 마지막 조건(newspapers)이 결정타다."
+ },
+ {
+  "num": 11,
+  "type": "짧은대화응답",
+  "difficulty": "중",
+  "speakers": "M/W",
+  "topic": "학급 단체 사진 촬영",
+  "question": "대화를 듣고, 남자의 마지막 말에 대한 여자의 응답으로 가장 적절한 것을 고르시오.",
+  "script": "M: Ms. Baker, it’s a beautiful day. Could our class go outside today to take a group photo with you after class?\nW: Good idea, Harry. Why don’t you ask everyone in the class if they all want to take a picture?\nM: Actually, I already did, and they all said yes.\nW: ___",
+  "choices": [
+   "Wait. I can’t draw any pictures from now on.",
+   "Indeed. The group work wasn’t done yesterday.",
+   "Then, you need to come to class early tomorrow.",
+   "Not really. I’m meeting with parents next Friday.",
+   "Great. Tell everyone we’ll take a photo after class."
+  ],
+  "answer": 5,
+  "explain": "남자가 반 친구들 모두 사진 찍기에 찬성했다고 전하므로, 수업 후 찍자고 알리라는 ⑤가 자연스럽다.",
+  "keyExpressions": [
+   [
+    "group photo",
+    "단체 사진"
+   ],
+   [
+    "after class",
+    "수업 후에"
+   ],
+   [
+    "Why don’t you",
+    "~하는 게 어때?"
+   ]
+  ],
+  "tip": "🎯 응답 유형: 마지막 말 'they all said yes'는 모두 동의했다는 결과 보고다. 그러면 사진을 찍자고 정리하는 응답을 고른다."
+ },
+ {
+  "num": 12,
+  "type": "짧은대화응답",
+  "difficulty": "중",
+  "speakers": "W/M",
+  "topic": "기침약 복용",
+  "question": "대화를 듣고, 여자의 마지막 말에 대한 남자의 응답으로 가장 적절한 것을 고르시오.",
+  "script": "W: James, you’re still coughing. Did you take your medicine?\nM: Yes, Mom. I took it after breakfast, and I’ve been feeling a bit better since then.\nW: Good. But, don’t forget to take the medicine twice a day as the doctor said.\nM: ___",
+  "choices": [
+   "Well, you didn’t skip breakfast this morning.",
+   "Wonderful. I’m glad you’re feeling much better.",
+   "No worries. I’ll take the medicine again this evening.",
+   "Sorry. I hope your coughing doesn’t bother you.",
+   "Yes. Having three meals a day is good for you."
+  ],
+  "answer": 3,
+  "explain": "엄마가 의사 말대로 하루 두 번 약을 먹으라고 당부하므로, 저녁에 다시 먹겠다는 ③이 알맞다.",
+  "keyExpressions": [
+   [
+    "coughing",
+    "기침하는"
+   ],
+   [
+    "take your medicine",
+    "약을 먹다"
+   ],
+   [
+    "twice a day",
+    "하루에 두 번"
+   ]
+  ],
+  "tip": "🎯 응답 유형: 마지막 'don't forget to ~ twice a day'는 당부다. 아침에 한 번 먹었으니 한 번 더 먹겠다는 응답이 짝이 된다."
+ },
+ {
+  "num": 13,
+  "type": "짧은대화응답",
+  "difficulty": "중",
+  "speakers": "M/W",
+  "topic": "친구 생일 선물 고민",
+  "question": "대화를 듣고, 남자의 마지막 말에 대한 여자의 응답으로 가장 적절한 것을 고르시오.",
+  "script": "[Cell phone rings.]\nM: Hello, Rachel. What’s up?\nW: Hi, Benjamin. Are you going to Oscar’s birthday party this Sunday?\nM: Absolutely! How about you?\nW: Of course. By the way, did you buy a birthday gift for him?\nM: Not yet. I have no idea what he wants.\nW: Me, neither. Do you want to get him a gift together?\nM: Yes, that’s perfect! Do you know what he might like?\nW: Honestly, I have no clue. All I know is that he likes coffee.\nM: Oh! I think it’ll be good if we buy him a bag of coffee beans.\nW: Yeah, but we don’t know what kind of beans he likes.\nM: Then, why don’t we get him a gift card for a cafe? That way, he can use it for whatever he wants.\nW: ___",
+  "choices": [
+   "Never mind. He doesn’t like coffee at all.",
+   "Right. It’ll make your birthday wonderful.",
+   "Good idea. That’s the best option we have.",
+   "Unfortunately, he couldn’t find me at the cafe.",
+   "Too bad. I can’t make it to the party this Sunday."
+  ],
+  "answer": 3,
+  "explain": "남자가 카페 기프트 카드를 사자고 제안하므로, 최선의 선택이라며 동의하는 ③이 알맞다.",
+  "keyExpressions": [
+   [
+    "coffee beans",
+    "커피 원두"
+   ],
+   [
+    "gift card",
+    "상품권"
+   ],
+   [
+    "have no clue",
+    "전혀 모르다"
+   ]
+  ],
+  "tip": "🎯 응답 유형: 마지막 'why don't we ~?'는 제안이다. 수락하는 응답(Good idea)이 답이고, 커피를 싫어한다는 ①은 대화와 모순된다."
+ },
+ {
+  "num": 14,
+  "type": "짧은대화응답",
+  "difficulty": "중",
+  "speakers": "W/M",
+  "topic": "학생회 첫 회의 준비",
+  "question": "대화를 듣고, 여자의 마지막 말에 대한 남자의 응답으로 가장 적절한 것을 고르시오.",
+  "script": "W: Hi, Will. You seem worried. What’s wrong?\nM: Hey, Kate. The student council meeting is tomorrow. I’m a little nervous because it’s my first meeting as the school president.\nW: Don’t worry too much. You’ll do just fine.\nM: You did a great job as the school president last year. So, I’m wondering if you can help me review what to do.\nW: Sure! The first thing you’ll do is start the meeting with a greeting.\nM: You’re right. And then I’ll introduce myself.\nW: Okay. After that, you should outline your vision for the year.\nM: Sounds good. Next, I’ll go over the plans for the semester.\nW: So far so good. You also need to lead the discussion about the topics for the meeting.\nM: That’s everything, isn’t it?\nW: Just one more thing. Be sure to thank everyone for their participation.\nM: ___",
+  "choices": [
+   "Okay, I will. I’m grateful for your help.",
+   "No, I didn’t. I should’ve listened to them carefully.",
+   "That’s terrible. I’m not sure when the next meeting is.",
+   "Sounds fun! I think you should talk about the topics.",
+   "For sure. I believe you can do that."
+  ],
+  "answer": 1,
+  "explain": "여자가 참석자 모두에게 감사 인사를 꼭 하라고 마지막으로 조언하므로, 그러겠다며 고마워하는 ①이 알맞다.",
+  "keyExpressions": [
+   [
+    "student council",
+    "학생회"
+   ],
+   [
+    "outline your vision",
+    "비전을 개략적으로 밝히다"
+   ],
+   [
+    "participation",
+    "참여"
+   ]
+  ],
+  "tip": "🎯 응답 유형: 마지막 'Be sure to ~'는 당부다. 'Okay, I will.'처럼 받아들이는 응답을 고르고, 과거 시제인 ②는 맞지 않는다."
+ },
+ {
+  "num": 15,
+  "type": "상황적절표현",
+  "difficulty": "중",
+  "speakers": "M",
+  "topic": "도서관 구입 도서 선정",
+  "question": "다음 상황 설명을 듣고, Steven이 Anna에게 할 말로 가장 적절한 것을 고르시오.",
+  "script": "M: Steven and Anna are teachers in charge of their school library. They’re making a list of books to buy for the upcoming school year. Anna wants to include only classic literature and non-fiction books recommended by experts in the field of education. However, after talking with students, Steven realizes that students love science fiction and fantasy books that are not on the list. He thinks students will be happier and read more if the library has science fiction and fantasy books. So, Steven wants to suggest to Anna that on their list they should include the books students are interested in. In this situation, what would Steven most likely say to Anna?",
+  "choices": [
+   "It’s better for us to select non-fiction books.",
+   "Our library needs more books in the education section.",
+   "We should add the books students want to read to the list.",
+   "Let’s choose the books recommended by experts.",
+   "I think you’d be happier if you read more."
+  ],
+  "answer": 3,
+  "explain": "Steven은 학생들이 읽고 싶어 하는 책을 목록에 넣자고 제안하고 싶어 하므로 ③이 알맞다.",
+  "keyExpressions": [
+   [
+    "in charge of",
+    "~을 담당하는"
+   ],
+   [
+    "classic literature",
+    "고전 문학"
+   ],
+   [
+    "upcoming",
+    "다가오는"
+   ]
+  ],
+  "tip": "🎯 상황 유형: 'Steven wants to suggest ~' 뒤 내용이 답이다. Anna의 입장인 전문가 추천 도서(④)는 함정이다."
+ },
+ {
+  "num": 16,
+  "type": "주제",
+  "difficulty": "중",
+  "speakers": "W",
+  "topic": "국가별 탄소 감축 노력",
+  "question": "여자가 하는 말의 주제로 가장 적절한 것은?",
+  "script": "W: Hello, everyone. Today, we’ll start by discussing how different countries are working to reduce carbon emissions. As you might know, Sweden was the first country to introduce carbon pricing and had the highest carbon tax in the world in 2023. The country is aiming to cut greenhouse gas emissions by 59% by 2030 compared with 2005. Also, Denmark is working to source at least half of its energy needs from renewables by 2030. The country’s energy mix has diversified to include more biofuels, wind and solar generation. Next, Hungary plans to generate 90% of its energy from carbon-free sources by 2030. Part of this plan includes financial support for the purchase of zero-emission vehicles and a huge increase of solar power. Lastly, France is aiming to achieve a net zero carbon economy by 2050. The country is reducing its reliance on fossil fuels and investing in renewables. These countries’ efforts to lower carbon emissions are clearly standing out. After a short break, we’ll explore the world’s biggest carbon polluters.",
+  "choices": [
+   "extent of international dependence on renewables",
+   "efforts to reduce carbon emissions by country",
+   "wide use of solar energy in Europe",
+   "cost of various countries’ energy transitions",
+   "features of the world’s biggest carbon polluters"
+  ],
+  "answer": 2,
+  "explain": "스웨덴·덴마크·헝가리·프랑스가 탄소 배출을 줄이려는 노력을 차례로 소개하므로 ②가 주제이다.",
+  "keyExpressions": [
+   [
+    "carbon emissions",
+    "탄소 배출"
+   ],
+   [
+    "renewables",
+    "재생 에너지"
+   ],
+   [
+    "reliance on",
+    "~에 대한 의존"
+   ]
+  ],
+  "tip": "🎯 주제 유형: 첫 문장 'how different countries are working to reduce ~'가 주제문이다. 탄소 배출국(⑤)은 다음 수업 예고일 뿐이다."
+ },
+ {
+  "num": 17,
+  "type": "세부내용",
+  "difficulty": "하",
+  "speakers": "W",
+  "topic": "국가별 탄소 감축 노력",
+  "question": "언급된 나라가 아닌 것은?",
+  "script": "W: Hello, everyone. Today, we’ll start by discussing how different countries are working to reduce carbon emissions. As you might know, Sweden was the first country to introduce carbon pricing and had the highest carbon tax in the world in 2023. The country is aiming to cut greenhouse gas emissions by 59% by 2030 compared with 2005. Also, Denmark is working to source at least half of its energy needs from renewables by 2030. The country’s energy mix has diversified to include more biofuels, wind and solar generation. Next, Hungary plans to generate 90% of its energy from carbon-free sources by 2030. Part of this plan includes financial support for the purchase of zero-emission vehicles and a huge increase of solar power. Lastly, France is aiming to achieve a net zero carbon economy by 2050. The country is reducing its reliance on fossil fuels and investing in renewables. These countries’ efforts to lower carbon emissions are clearly standing out. After a short break, we’ll explore the world’s biggest carbon polluters.",
+  "choices": [
+   "Sweden",
+   "Denmark",
+   "Hungary",
+   "Norway",
+   "France"
+  ],
+  "answer": 4,
+  "explain": "스웨덴·덴마크·헝가리·프랑스는 차례로 언급되지만 노르웨이는 나오지 않으므로 ④가 정답이다.",
+  "keyExpressions": [
+   [
+    "carbon pricing",
+    "탄소 가격제"
+   ],
+   [
+    "greenhouse gas",
+    "온실가스"
+   ],
+   [
+    "fossil fuels",
+    "화석 연료"
+   ]
+  ],
+  "tip": "🎯 세부내용 유형: Also, Next, Lastly 같은 연결어 뒤에 나라가 하나씩 나온다. 들리는 대로 표시하면 남는 하나가 답이다."
+ }
 ]

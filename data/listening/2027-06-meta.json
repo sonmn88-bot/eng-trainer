@@ -1,0 +1,563 @@
+[
+ {
+  "num": 1,
+  "type": "목적",
+  "difficulty": "하",
+  "speakers": "W",
+  "topic": "학생 라운지 이름 발표",
+  "question": "다음을 듣고, 여자가 하는 말의 목적으로 가장 적절한 것을 고르시오.",
+  "script": "W: Hello, Kairnsville High School students. This is Vice Principal Hudson. As you know, last week we asked students to vote for a name for the new student lounge. Well, we’ve collected all the votes, and we finally have the result. So, I’d like to take this time to announce the name of the student lounge, which is Deep Breath Station. This name received more than 70% of the votes. Once again, I’m happy to announce that the name of the student lounge, based on your votes, is Deep Breath Station. I hope that everyone is pleased with the name as well as the new student lounge. Thank you.",
+  "choices": [
+   "학생 회장 투표 기간의 연장을 알리려고",
+   "투표 결과에 따른 학생 라운지 이름을 발표하려고",
+   "학생 라운지 디자인 아이디어를 공모하려고",
+   "학교 시설 이용에 관한 새로운 수칙을 안내하려고",
+   "학교 내부 공사로 인한 출입 제한을 공지하려고"
+  ],
+  "answer": 2,
+  "explain": "여자가 투표 결과 학생 라운지 이름이 Deep Breath Station으로 정해졌다고 두 번 발표하므로 ②가 정답이다.",
+  "keyExpressions": [
+   [
+    "vote for",
+    "~에 투표하다"
+   ],
+   [
+    "announce",
+    "발표하다"
+   ],
+   [
+    "based on",
+    "~에 근거하여"
+   ]
+  ],
+  "tip": "🎯 목적 유형: 'I’d like to take this time to announce' 뒤에 목적이 나온다. 투표 기간·디자인 공모는 함정이다."
+ },
+ {
+  "num": 2,
+  "type": "의견",
+  "difficulty": "하",
+  "speakers": "W/M",
+  "topic": "컵 쌓기와 집중력",
+  "question": "대화를 듣고, 남자의 의견으로 가장 적절한 것을 고르시오.",
+  "script": "W: Honey, I noticed that Brian can’t seem to focus on anything for more than a few minutes. I wonder if there’s anything we can try to help him.\nM: Well, what about a cup pyramid activity?\nW: You mean piling up cups like a pyramid? I thought that’s just a simple game.\nM: It’s more than that. A cup pile-up activity is effective for improving concentration.\nW: Really? How does it help?\nM: This activity is based on practicing a short task repetitively, which increases attention length.\nW: Hmm... That makes sense.\nM: Also, trying to handle cups precisely to avoid errors naturally leads to high levels of focus.\nW: Now I understand. This can be very helpful for Brian, then.\nM: Exactly. Piling up cups is an effective activity for improving children’s concentration.\nW: Great! Let’s have him try it.",
+  "choices": [
+   "컵 쌓기 활동은 집중력 향상에 효과적이다.",
+   "피라미드 구조는 심신의 안정감을 줄 수 있다.",
+   "같은 일을 반복하면 장기 기억을 강화할 수 있다.",
+   "장시간 게임에 몰두하는 것은 집중력을 저하시킨다.",
+   "실수하는 경험을 통해 위기 대처 능력을 기를 수 있다."
+  ],
+  "answer": 1,
+  "explain": "남자가 컵 쌓기 활동이 아이들의 집중력 향상에 효과적이라고 처음과 마지막에 반복해 말하므로 ①이 정답이다.",
+  "keyExpressions": [
+   [
+    "concentration",
+    "집중력"
+   ],
+   [
+    "repetitively",
+    "반복적으로"
+   ],
+   [
+    "precisely",
+    "정확하게"
+   ]
+  ],
+  "tip": "🎯 의견 유형: 남자의 마지막 말 'an effective activity for improving children’s concentration'이 곧 정답이다."
+ },
+ {
+  "num": 3,
+  "type": "요지",
+  "difficulty": "하",
+  "speakers": "M",
+  "topic": "달리기 보폭과 부상",
+  "question": "다음을 듣고, 남자가 하는 말의 요지로 가장 적절한 것을 고르시오.",
+  "script": "M: Hello, FitQuest4U subscribers! I’m John Willer. Do you often feel pain in your legs after a run? Then, the following tip may help you. Shortening your steps can reduce the risk of injury when you run. If you take long steps, additional stress is put on the hips, knees, and ankles, increasing the risk of injury. Instead, if you shorten your steps, your body is placed in a natural forward-moving position, which decreases the amount of force coming down on your joints. So, to lower the chance of injury when you run, shortening your steps may be the answer. That’s all for this video, and I’ll see you in the next one.",
+  "choices": [
+   "오래 달리기는 관절에 무리가 될 수 있다.",
+   "바른 자세로 걷는 것은 다리 통증을 완화시킨다.",
+   "달릴 때 보폭을 짧게 하는 것이 부상 위험을 줄일 수 있다.",
+   "무릎 보호대 착용은 달릴 때 관절 보호에 도움이 된다.",
+   "걸을 때와 달릴 때는 다른 호흡법을 적용해야 한다."
+  ],
+  "answer": 3,
+  "explain": "남자가 달릴 때 보폭을 짧게 하면 관절에 가는 힘이 줄어 부상 위험이 낮아진다고 반복하므로 ③이 정답이다.",
+  "keyExpressions": [
+   [
+    "reduce the risk of",
+    "~의 위험을 줄이다"
+   ],
+   [
+    "injury",
+    "부상"
+   ],
+   [
+    "joints",
+    "관절"
+   ]
+  ],
+  "tip": "🎯 요지 유형: 'Shortening your steps can reduce the risk of injury'가 처음과 끝에 반복된다. 오래 달리기·무릎 보호대는 함정이다."
+ },
+ {
+  "num": 4,
+  "type": "그림",
+  "difficulty": "중",
+  "speakers": "M/W",
+  "topic": "아빠의 옛날 사진",
+  "question": "대화를 듣고, 그림에서 대화의 내용과 일치하지 않는 것을 고르시오.",
+  "script": "M: Jenny, look at this picture. I found it in our family album.\nW: Wow, it’s an old photo of Dad.\nM: Yeah. He’s sitting on the chair in his room as usual.\nW: He was quite proud that he made that chair himself.\nM: I know. And there are two books on the table.\nW: He loves to buy new books and read them after work.\nM: That’s right. Does the round clock on the wall look familiar?\nW: Uh-huh. Now it’s in your room, isn’t it?\nM: Yes. It’s amazing that it still works well after all these years.\nW: It is. Also, do you remember the painting next to the door?\nM: I do. He enjoys finding hidden treasures like that at flea markets.\nW: Oh, look! There’s the check-patterned rug.\nM: We have lots of good memories playing on it.\nW: I love this picture. We should show it to Dad.",
+  "choices": [
+   "그림 ①",
+   "그림 ②",
+   "그림 ③",
+   "그림 ④",
+   "그림 ⑤"
+  ],
+  "answer": 5,
+  "explain": "대화에서 러그는 체크무늬(check-patterned)라고 했으므로 마지막에 언급된 ⑤ 러그가 그림과 일치하지 않는다.",
+  "keyExpressions": [
+   [
+    "as usual",
+    "평소처럼"
+   ],
+   [
+    "look familiar",
+    "낯익어 보이다"
+   ],
+   [
+    "flea markets",
+    "벼룩시장"
+   ]
+  ],
+  "tip": "🎯 그림 유형: 의자→책 두 권→둥근 시계→문 옆 그림→체크무늬 러그 순서로 모양·개수를 그림과 하나씩 대조한다."
+ },
+ {
+  "num": 5,
+  "type": "할일",
+  "difficulty": "하",
+  "speakers": "W/M",
+  "topic": "편지 쓰기 행사 준비",
+  "question": "대화를 듣고, 여자가 할 일로 가장 적절한 것을 고르시오.",
+  "script": "W: Good morning, Liam. Our student council’s event is finally tomorrow.\nM: Right. It’ll give students a chance to thank their teachers and friends by writing heartfelt letters. Let’s check to make sure everything is ready.\nW: Okay. Yesterday, I put up a banner for the event.\nM: Yeah, I saw it at the entrance to the multipurpose room.\nW: Did you prepare a playlist for the background music?\nM: Yes, I did. I’m sure those songs will create a comfortable atmosphere to help students write their letters.\nW: Good. Next, I bought letter paper and envelopes for students to use.\nM: Wonderful. Oh, we don’t have a mailbox for the event. Can you make one for students to put their letters in?\nW: Sure, I’ll take care of it. What about the gifts for the participants?\nM: I already finished wrapping them.\nW: Great. I hope the event is a hit.",
+  "choices": [
+   "선물 포장하기",
+   "현수막 설치하기",
+   "우편함 만들기",
+   "음악 재생 목록 준비하기",
+   "편지지와 봉투 구매하기"
+  ],
+  "answer": 3,
+  "explain": "남자가 편지를 넣을 우편함을 만들어 달라고 하자 여자가 'I’ll take care of it'이라고 답하므로 ③이 정답이다.",
+  "keyExpressions": [
+   [
+    "heartfelt",
+    "진심 어린"
+   ],
+   [
+    "atmosphere",
+    "분위기"
+   ],
+   [
+    "participants",
+    "참가자들"
+   ]
+  ],
+  "tip": "🎯 할일 유형: 'Can you make one ...?' 부탁 뒤 수락이 정답이다. 현수막·편지지는 이미 한 일, 선물 포장은 남자가 한 일이다."
+ },
+ {
+  "num": 6,
+  "type": "금액",
+  "difficulty": "중",
+  "speakers": "W/M",
+  "topic": "원예 용품 구매",
+  "question": "대화를 듣고, 남자가 지불할 금액을 고르시오.",
+  "script": "W: Welcome to Jasmine Gardening Shop. How can I help you?\nM: Hi, I’m looking for a pair of gardening scissors.\nW: Do you want premium or standard ones?\nM: Well, what’s the price difference?\nW: A premium pair is $30, and a standard pair is $15.\nM: In that case, I’ll take one pair of standard scissors.\nW: Okay. Is there anything else you need?\nM: Yeah. I also want to buy a watering can. How much is it?\nW: It’s $3 for a small-sized can and $6 for a large-sized can.\nM: Then, I’ll take the small-sized one.\nW: Great. So, that’s one pair of standard gardening scissors and one small-sized watering can, right?\nM: That’s right. Also, can I use this $2 discount coupon?\nW: Let me see. [Pause] Yes. Would you like to use it now?\nM: Yes. Here’s my credit card.",
+  "choices": [
+   "$16",
+   "$18",
+   "$21",
+   "$31",
+   "$33"
+  ],
+  "answer": 1,
+  "explain": "일반 가위 15달러와 작은 물뿌리개 3달러를 더한 18달러에서 2달러 할인 쿠폰을 빼면 15+3-2=16달러이다.",
+  "keyExpressions": [
+   [
+    "price difference",
+    "가격 차이"
+   ],
+   [
+    "watering can",
+    "물뿌리개"
+   ],
+   [
+    "discount coupon",
+    "할인 쿠폰"
+   ]
+  ],
+  "tip": "🎯 금액 유형: 고급 가위 30달러·큰 물뿌리개 6달러는 고르지 않았다. 마지막 2달러 쿠폰 차감을 놓치지 말 것."
+ },
+ {
+  "num": 7,
+  "type": "이유",
+  "difficulty": "하",
+  "speakers": "M/W",
+  "topic": "해바라기 축제 불참",
+  "question": "대화를 듣고, 여자가 Sunflower Festival에 갈 수 없는 이유를 고르시오.",
+  "script": "M: Amy, did you see the flyer for the Sunflower Festival?\nW: Yes, I saw it. It’d be lovely to visit there sometime soon.\nM: I agree. How about going this Sunday and enjoying this beautiful summer atmosphere?\nW: This Sunday? I wish I could, but I can’t.\nM: Why not? Do you have a tennis lesson?\nW: No, it’s on Saturday.\nM: Now I remember. You’re meeting your friends for brunch.\nW: No, it was cancelled. Actually my sister Katy is working this Sunday.\nM: Oh, she’s the one with the young son, right?\nW: Yeah. So, I need to take care of my nephew on that day.\nM: I see. Then let me know when you’re free.",
+  "choices": [
+   "조카를 돌봐야 해서",
+   "테니스 레슨이 있어서",
+   "브런치 모임이 있어서",
+   "아르바이트를 해야 해서",
+   "여름 여행 일정이 있어서"
+  ],
+  "answer": 1,
+  "explain": "여자의 자매 Katy가 일요일에 일해서 그날 조카를 돌봐야 한다고 했으므로 ①이 정답이다. 테니스는 토요일, 브런치는 취소됐다.",
+  "keyExpressions": [
+   [
+    "atmosphere",
+    "분위기"
+   ],
+   [
+    "cancelled",
+    "취소된"
+   ],
+   [
+    "take care of",
+    "~을 돌보다"
+   ]
+  ],
+  "tip": "🎯 이유 유형: 남자가 짐작한 이유(테니스·브런치)는 모두 부정된다. 'Actually' 뒤 'take care of my nephew'가 진짜 이유다."
+ },
+ {
+  "num": 8,
+  "type": "언급",
+  "difficulty": "하",
+  "speakers": "M/W",
+  "topic": "마음 평화 워크숍 안내",
+  "question": "대화를 듣고, Inner Peacefulness Workshop에 관해 언급되지 않은 것을 고르시오.",
+  "script": "M: Paige, are you going to attend the company’s Inner Peacefulness Workshop?\nW: Oh, they’re putting it on again this year? When is it?\nM: It’ll be held on June 17th.\nW: That’s next week. Where is it going to take place?\nM: In the main hall on the first floor.\nW: Okay. I wonder what kind of activities will be involved this time.\nM: It’ll include writing inspirational phrases and sharing positive thoughts.\nW: That sounds really beneficial.\nM: I agree. We need that kind of workshop.\nW: It’s going to be very popular. When do we have to sign up by?\nM: By June 12th. We don’t have much time left.\nW: Right. Let’s go and sign up now.",
+  "choices": [
+   "날짜",
+   "장소",
+   "활동 내용",
+   "준비물",
+   "신청 기한"
+  ],
+  "answer": 4,
+  "explain": "날짜(6월 17일), 장소(1층 대강당), 활동 내용, 신청 기한(6월 12일)은 나오지만 준비물은 언급되지 않아 ④가 정답이다.",
+  "keyExpressions": [
+   [
+    "take place",
+    "개최되다"
+   ],
+   [
+    "inspirational",
+    "영감을 주는"
+   ],
+   [
+    "beneficial",
+    "유익한"
+   ]
+  ],
+  "tip": "🎯 언급 유형: 'When/Where/what kind of activities/sign up by' 질문에 하나씩 체크하면 빠진 준비물이 남는다."
+ },
+ {
+  "num": 9,
+  "type": "내용일치",
+  "difficulty": "하",
+  "speakers": "W",
+  "topic": "청소년 생물학 프로그램",
+  "question": "2026 National Youth Biology Program에 관한 다음 내용을 듣고, 일치하지 않는 것을 고르시오.",
+  "script": "W: Hello, listeners. I’m Olivia Brown from the National Biology Association. Are you curious about the hidden world of cells? Then, come to the 2026 National Youth Biology Program, which will be held at Pellington University on July 10th from 10 a.m. to 3 p.m. This program requires scientific knowledge beyond basic levels, so it’s for high school students. There’ll be hands-on activities where you’ll work in teams to extract DNA and grow bacteria. In addition, there’ll be a special lecture given by celebrity biologist Dominic Albright, along with a Q & A session. The registration fee is $20, but lunch is not included. To join, submit your application form on the website of our association. Thank you!",
+  "choices": [
+   "Pellington University에서 열린다.",
+   "고등학생을 대상으로 한다.",
+   "DNA를 추출하는 팀별 활동이 있다.",
+   "유명 생물학자의 특별 강연이 있다.",
+   "등록비에 점심이 포함된다."
+  ],
+  "answer": 5,
+  "explain": "등록비는 20달러지만 'lunch is not included'라고 했으므로 점심이 포함된다는 ⑤가 일치하지 않는다.",
+  "keyExpressions": [
+   [
+    "hands-on",
+    "직접 해 보는, 실습의"
+   ],
+   [
+    "extract",
+    "추출하다"
+   ],
+   [
+    "registration fee",
+    "등록비"
+   ]
+  ],
+  "tip": "🎯 내용일치 유형: 'but lunch is not included'처럼 but 뒤 부정이 단서다. 선택지 순서대로 들으며 하나씩 지운다."
+ },
+ {
+  "num": 10,
+  "type": "도표",
+  "difficulty": "중",
+  "speakers": "W/M",
+  "topic": "선글라스 케이스 고르기",
+  "question": "다음 표를 보면서 대화를 듣고, 남자가 구입할 선글라스 케이스를 고르시오.",
+  "script": "W: David, what are you looking at?\nM: Hey, Lisa. I’m looking for a sunglasses case for my mom. Can you help me choose one?\nW: That’s so sweet. Of course I’ll help.\nM: Thanks. These are the five options I’m considering.\nW: Okay. First, what’s your budget?\nM: I can’t afford to spend more than $30.\nW: Then, what color do you think your mom would like?\nM: She likes bright colors, so I’m not going to choose the black one.\nW: Got it. Now for material, I would go with leather. I feel like it would protect sunglasses better.\nM: I agree. Then, should I buy one with a strap?\nW: Yes, it’ll be handy since it’s more convenient to carry around.\nM: You’re right. I’ll buy this one, then.",
+  "choices": [
+   "A $12 Yellow Leather ☓",
+   "B $15 Pink Fabric ◯",
+   "C $17 Pink Leather ◯",
+   "D $25 Black Leather ◯",
+   "E $32 Yellow Fabric ☓"
+  ],
+  "answer": 3,
+  "explain": "30달러 이하(E 제외), 검은색 제외(D), 가죽 소재(A·C), 끈 있음을 차례로 적용하면 C만 남는다.",
+  "keyExpressions": [
+   [
+    "budget",
+    "예산"
+   ],
+   [
+    "afford to",
+    "~할 여유가 있다"
+   ],
+   [
+    "handy",
+    "편리한, 유용한"
+   ]
+  ],
+  "tip": "🎯 도표 유형: 가격→색상→소재→끈 순서로 조건이 하나씩 나온다. 가죽인 A는 끈이 없어 마지막에 탈락한다."
+ },
+ {
+  "num": 11,
+  "type": "짧은대화응답",
+  "difficulty": "중",
+  "speakers": "W/M",
+  "topic": "케이크 나중에 찾기",
+  "question": "대화를 듣고, 여자의 마지막 말에 대한 남자의 응답으로 가장 적절한 것을 고르시오.",
+  "script": "[Receipt printing sound]\nW: Here’s your receipt. Let me just pack the cake in a box for you.\nM: Oh, actually can I pick it up a bit later? It’s for a birthday party, but it doesn’t start until 6 p.m.\nW: Sure. We can keep your cake here until we close at 8 p.m.\nM: ___",
+  "choices": [
+   "Absolutely. You can order it now.",
+   "I’m afraid that I can’t pick you up.",
+   "I’ll let you know when the cake is ready.",
+   "Thanks. I’ll be sure to come before then.",
+   "I appreciate you bringing the cake to the party."
+  ],
+  "answer": 4,
+  "explain": "여자가 문 닫는 8시까지 케이크를 보관해 준다고 했으므로 그 전에 꼭 오겠다는 ④가 적절하다.",
+  "keyExpressions": [
+   [
+    "receipt",
+    "영수증"
+   ],
+   [
+    "pick it up",
+    "그것을 찾아가다"
+   ],
+   [
+    "keep",
+    "보관하다"
+   ]
+  ],
+  "tip": "🎯 응답 유형: 마지막 말 'until we close at 8 p.m.'에 맞춰 '그 전에 오겠다'가 답이다. pick up의 다른 뜻을 쓴 ②는 함정이다."
+ },
+ {
+  "num": 12,
+  "type": "짧은대화응답",
+  "difficulty": "중",
+  "speakers": "M/W",
+  "topic": "아들 치과 데려가기",
+  "question": "대화를 듣고, 남자의 마지막 말에 대한 여자의 응답으로 가장 적절한 것을 고르시오.",
+  "script": "M: Honey, can you take Thomas to the dentist this afternoon? I already made an appointment.\nW: Sure. Is his tooth still bothering him?\nM: Yes, he was up all night because of the pain. But I have a meeting this afternoon, so I won’t be able to take him.\nW: ___",
+  "choices": [
+   "Don’t worry. I can take him to the dentist.",
+   "Why not? I’ll buy toothpaste for you.",
+   "Amazing. He’ll be a good dentist.",
+   "I’m sorry. I didn’t know you had a toothache.",
+   "Perfect. We’re more than ready for the meeting."
+  ],
+  "answer": 1,
+  "explain": "남자가 오후 회의 때문에 아들을 치과에 못 데려간다고 했으므로 걱정 말고 내가 데려가겠다는 ①이 적절하다.",
+  "keyExpressions": [
+   [
+    "dentist",
+    "치과 의사, 치과"
+   ],
+   [
+    "made an appointment",
+    "예약을 했다"
+   ],
+   [
+    "bother",
+    "괴롭히다"
+   ]
+  ],
+  "tip": "🎯 응답 유형: 마지막 말은 '못 데려간다'는 사정이다. 대신 데려가겠다고 해결해 주는 말을 고른다."
+ },
+ {
+  "num": 13,
+  "type": "짧은대화응답",
+  "difficulty": "중",
+  "speakers": "W/M",
+  "topic": "수상 소감 방식 결정",
+  "question": "대화를 듣고, 여자의 마지막 말에 대한 남자의 응답으로 가장 적절한 것을 고르시오.",
+  "script": "[Cell phone rings.]\nW: Hello?\nM: Hi, I’m Daniel Jones from the Bump-into-Nature Channel. Is this Jessica Hunter?\nW: Yes, this is she.\nM: I’m calling because your work has won first prize in the field of wildlife photography.\nW: Thank you. It’s truly an honor.\nM: That’s not all. We’re holding an exhibition for the award-winning works on August 8th. Could you come and speak about your work?\nW: Oh, I’d love to, but I’ll be overseas in August.\nM: Then, you have two options. The first option is joining via online conference. And the second is sending a recorded video message by next Monday.\nW: Well, I’d rather join the online conference than send the video message. What time should I join?\nM: It’s scheduled from 3 p.m. to 5 p.m.\nW: Oh, no. I’ll be taking photos during that time. So I’m afraid I have to go with the second option.\nM: ___",
+  "choices": [
+   "Well, I’m going to be a bit late for the exhibition.",
+   "Unfortunately, the photos won’t be ready in time.",
+   "Great! We’ll meet you in the online conference then.",
+   "Fantastic. I can’t wait to go overseas for a wildlife shoot.",
+   "No problem. Please send us your recorded video message."
+  ],
+  "answer": 5,
+  "explain": "여자가 온라인 참석이 안 돼 두 번째 방법(녹화 영상 보내기)을 택했으므로 영상을 보내 달라는 ⑤가 적절하다.",
+  "keyExpressions": [
+   [
+    "exhibition",
+    "전시회"
+   ],
+   [
+    "overseas",
+    "해외에"
+   ],
+   [
+    "I’d rather",
+    "차라리 ~하겠다"
+   ]
+  ],
+  "tip": "🎯 응답 유형: 마지막 말 'go with the second option'에서 두 번째가 무엇인지(recorded video message) 기억해야 한다."
+ },
+ {
+  "num": 14,
+  "type": "짧은대화응답",
+  "difficulty": "중",
+  "speakers": "M/W",
+  "topic": "취업 박람회 만날 장소",
+  "question": "대화를 듣고, 남자의 마지막 말에 대한 여자의 응답으로 가장 적절한 것을 고르시오.",
+  "script": "M: Angela, I’m glad I ran into you. I tried calling you early this morning, but your phone was off.\nW: Sorry, Kevin. My phone died, and I’m just recharging it now.\nM: Oh, then you must not have gotten the text message about the job fair.\nW: No. What was the message about?\nM: The location for the job fair has been changed to the student center because of some electrical issues.\nW: Then, what about our original plan to meet before the fair?\nM: I know we agreed to meet at the library and then go to the job fair together. But now it’s a bit inconvenient for me.\nW: What’s the problem?\nM: Actually, my last class is very close to the student center.\nW: I see. It’s better for you to go directly to the student center.\nM: Right. Then, how about meeting at the job fair?\nW: ___",
+  "choices": [
+   "Congrats. I’m glad you got the job.",
+   "Okay. I’ll see you at the student center.",
+   "I can’t. I have to wait for the electrician.",
+   "Too bad. I hope you find your phone soon.",
+   "Sorry. There are no available seats in the library."
+  ],
+  "answer": 2,
+  "explain": "남자가 장소가 학생회관으로 바뀌었으니 박람회장에서 만나자고 했으므로 학생회관에서 보자는 ②가 적절하다.",
+  "keyExpressions": [
+   [
+    "ran into",
+    "우연히 만났다"
+   ],
+   [
+    "job fair",
+    "취업 박람회"
+   ],
+   [
+    "inconvenient",
+    "불편한"
+   ]
+  ],
+  "tip": "🎯 응답 유형: 마지막 'how about meeting at the job fair?'에 수락하며 바뀐 장소 student center를 말하는 답을 고른다."
+ },
+ {
+  "num": 15,
+  "type": "상황적절표현",
+  "difficulty": "중",
+  "speakers": "M",
+  "topic": "악기 강좌 기간 조언",
+  "question": "다음 상황 설명을 듣고, Susan이 Mike에게 할 말로 가장 적절한 것을 고르시오.",
+  "script": "M: Susan and Mike are close friends. On his way to school, Mike receives a flyer about an academy offering one-month and three-month courses in various musical instruments. Mike shows the flyer to Susan and expresses that he has an interest in learning the guitar. He tells Susan he’s considering signing up for a three-month course and wants to get her opinion. Susan, however, doesn’t think it’s a good idea since he’s never played the guitar before and may get bored with it. So, Susan wants to suggest that he should sign up for a month first to check if it’s right for him. In this situation, what would Susan most likely say to Mike?",
+  "choices": [
+   "You need to wait a while before signing up for a course.",
+   "How about trying a shorter course to see if it suits you?",
+   "You should pick one instrument and stick with it.",
+   "You’d better post a flyer to promote the courses.",
+   "Why don’t you buy a second-hand guitar?"
+  ],
+  "answer": 2,
+  "explain": "Susan은 Mike가 3개월 대신 한 달 과정부터 들어 보라고 제안하려 하므로 짧은 과정을 권하는 ②가 적절하다.",
+  "keyExpressions": [
+   [
+    "various",
+    "다양한"
+   ],
+   [
+    "considering",
+    "고려하는 중인"
+   ],
+   [
+    "sign up for",
+    "~에 등록하다"
+   ]
+  ],
+  "tip": "🎯 상황 유형: 'Susan wants to suggest that ...' 뒤 '한 달 먼저 등록'이 핵심이다. 기다리라는 ①과 헷갈리지 말 것."
+ },
+ {
+  "num": 16,
+  "type": "주제",
+  "difficulty": "중",
+  "speakers": "W",
+  "topic": "나라별 개의 특별한 일",
+  "question": "여자가 하는 말의 주제로 가장 적절한 것은?",
+  "script": "W: Good afternoon, students. Dogs are known to be loyal pets, but they’re capable of much more. So today, we’ll learn about rare jobs that dogs do around the world. First, there are dogs in France that find valuable mushrooms called truffles. Their sharp sense of smell allows them to locate the truffles precisely, which saves people time and effort to harvest them. Second, on an island in southern Australia, there’s a type of sheepdog that protects the penguin population. These dogs guard the shores where the penguins live to keep them safe from foxes. Next, winemakers in Chile use dogs in wine storage facilities for quality control. The dogs smell the wine barrels to detect if any are spoiled or contain harmful elements. Finally, Italy has specially trained dogs that act as lifeguards for its most popular beaches. These dogs pull drowning people to safety and even jump out of helicopters to rescue people in the water. Now, let’s watch a video showing these dogs in action.",
+  "choices": [
+   "dog-related metaphors around the globe",
+   "effective teaching strategies of dog trainers",
+   "most popular types of dogs around the world",
+   "evolutionary features tied to dogs’ sense of smell",
+   "uncommon roles that dogs have in different countries"
+  ],
+  "answer": 5,
+  "explain": "여자가 'rare jobs that dogs do around the world'라고 주제를 밝히고 나라별 개의 일을 소개하므로 ⑤가 정답이다.",
+  "keyExpressions": [
+   [
+    "loyal",
+    "충성스러운"
+   ],
+   [
+    "capable of",
+    "~할 수 있는"
+   ],
+   [
+    "locate",
+    "위치를 찾아내다"
+   ]
+  ],
+  "tip": "🎯 주제 유형: 도입부 'we’ll learn about ...' 문장이 주제다. rare jobs가 선택지의 uncommon roles로 바뀌어 나온다."
+ },
+ {
+  "num": 17,
+  "type": "세부내용",
+  "difficulty": "하",
+  "speakers": "W",
+  "topic": "나라별 개의 특별한 일",
+  "question": "언급된 나라가 아닌 것은?",
+  "script": "W: Good afternoon, students. Dogs are known to be loyal pets, but they’re capable of much more. So today, we’ll learn about rare jobs that dogs do around the world. First, there are dogs in France that find valuable mushrooms called truffles. Their sharp sense of smell allows them to locate the truffles precisely, which saves people time and effort to harvest them. Second, on an island in southern Australia, there’s a type of sheepdog that protects the penguin population. These dogs guard the shores where the penguins live to keep them safe from foxes. Next, winemakers in Chile use dogs in wine storage facilities for quality control. The dogs smell the wine barrels to detect if any are spoiled or contain harmful elements. Finally, Italy has specially trained dogs that act as lifeguards for its most popular beaches. These dogs pull drowning people to safety and even jump out of helicopters to rescue people in the water. Now, let’s watch a video showing these dogs in action.",
+  "choices": [
+   "France",
+   "Australia",
+   "Chile",
+   "Germany",
+   "Italy"
+  ],
+  "answer": 4,
+  "explain": "France·Australia·Chile·Italy는 차례로 나오지만 Germany는 언급되지 않으므로 ④가 정답이다.",
+  "keyExpressions": [
+   [
+    "harvest",
+    "수확하다"
+   ],
+   [
+    "spoiled",
+    "상한"
+   ],
+   [
+    "drowning",
+    "물에 빠진"
+   ]
+  ],
+  "tip": "🎯 세부내용 유형: First·Second·Next·Finally 뒤에 나라가 하나씩 나온다. 들리는 대로 선택지에 표시한다."
+ }
+]

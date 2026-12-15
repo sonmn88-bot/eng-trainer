@@ -1,0 +1,563 @@
+[
+ {
+  "num": 1,
+  "type": "목적",
+  "difficulty": "하",
+  "speakers": "W",
+  "topic": "수업 시간 단축 안내",
+  "question": "다음을 듣고, 여자가 하는 말의 목적으로 가장 적절한 것을 고르시오.",
+  "script": "W: Good morning, students. This is your vice principal, Ms. Morris. I want to inform you that each class period will be reduced from 50 minutes to 40 minutes next Tuesday. Due to the parent-teacher conferences that will be held on that day, school will end one hour earlier than usual. You’ll still take the same classes that you normally would on that day. The starting and ending bells will ring according to the reduced class time schedule. Once again, please keep in mind that next Tuesday’s class periods will be shortened by 10 minutes each. Thank you.",
+  "choices": [
+   "학교 종소리 교체 계획을 알리려고",
+   "학교 수업 시간 단축을 공지하려고",
+   "등교 시간 변경을 안내하려고",
+   "학부모 상담 신청서 제출을 독려하려고",
+   "학교 행사 후 교실 정리 정돈을 당부하려고"
+  ],
+  "answer": 2,
+  "explain": "학부모 상담 때문에 다음 주 화요일 수업이 50분에서 40분으로 줄어든다고 공지하므로 ②가 정답이다.",
+  "keyExpressions": [
+   [
+    "reduced",
+    "줄어든"
+   ],
+   [
+    "according to",
+    "~에 따라"
+   ],
+   [
+    "keep in mind",
+    "명심하다"
+   ]
+  ],
+  "tip": "🎯 목적 유형: 처음 'I want to inform you that ~'과 끝 'please keep in mind ~'에서 수업 단축이 반복된다."
+ },
+ {
+  "num": 2,
+  "type": "의견",
+  "difficulty": "하",
+  "speakers": "M/W",
+  "topic": "드라마 캠프 참가",
+  "question": "대화를 듣고, 남자의 의견으로 가장 적절한 것을 고르시오.",
+  "script": "M: Honey, I was thinking about asking our daughter to sign up for drama camp this winter. What do you think?\nW: Hmm. Why do you want her to participate in drama camp?\nM: I think drama camp is helpful for gaining diverse perspectives.\nW: How will the camp help her with that?\nM: In the camp, she’ll play different types of characters. This can help her see things from others’ perspectives.\nW: That makes sense.\nM: Also, she’ll be expected to listen to other kids while collaborating with them.\nW: Oh, that could help her broaden her views.\nM: Right. So, participating in drama camp is helpful for obtaining various perspectives.\nW: Okay. Then let’s suggest it to her.",
+  "choices": [
+   "드라마 캠프는 효율적인 여가 시간 활용 수단이다.",
+   "좋은 연기를 하려면 다른 사람과의 협력이 중요하다.",
+   "드라마에는 독특한 개성을 가진 등장인물이 필요하다.",
+   "원만한 교우 관계를 위해 친구의 말에 귀 기울여야 한다.",
+   "드라마 캠프 참여는 다양한 시각을 갖는 데 도움이 된다."
+  ],
+  "answer": 5,
+  "explain": "남자는 여러 인물을 연기하고 친구 말을 들으며 협업하는 드라마 캠프가 다양한 시각을 얻는 데 도움이 된다고 한다.",
+  "keyExpressions": [
+   [
+    "diverse perspectives",
+    "다양한 관점"
+   ],
+   [
+    "collaborating",
+    "협업하는"
+   ],
+   [
+    "broaden",
+    "넓히다"
+   ]
+  ],
+  "tip": "🎯 의견 유형: 남자의 첫 의견과 마지막 'So, participating in drama camp is helpful for ~'가 같은 말이다."
+ },
+ {
+  "num": 3,
+  "type": "요지",
+  "difficulty": "하",
+  "speakers": "W",
+  "topic": "미술 작품 감상 팁",
+  "question": "다음을 듣고, 여자가 하는 말의 요지로 가장 적절한 것을 고르시오.",
+  "script": "W: Hello, viewers! I’m Kate and welcome back to my channel, Art Pier 25. Have you ever felt like you couldn’t understand the artwork in a museum? If so, here’s a simple tip for understanding artists’ work better. Knowing about the artists can deepen your appreciation of their work. Art is often a reflection of their feelings and thoughts. Therefore, by exploring their lives and experiences, you can see what influenced their work. So, the next time you go to an art museum, why not explore the artists’ backgrounds first? Once you know about the artists, you’ll be able to have a better understanding of their work. I hope this helps.",
+  "choices": [
+   "예술가에 관해 알면 작품을 더 잘 이해할 수 있다.",
+   "지역 사회는 예술가에 대한 지원을 확대해야 한다.",
+   "예술 작품을 전시할 때 조명 효과를 고려해야 한다.",
+   "정기적인 미술관 방문은 작품 감상 능력을 높여 준다.",
+   "예술 작품은 보는 사람에 따라 다양한 해석이 가능하다."
+  ],
+  "answer": 1,
+  "explain": "예술가의 삶과 경험을 알면 작품을 더 깊이 이해할 수 있다고 반복하므로 ①이 요지다.",
+  "keyExpressions": [
+   [
+    "deepen your appreciation",
+    "감상을 깊게 하다"
+   ],
+   [
+    "reflection",
+    "반영"
+   ],
+   [
+    "backgrounds",
+    "배경"
+   ]
+  ],
+  "tip": "🎯 요지 유형: 'here’s a simple tip' 바로 뒤 'Knowing about the artists can deepen ~'이 요지 문장이다."
+ },
+ {
+  "num": 4,
+  "type": "그림",
+  "difficulty": "중",
+  "speakers": "M/W",
+  "topic": "벼룩시장 사진",
+  "question": "대화를 듣고, 그림에서 대화의 내용과 일치하지 않는 것을 고르시오.",
+  "script": "M: Hi, Sarah. What are you doing?\nW: I’m looking at a picture that I took last weekend. Do you want to take a look?\nM: Sure. I see a flea market sign hanging from the tree.\nW: I was selling some of my old stuff at the flea market.\nM: Oh, I like the crown-shaped balloon the girl is holding.\nW: She’s my daughter. Hey, do you remember that stripe-patterned tent?\nM: Of course. That’s the one I gave you. Oh, there are three vases on the table.\nW: Unfortunately, I wasn’t able to sell them.\nM: I guess people weren’t interested in them.\nW: Yeah. People were more interested in the speaker on the chair even though it wasn’t for sale. I turned on music to attract customers.\nM: I see. Looks like you had a busy weekend.",
+  "choices": [
+   "그림 ①",
+   "그림 ②",
+   "그림 ③",
+   "그림 ④",
+   "그림 ⑤"
+  ],
+  "answer": 3,
+  "explain": "남자가 자기가 준 것이라 기억하는 줄무늬 텐트가 다르게 그려진 ③이 대화와 일치하지 않는다.",
+  "keyExpressions": [
+   [
+    "flea market",
+    "벼룩시장"
+   ],
+   [
+    "crown-shaped",
+    "왕관 모양의"
+   ],
+   [
+    "attract customers",
+    "손님을 끌다"
+   ]
+  ],
+  "tip": "🎯 그림 유형: 무늬·모양 표현(stripe-patterned, crown-shaped)과 개수(three vases)를 그림과 대조한다."
+ },
+ {
+  "num": 5,
+  "type": "할일",
+  "difficulty": "하",
+  "speakers": "W/M",
+  "topic": "고양이 사진 대회 준비",
+  "question": "대화를 듣고, 남자가 할 일로 가장 적절한 것을 고르시오.",
+  "script": "W: Hey, Brian. The Playful Cat Photo Contest is only two days away.\nM: That’s right, Lisa. Many students are excited about our club’s contest.\nW: Yeah. Let’s check the preparations we’ve done so far.\nM: Alright. I checked our email and confirmed that all the participants had submitted their photos.\nW: Great. I’ll print them out tomorrow.\nM: Okay. What about the bulletin board in the school lobby? We’ll need it to post the photos on.\nW: Don’t worry. I already got permission to use it. Have you ordered stickers yet?\nM: Yes, I ordered enough for everyone to use when voting for their favorite photos.\nW: Good. What about the trophy for the winner?\nM: It’s at my house. I’ll bring it tomorrow.\nW: Thanks. I think we’re all set.",
+  "choices": [
+   "트로피 가져오기",
+   "사진 출력하기",
+   "이메일 확인하기",
+   "스티커 주문하기",
+   "게시판 사용 허락받기"
+  ],
+  "answer": 1,
+  "explain": "우승 트로피가 어디 있냐는 물음에 남자가 집에 있다며 내일 가져오겠다고 하므로 ①이 정답이다.",
+  "keyExpressions": [
+   [
+    "submitted",
+    "제출했다"
+   ],
+   [
+    "bulletin board",
+    "게시판"
+   ],
+   [
+    "permission",
+    "허가"
+   ]
+  ],
+  "tip": "🎯 할일 유형: 사진 출력은 여자 몫이고 이메일·스티커는 이미 끝났다. 마지막 'I’ll bring it tomorrow'가 답."
+ },
+ {
+  "num": 6,
+  "type": "금액",
+  "difficulty": "중",
+  "speakers": "M/W",
+  "topic": "전통 마을 입장권 구매",
+  "question": "대화를 듣고, 여자가 지불할 금액을 고르시오.",
+  "script": "M: Welcome to Camoo Traditional Village. How can I help you?\nW: Hi. I’d like to buy admission tickets for my family. Is there a discount for senior citizens?\nM: Yes. Regular tickets are $30 each, and senior tickets are $20 each for people over 65 years old.\nW: Good. My parents are in their 70s. So I’ll take two regular tickets and two senior tickets.\nM: Great. Would you also like lunch tickets? We serve traditional local food. It’s $25 per person.\nW: I’d love that. Is the lunch ticket cheaper for senior citizens?\nM: No. I’m sorry. It’s the same price.\nW: Ah, okay. I’ll buy four lunch tickets as well.\nM: Alright. So you want two regular tickets and two senior tickets with four lunch tickets, right?\nW: That’s right. Here’s my credit card.",
+  "choices": [
+   "$100",
+   "$150",
+   "$180",
+   "$200",
+   "$220"
+  ],
+  "answer": 4,
+  "explain": "일반 2장($60)+경로 2장($40)+점심 4장($100)=$200이며, 점심은 경로 할인이 없다.",
+  "keyExpressions": [
+   [
+    "senior citizens",
+    "어르신, 노인"
+   ],
+   [
+    "regular tickets",
+    "일반 입장권"
+   ],
+   [
+    "traditional local food",
+    "전통 향토 음식"
+   ]
+  ],
+  "tip": "🎯 금액 유형: 경로 할인은 입장권에만 적용되고 점심은 'the same price'라는 점이 함정이다."
+ },
+ {
+  "num": 7,
+  "type": "이유",
+  "difficulty": "하",
+  "speakers": "W/M",
+  "topic": "방송 워크숍 불참 이유",
+  "question": "대화를 듣고, 남자가 Streamline Broadcasting Workshop에 갈 수 없는 이유를 고르시오.",
+  "script": "W: Hey, John. Come and look at this poster.\nM: Hi, Sharon. The Streamline Broadcasting Workshop? What’s that?\nW: It’s a student workshop that offers an opportunity to connect with experts in broadcasting. How about going together?\nM: Oh, it’s on Friday. I wish I could, but I can’t.\nW: Why not? Is your dance club’s performance on that day?\nM: No, the performance is next month.\nW: Then, is your little brother’s birthday party on Friday?\nM: No, it was last week. I got him a hat as a present.\nW: So why can’t you go to the workshop?\nM: Actually, I’m going to see a baseball game on that day. I have tickets for that game.\nW: Oh, I see. I hope your team wins.",
+  "choices": [
+   "동아리 공연에 참여해야 해서",
+   "교내 방송 준비를 해야 해서",
+   "야구 경기를 보러 가야 해서",
+   "생일 파티에 참석해야 해서",
+   "선물을 사러 가야 해서"
+  ],
+  "answer": 3,
+  "explain": "남자는 금요일에 야구 경기를 보러 가야 하고 표도 있다고 말하므로 ③이 정답이다.",
+  "keyExpressions": [
+   [
+    "connect with experts",
+    "전문가와 교류하다"
+   ],
+   [
+    "I wish I could",
+    "그러고 싶지만 (못 해)"
+   ],
+   [
+    "performance",
+    "공연"
+   ]
+  ],
+  "tip": "🎯 이유 유형: 공연은 다음 달, 생일은 지난주로 부정된다. 'Actually,' 뒤의 야구 경기가 진짜 이유다."
+ },
+ {
+  "num": 8,
+  "type": "언급",
+  "difficulty": "하",
+  "speakers": "M/W",
+  "topic": "문어 행사 안내",
+  "question": "대화를 듣고, Outstanding Octopuses 행사에 관해 언급되지 않은 것을 고르시오.",
+  "script": "M: Honey, did you hear that the local aquarium is holding an event called Outstanding Octopuses?\nW: Outstanding Octopuses? What’s it for?\nM: The purpose of the event is to promote World Octopus Day.\nW: Sounds interesting. What programs does the event have?\nM: There are several programs. They include exhibiting various octopuses from the Pacific Ocean and showing a documentary about how to protect them.\nW: Really? Let me search for more information on my phone. [Pause] Oh, it’s sponsored by the Aqua Life Council.\nM: I’m glad that they’re helping people realize how remarkable these creatures are.\nW: I agree. The event started on October 4th and will end on December 8th.\nM: Good. We still have a lot of time to visit.\nW: You’re right. Let’s make plans to go soon.",
+  "choices": [
+   "목적",
+   "프로그램",
+   "후원 기관",
+   "입장료",
+   "기간"
+  ],
+  "answer": 4,
+  "explain": "목적(세계 문어의 날 홍보), 프로그램, 후원 기관, 기간은 나오지만 입장료는 언급되지 않는다.",
+  "keyExpressions": [
+   [
+    "promote",
+    "홍보하다"
+   ],
+   [
+    "sponsored by",
+    "~의 후원을 받는"
+   ],
+   [
+    "remarkable",
+    "놀라운, 주목할 만한"
+   ]
+  ],
+  "tip": "🎯 언급 유형: purpose→programs→sponsored by→October 4th~December 8th 순으로 지워 가면 입장료가 남는다."
+ },
+ {
+  "num": 9,
+  "type": "내용일치",
+  "difficulty": "하",
+  "speakers": "M",
+  "topic": "서커스 공연 안내",
+  "question": "2024 Grand Butterfly Circus에 관한 다음 내용을 듣고, 일치하지 않는 것을 고르시오.",
+  "script": "M: Hello, listeners. Are you looking for something fun to do with your family? Well, we’re pleased to announce that the 2024 Grand Butterfly Circus is coming to town. It’ll run for five days from November 15th to 19th. The circus starts at 8 p.m. each night at City Square. It includes a spectacular magic show, high-rope walking, and juggling. Admission tickets are $35 per person, and children under 2 years old are admitted for free. Tickets are available online as well as on site. You can download a discount coupon on the circus website. If you want the best seats, please come early because there are no assigned seats. Join us for a breathtaking night of excitement for you and your family!",
+  "choices": [
+   "5일 동안 진행될 것이다.",
+   "마술 쇼를 포함한다.",
+   "2세 미만의 아이는 무료로 입장한다.",
+   "할인 쿠폰을 웹사이트에서 다운로드할 수 있다.",
+   "지정석이 있다."
+  ],
+  "answer": 5,
+  "explain": "'there are no assigned seats'라고 했으므로 지정석이 있다는 ⑤가 일치하지 않는다.",
+  "keyExpressions": [
+   [
+    "spectacular",
+    "화려한, 장관을 이루는"
+   ],
+   [
+    "on site",
+    "현장에서"
+   ],
+   [
+    "assigned seats",
+    "지정석"
+   ]
+  ],
+  "tip": "🎯 내용일치 유형: 마지막 부분 'no assigned seats'의 부정어 no를 놓치지 않는다."
+ },
+ {
+  "num": 10,
+  "type": "도표",
+  "difficulty": "중",
+  "speakers": "W/M",
+  "topic": "식물 씨앗 키트 고르기",
+  "question": "다음 표를 보면서 대화를 듣고, 여자가 구입할 식물 씨앗 키트를 고르시오.",
+  "script": "W: Jason, what’s that in your hand?\nM: It’s a flyer from the neighborhood flower shop, Mom.\nW: Oh, they’re selling plant seed kits! I want one. Can you help me choose?\nM: Sure. I don’t think you need the most expensive kit since it’s your first try.\nW: Right. But I’d like some variety. So, at least four kinds of plants would be nice.\nM: Okay. What about the pots? They come in different materials.\nW: I don’t want the ceramic one. It’ll be too heavy for me.\nM: Good point. I think the one that comes with a plant growing guide would be helpful for you.\nW: Yes, I can easily find out how to grow plants.\nM: Then this seed kit is perfect for you.\nW: Thanks for helping me. I’ll buy that one.",
+  "choices": [
+   "A $40 Plastic ☓",
+   "B $45 Wood ◯",
+   "C $45 Metal ☓",
+   "D $50 Ceramic ◯",
+   "E $60 Glass ◯"
+  ],
+  "answer": 2,
+  "explain": "최고가 E와 무거운 도자기 D를 빼고, 식물 4종 이상·재배 가이드(◯) 조건을 만족하는 B를 고른다.",
+  "keyExpressions": [
+   [
+    "flyer",
+    "전단지"
+   ],
+   [
+    "variety",
+    "다양성"
+   ],
+   [
+    "at least",
+    "최소한, 적어도"
+   ]
+  ],
+  "tip": "🎯 도표 유형: 가격→식물 종류 수→화분 재질→재배 가이드 순서로 나오는 조건을 표에서 하나씩 지운다."
+ },
+ {
+  "num": 11,
+  "type": "짧은대화응답",
+  "difficulty": "중",
+  "speakers": "M/W",
+  "topic": "송별회 케이크 주문",
+  "question": "대화를 듣고, 남자의 마지막 말에 대한 여자의 응답으로 가장 적절한 것을 고르시오.",
+  "script": "M: Jane, have you ordered a cake for our tennis coach’s farewell party next week?\nW: Yes, I ordered a walnut cake with pistachio nuts on top. I’ll pick it up next Wednesday afternoon from the bakery.\nM: Oh, no. I should have told you that he’s allergic to all kinds of nuts.\nW: ___",
+  "choices": [
+   "Great idea! Let’s ask him to come to the party.",
+   "That’s okay. I’ll check if I can change the order.",
+   "I can’t believe it! We finally won a tennis match.",
+   "No thanks. I don’t really like cakes with nuts on them.",
+   "No problem. I won’t eat foods that cause allergic reactions."
+  ],
+  "answer": 2,
+  "explain": "코치가 모든 견과류에 알레르기가 있다는 말에, 괜찮다며 주문을 바꿀 수 있는지 확인하겠다는 응답이 알맞다.",
+  "keyExpressions": [
+   [
+    "farewell party",
+    "송별회"
+   ],
+   [
+    "pick it up",
+    "그것을 찾아오다"
+   ],
+   [
+    "allergic to",
+    "~에 알레르기가 있는"
+   ]
+  ],
+  "tip": "🎯 응답 유형: 마지막 'he’s allergic to all kinds of nuts'는 문제 상황이니 해결책(주문 변경)을 고른다."
+ },
+ {
+  "num": 12,
+  "type": "짧은대화응답",
+  "difficulty": "중",
+  "speakers": "W/M",
+  "topic": "무료 요가 수업",
+  "question": "대화를 듣고, 여자의 마지막 말에 대한 남자의 응답으로 가장 적절한 것을 고르시오.",
+  "script": "W: Honey, the hotel offers a free yoga class on the beach to the guests. Do you want to go with me tomorrow morning?\nM: Oh, really? I definitely want to try yoga, but I’m afraid we might be the only beginners.\nW: Don’t worry. This class is for true beginners who have never done yoga before. So why don’t we take it?\nM: ___",
+  "choices": [
+   "In that case, let’s give it a try.",
+   "I don’t know. It’s a bit expensive.",
+   "That’s the best class we’ve ever taken.",
+   "I’d be happy to teach yoga to beginners.",
+   "You’re right. The hotel’s view is amazing."
+  ],
+  "answer": 1,
+  "explain": "완전 초보를 위한 수업이니 같이 가자는 권유에, 그렇다면 한번 해 보자고 수락하는 응답이 맞다.",
+  "keyExpressions": [
+   [
+    "definitely",
+    "분명히, 꼭"
+   ],
+   [
+    "I’m afraid",
+    "~일까 걱정이다"
+   ],
+   [
+    "true beginners",
+    "완전 초보자"
+   ]
+  ],
+  "tip": "🎯 응답 유형: 마지막 말은 걱정을 풀어 주며 권하는 말이라 'In that case'로 수락하는 답을 고른다."
+ },
+ {
+  "num": 13,
+  "type": "짧은대화응답",
+  "difficulty": "중",
+  "speakers": "M/W",
+  "topic": "중고 자전거 경매 기부",
+  "question": "대화를 듣고, 남자의 마지막 말에 대한 여자의 응답으로 가장 적절한 것을 고르시오.",
+  "script": "[Cell phone rings.]\nM: Hi, Rachel. What’s up?\nW: Hi, Kevin. Do you have any plans for next weekend?\nM: No, I’m free. Why do you ask?\nW: The City Transportation Office is hosting a bike auction at their parking lot. Do you want to check it out together?\nM: Sounds like fun. Are they selling new bicycles?\nW: No, they’re selling used bikes. People have donated them for a good cause.\nM: What’s the cause?\nW: I heard all the money they raise will be used to support youth sports clubs.\nM: Oh, really? Then, I’d like to contribute to the auction. Actually, I have a bike that I don’t ride anymore.\nW: That’s great. Just make sure it’s in a good enough condition to be sold.\nM: Not to worry. It’s only been used two or three times.\nW: ___",
+  "choices": [
+   "Too bad. I hope you can find your lost bike.",
+   "Good job. You’ll get used to riding a bike soon.",
+   "Awesome! Thank you for lending me your new bike.",
+   "I’m sorry. I’m afraid our auction has already finished.",
+   "Excellent! I’m sure your donation will be appreciated."
+  ],
+  "answer": 5,
+  "explain": "기부할 자전거가 두세 번밖에 안 탄 것이라는 말에, 훌륭하다며 기부가 고맙게 여겨질 거라는 응답이 맞다.",
+  "keyExpressions": [
+   [
+    "auction",
+    "경매"
+   ],
+   [
+    "for a good cause",
+    "좋은 목적을 위해"
+   ],
+   [
+    "contribute to",
+    "~에 기여하다"
+   ]
+  ],
+  "tip": "🎯 응답 유형: 마지막 'It’s only been used two or three times'는 상태가 좋다는 뜻이니 기부를 반기는 답을 고른다."
+ },
+ {
+  "num": 14,
+  "type": "짧은대화응답",
+  "difficulty": "중",
+  "speakers": "W/M",
+  "topic": "과학 대회 심사 요청",
+  "question": "대화를 듣고, 여자의 마지막 말에 대한 남자의 응답으로 가장 적절한 것을 고르시오.",
+  "script": "[Telephone rings.]\nW: Hello, Dr. Wilson speaking.\nM: Hello, this is Glenn Scott from the organizing committee of the National Science Talent Competition.\nW: Hi, Mr. Scott. How can I help you?\nM: I’m calling to see if you would be a judge for this year’s competition.\nW: Thanks. I’d be happy to take part in it again. When is the competition?\nM: It starts on December 9th and continues for three days.\nW: Oh, no. I have a meeting to attend on December 9th.\nM: Is there any chance that you can change the date of your meeting? I really want to have you as a judge.\nW: I’m afraid I can’t answer that right now.\nM: When can you let me know? I can wait a couple of days.\nW: I’ll let you know by the end of the day.\nM: ___",
+  "choices": [
+   "Sure. I hope you’ll be able to judge the competition.",
+   "Well done. You’ve advanced to the final round.",
+   "Great. Text me the dates of the competition.",
+   "Don’t worry. We’ll announce the winners shortly.",
+   "I understand. It’s hard to be fair when judging others."
+  ],
+  "answer": 1,
+  "explain": "오늘 안에 알려 주겠다는 말에, 그러라며 심사를 맡아 주길 바란다는 응답이 자연스럽다.",
+  "keyExpressions": [
+   [
+    "organizing committee",
+    "조직 위원회"
+   ],
+   [
+    "judge",
+    "심사위원"
+   ],
+   [
+    "take part in",
+    "~에 참여하다"
+   ]
+  ],
+  "tip": "🎯 응답 유형: 마지막 'I’ll let you know by the end of the day'는 답을 미루는 말이니 수긍과 기대를 담은 답이 맞다."
+ },
+ {
+  "num": 15,
+  "type": "상황적절표현",
+  "difficulty": "중",
+  "speakers": "M",
+  "topic": "콘서트 출발 시간",
+  "question": "다음 상황 설명을 듣고, Sophia가 Jack에게 할 말로 가장 적절한 것을 고르시오.",
+  "script": "M: Sophia and Jack are sister and brother. They’re going to their favorite singer’s concert tonight. The concert starts at 7 p.m., and since it takes an hour to get to the concert, Jack proposes that they leave their house at 6 p.m. While this is Jack’s first time going to a concert, Sophia has been to several concerts. She knows that even after they arrive at the concert site, it takes a long time to go through the security line and get to their seats. Also, she wants to take pictures and stop by the gift shops before the concert. So, Sophia wants to suggest to Jack that they should leave for the concert much earlier than he proposed. In this situation, what would Sophia most likely say to Jack?",
+  "choices": [
+   "I think it’ll be better to stick to your plan.",
+   "Let’s head out for the concert far in advance.",
+   "We can ask for a seat change so we can sit together.",
+   "Don’t you think we need to rehearse one more time?",
+   "How about leaving the concert early to avoid traffic?"
+  ],
+  "answer": 2,
+  "explain": "Sophia는 보안 검색·사진·기념품 가게 때문에 훨씬 일찍 출발하자고 제안하고 싶으므로 ②가 알맞다.",
+  "keyExpressions": [
+   [
+    "proposes",
+    "제안하다"
+   ],
+   [
+    "security line",
+    "보안 검색 줄"
+   ],
+   [
+    "stop by",
+    "들르다"
+   ]
+  ],
+  "tip": "🎯 상황 유형: 'Sophia wants to suggest to Jack that they should leave ~ much earlier'가 답의 근거다."
+ },
+ {
+  "num": 16,
+  "type": "주제",
+  "difficulty": "중",
+  "speakers": "W",
+  "topic": "식량 부족 대비 음식",
+  "question": "여자가 하는 말의 주제로 가장 적절한 것은?",
+  "script": "W: Hello, students. As you know, we may be facing serious food shortages down the road. So, today let’s talk about foods that are appropriate for dealing with food shortages in the future. First, seaweed is cost-efficient because it doesn’t take up land or need to be watered. It not only contains lots of minerals and vitamins but also can be used to make diverse types of dishes. Second, beans are adapted to growing in a wide range of environments from ocean shores to mountain slopes. Plus, they offer us a rich source of fiber and protein. Third, pumpkins grow large and their leaves and flowers can be consumed as well. These precious parts are often thrown away, but they are a good source of nutrients and flavor. Finally, mushrooms grow all year round and where many other foods would not. They are very affordable and rich in various nutrients. Now let’s watch a video demonstrating the value of these foods.",
+  "choices": [
+   "desirable conditions to store food",
+   "importance of having a nutritious diet",
+   "suitable foods to solve future food shortages",
+   "popular dishes made from unusual ingredients",
+   "future technologies to cope with food shortages"
+  ],
+  "answer": 3,
+  "explain": "해조류·콩·호박·버섯이 미래 식량 부족에 대처하기에 알맞은 이유를 설명하므로 ③이 주제다.",
+  "keyExpressions": [
+   [
+    "food shortages",
+    "식량 부족"
+   ],
+   [
+    "cost-efficient",
+    "비용 효율적인"
+   ],
+   [
+    "affordable",
+    "저렴한, 감당할 수 있는"
+   ]
+  ],
+  "tip": "🎯 주제 유형: 도입 'let’s talk about foods that are appropriate for dealing with food shortages'가 주제다."
+ },
+ {
+  "num": 17,
+  "type": "세부내용",
+  "difficulty": "하",
+  "speakers": "W",
+  "topic": "식량 부족 대비 음식",
+  "question": "언급된 음식이 아닌 것은?",
+  "script": "W: Hello, students. As you know, we may be facing serious food shortages down the road. So, today let’s talk about foods that are appropriate for dealing with food shortages in the future. First, seaweed is cost-efficient because it doesn’t take up land or need to be watered. It not only contains lots of minerals and vitamins but also can be used to make diverse types of dishes. Second, beans are adapted to growing in a wide range of environments from ocean shores to mountain slopes. Plus, they offer us a rich source of fiber and protein. Third, pumpkins grow large and their leaves and flowers can be consumed as well. These precious parts are often thrown away, but they are a good source of nutrients and flavor. Finally, mushrooms grow all year round and where many other foods would not. They are very affordable and rich in various nutrients. Now let’s watch a video demonstrating the value of these foods.",
+  "choices": [
+   "seaweed",
+   "beans",
+   "pumpkins",
+   "potatoes",
+   "mushrooms"
+  ],
+  "answer": 4,
+  "explain": "해조류, 콩, 호박, 버섯은 차례로 나오지만 감자(potatoes)는 언급되지 않는다.",
+  "keyExpressions": [
+   [
+    "down the road",
+    "장래에"
+   ],
+   [
+    "a wide range of",
+    "다양한"
+   ],
+   [
+    "nutrients",
+    "영양소"
+   ]
+  ],
+  "tip": "🎯 세부내용 유형: First~Finally 신호어 뒤 음식을 순서대로 체크하면 빠진 감자가 보인다."
+ }
+]

@@ -1,0 +1,563 @@
+[
+ {
+  "num": 1,
+  "type": "목적",
+  "difficulty": "하",
+  "speakers": "W",
+  "topic": "헬스장 운동화 규칙",
+  "question": "다음을 듣고, 여자가 하는 말의 목적으로 가장 적절한 것을 고르시오.",
+  "script": "W: Attention, Be-Stronger Gym members. I’m Jenny Smith, a gym manager here. I’d like to remind all members of an important rule that everyone must follow. Please remember to wear a clean pair of exercise shoes when using our gym. Wearing dirty shoes inside our gym brings in dirt. This can cause problems for our machines when it gets into the moving parts. Also, if dirt gets on the mats or equipment you use, it can affect your health. So, make sure that you wear a clean pair of exercise shoes when you use our gym. This will keep everyone safe and healthy. Thank you for your cooperation.",
+  "choices": [
+   "운동 기구 수리 지연에 대해 양해를 구하려고",
+   "헬스장의 연간 회원권 할인 혜택을 홍보하려고",
+   "헬스장 이용 시 깨끗한 운동화를 신도록 당부하려고",
+   "대여 기간이 지난 개인 사물함을 비울 것을 요청하려고",
+   "헬스장 시설 만족도 설문 조사에 참여할 것을 독려하려고"
+  ],
+  "answer": 3,
+  "explain": "여자가 기계 고장과 건강 문제를 막기 위해 깨끗한 운동화를 신으라고 반복해 당부하므로 ③이 정답이다.",
+  "keyExpressions": [
+   [
+    "remind",
+    "상기시키다"
+   ],
+   [
+    "equipment",
+    "장비"
+   ],
+   [
+    "cooperation",
+    "협조"
+   ]
+  ],
+  "tip": "🎯 목적 유형: 'remind all members of an important rule' 뒤 'wear a clean pair of exercise shoes'가 핵심이다."
+ },
+ {
+  "num": 2,
+  "type": "의견",
+  "difficulty": "하",
+  "speakers": "W/M",
+  "topic": "불꽃놀이와 환경",
+  "question": "대화를 듣고, 남자의 의견으로 가장 적절한 것을 고르시오.",
+  "script": "W: Grandpa, the news said lots of people went to the fireworks festival yesterday. I think fireworks are so amazing.\nM: I know fireworks are pretty, but I’m not a fan of them.\nW: Why not? Everybody likes fireworks.\nM: Well, fireworks can be harmful to the environment.\nW: What do you mean?\nM: When fireworks explode, they can leave toxic chemicals behind, which might pollute the air, soil, and water.\nW: That’s surprising. I’ve never thought they could hurt the environment.\nM: Also, fireworks make big booming sounds and very bright flashes. This can panic birds nearby.\nW: Oh, that could make them fly away from their nests, right?\nM: Exactly. Like I said, fireworks can harm the environment.\nW: Thank you for letting me know.",
+  "choices": [
+   "불꽃놀이는 환경에 해를 끼칠 수 있다.",
+   "캠페인 활동은 환경 오염 예방에 효과적이다.",
+   "예술가는 불꽃놀이에서 영감을 얻을 수 있다.",
+   "새들의 이동 경로는 기후 변화 파악에 도움이 된다.",
+   "원활한 축제 진행을 위해 시민들의 협조가 필요하다."
+  ],
+  "answer": 1,
+  "explain": "할아버지가 불꽃놀이가 유독 물질과 큰 소리로 환경에 해를 끼칠 수 있다고 처음과 끝에 말하므로 ①이 정답이다.",
+  "keyExpressions": [
+   [
+    "harmful",
+    "해로운"
+   ],
+   [
+    "toxic chemicals",
+    "유독 화학 물질"
+   ],
+   [
+    "pollute",
+    "오염시키다"
+   ]
+  ],
+  "tip": "🎯 의견 유형: 'fireworks can be harmful to the environment'가 'Like I said'로 다시 반복된다."
+ },
+ {
+  "num": 3,
+  "type": "요지",
+  "difficulty": "하",
+  "speakers": "W",
+  "topic": "개인 이야기와 인간관계",
+  "question": "다음을 듣고, 여자가 하는 말의 요지로 가장 적절한 것을 고르시오.",
+  "script": "W: Hello, viewers. I’m Dr. Sandra Frasier from the Everyday’s Tips channel. Do you want to have strong interpersonal relationships with people around you? Here’s a tip. Sharing your personal stories builds strong interpersonal relationships. One of the possible reasons is that when you tell your personal stories to others, they feel like you trust them. In addition, once you tell your personal stories, there’s a high chance that others will feel safe and open up about themselves, too. By sharing these stories, you and others become closer, and this makes your bonds stronger. So, don’t forget that sharing your personal stories strengthens interpersonal relationships. I’ll be back with more tips tomorrow.",
+  "choices": [
+   "개인적인 이야기를 공유하는 것은 대인 관계를 강화시킨다.",
+   "비언어적 행동 이해는 상호 의사소통에 필수적이다.",
+   "문제를 함께 해결하면 강한 유대감을 기를 수 있다.",
+   "상대의 고민에 공감해 주려는 노력이 중요하다.",
+   "동료 간의 신뢰는 업무 효율성을 높인다."
+  ],
+  "answer": 1,
+  "explain": "여자가 개인적인 이야기를 나누면 신뢰와 친밀감이 생겨 대인 관계가 강해진다고 반복하므로 ①이 정답이다.",
+  "keyExpressions": [
+   [
+    "interpersonal relationships",
+    "대인 관계"
+   ],
+   [
+    "open up",
+    "마음을 터놓다"
+   ],
+   [
+    "strengthens",
+    "강화하다"
+   ]
+  ],
+  "tip": "🎯 요지 유형: 'Sharing your personal stories builds strong interpersonal relationships'가 처음과 끝에 나온다."
+ },
+ {
+  "num": 4,
+  "type": "그림",
+  "difficulty": "중",
+  "speakers": "M/W",
+  "topic": "고객 대기실 리모델링",
+  "question": "대화를 듣고, 그림에서 대화의 내용과 일치하지 않는 것을 고르시오.",
+  "script": "M: Ms. Robinson, what are you looking at?\nW: I’m looking at a picture of the customer waiting room that I’ve just finished remodeling. Do you want to see it?\nM: Sure. [Pause] It looks great. I like the two sofas.\nW: I put them there for customers to watch TV while waiting.\nM: Good idea. The star-shaped clock on the wall looks unique.\nW: It does. I bought it from a local artist. What do you think about the stripe-patterned blinds?\nM: I think they make the room cozy.\nW: Yeah. I also put a bookshelf by the window. Customers can read to pass the time.\nM: That’s nice. Look at the teapot on the table. It’s cute.\nW: Thanks. I hope customers like the waiting room.\nM: I’m sure they will.",
+  "choices": [
+   "그림 ①",
+   "그림 ②",
+   "그림 ③",
+   "그림 ④",
+   "그림 ⑤"
+  ],
+  "answer": 3,
+  "explain": "대화에서 블라인드는 줄무늬(stripe-patterned)라고 했으므로 세 번째로 언급된 ③ 블라인드가 그림과 일치하지 않는다.",
+  "keyExpressions": [
+   [
+    "remodeling",
+    "개조, 리모델링"
+   ],
+   [
+    "unique",
+    "독특한"
+   ],
+   [
+    "pass the time",
+    "시간을 보내다"
+   ]
+  ],
+  "tip": "🎯 그림 유형: 소파 두 개→별 모양 시계→줄무늬 블라인드→창가 책장→탁자 위 찻주전자 순서로 모양·무늬를 대조한다."
+ },
+ {
+  "num": 5,
+  "type": "할일",
+  "difficulty": "하",
+  "speakers": "M/W",
+  "topic": "경로당 공연 봉사 준비",
+  "question": "대화를 듣고, 여자가 할 일로 가장 적절한 것을 고르시오.",
+  "script": "M: Clara, our school band club is volunteering at the community center for seniors tomorrow.\nW: I’m excited to play music for them. As club leaders, let’s double-check everything’s ready.\nM: Okay. I tested the sound equipment this morning. It all works.\nW: Great. For the group singing, I printed out the words for the songs.\nM: That’s good. What about the tambourines?\nW: I packed them. The seniors will enjoy shaking them while singing.\nM: They will. And the center will provide snacks for the seniors, so we don’t have to buy any snacks.\nW: Excellent. Do we need to check anything else?\nM: We need to get our club T-shirts from the school lobby. They were delivered earlier today.\nW: No worries. I’ll do that.\nM: Thanks! Then, everything’s set.",
+  "choices": [
+   "간식 구매하기",
+   "탬버린 챙기기",
+   "노래 가사 인쇄하기",
+   "음향 장비 테스트하기",
+   "동아리 티셔츠 가져오기"
+  ],
+  "answer": 5,
+  "explain": "남자가 학교 로비에서 동아리 티셔츠를 가져와야 한다고 하자 여자가 'I’ll do that'이라고 했으므로 ⑤가 정답이다.",
+  "keyExpressions": [
+   [
+    "volunteering",
+    "자원봉사하는"
+   ],
+   [
+    "double-check",
+    "재확인하다"
+   ],
+   [
+    "provide",
+    "제공하다"
+   ]
+  ],
+  "tip": "🎯 할일 유형: 가사 인쇄·탬버린은 이미 한 일, 간식은 살 필요 없다. 마지막 'I’ll do that' 앞의 요청이 답이다."
+ },
+ {
+  "num": 6,
+  "type": "금액",
+  "difficulty": "중",
+  "speakers": "W/M",
+  "topic": "서커스 박물관 입장권",
+  "question": "대화를 듣고, 남자가 지불할 금액을 고르시오.",
+  "script": "W: Welcome to the Grand Circus Museum. How may I help you?\nM: Hi, I’d like to purchase admission tickets. How much are they?\nW: They’re 10 dollars per person. The ticket price is the same for both children and adults.\nM: That’s fine. I need five tickets for my family.\nW: Sure. For your information, there’s a special exhibition on the history of Asian circuses. It costs 4 dollars per person to experience it.\nM: Sounds interesting. I’ll take five special exhibition tickets as well.\nW: Okay. So, you want five admission tickets and five special exhibition tickets, right?\nM: Correct. Can I use this discount coupon?\nW: Let me see. [Pause] Yes, you get a 10 percent discount off your total purchase.\nM: Great. Here’s my credit card.",
+  "choices": [
+   "$45",
+   "$50",
+   "$60",
+   "$63",
+   "$70"
+  ],
+  "answer": 4,
+  "explain": "입장권 10달러×5와 특별전 4달러×5를 더한 70달러에서 10% 할인하면 70×0.9=63달러이다.",
+  "keyExpressions": [
+   [
+    "purchase",
+    "구매하다"
+   ],
+   [
+    "special exhibition",
+    "특별전"
+   ],
+   [
+    "discount",
+    "할인"
+   ]
+  ],
+  "tip": "🎯 금액 유형: 어른·아이 가격이 같다는 점을 잡고, 5인분 합계 70달러에 마지막 10% 할인을 적용한다."
+ },
+ {
+  "num": 7,
+  "type": "이유",
+  "difficulty": "하",
+  "speakers": "M/W",
+  "topic": "팝업 마켓 불참",
+  "question": "대화를 듣고, 여자가 K-music Pop-up Market에 갈 수 없는 이유를 고르시오.",
+  "script": "M: Hi, Maya. Where are you heading?\nW: I’m on the way to the library to return some books.\nM: Okay. Guess what? The K-music Pop-up Market will open this Saturday for one day only. Let’s go together.\nW: I’m afraid I can’t go.\nM: Really? Are you still working part-time on weekends?\nW: No, I don’t work weekends anymore.\nM: Well, I heard you have a debate competition next week. Are you preparing for it this Saturday?\nW: I’m not. The competition has been delayed until next month.\nM: Then, why can’t you go to the pop-up market?\nW: Actually, I’m going camping with my family this weekend.\nM: Oh, I see. I hope you have fun with your family.",
+  "choices": [
+   "가족과 캠핑을 가야 해서",
+   "친구와 음악회에 가야 해서",
+   "토론 대회를 준비해야 해서",
+   "도서관 행사에 참가해야 해서",
+   "아르바이트를 하러 가야 해서"
+  ],
+  "answer": 1,
+  "explain": "아르바이트와 토론 대회 준비는 모두 부정하고 이번 주말 가족과 캠핑을 간다고 했으므로 ①이 정답이다.",
+  "keyExpressions": [
+   [
+    "heading",
+    "향하는"
+   ],
+   [
+    "debate competition",
+    "토론 대회"
+   ],
+   [
+    "delayed",
+    "연기된"
+   ]
+  ],
+  "tip": "🎯 이유 유형: 남자의 추측(아르바이트·토론 대회)은 모두 부정된다. 'Actually' 뒤 가족 캠핑이 진짜 이유다."
+ },
+ {
+  "num": 8,
+  "type": "언급",
+  "difficulty": "하",
+  "speakers": "M/W",
+  "topic": "건물 개방 주간 행사",
+  "question": "대화를 듣고, Open Buildings Week에 관해 언급되지 않은 것을 고르시오.",
+  "script": "M: Jane, did you hear about Open Buildings Week? Our city is opening some historic and well-known buildings to the public.\nW: Interesting! When is it?\nM: The event runs from December 14th to December 20th. But we need to register in advance.\nW: Okay. How can I register for it?\nM: You need to fill out and submit a registration form on the city website.\nW: All right. Is there a participation fee?\nM: Yes. For 2 dollars, anyone can explore the buildings. I have more information on my phone. Take a look.\nW: Oh, there’s a special lecture about our city’s architectural history, too.\nM: Isn’t that fantastic? How about going to the event together?\nW: Sounds great.",
+  "choices": [
+   "기간",
+   "등록 방법",
+   "기념품",
+   "참가비",
+   "특별 강연"
+  ],
+  "answer": 3,
+  "explain": "기간(12월 14~20일), 등록 방법(시 웹사이트), 참가비(2달러), 특별 강연은 나오지만 기념품은 없어 ③이 정답이다.",
+  "keyExpressions": [
+   [
+    "historic",
+    "역사적인"
+   ],
+   [
+    "in advance",
+    "미리"
+   ],
+   [
+    "architectural",
+    "건축의"
+   ]
+  ],
+  "tip": "🎯 언급 유형: When·How·fee 질문과 휴대폰 정보 속 강연까지 체크하면 나오지 않은 기념품이 남는다."
+ },
+ {
+  "num": 9,
+  "type": "내용일치",
+  "difficulty": "하",
+  "speakers": "M",
+  "topic": "학교 한복의 날",
+  "question": "Hanbok Day에 관한 다음 내용을 듣고, 일치하지 않는 것을 고르시오.",
+  "script": "M: Hello, students! I’m Vice Principal Minsu Kim. I’m excited to announce the upcoming Hanbok Day event at our school! This event will be held next Friday. On that day, you’ll have the opportunity to participate in traditional Korean cultural activities, like games and dances. Also, you can learn about how Hanboks are designed. Students are encouraged to come to school dressed in a Hanbok. If you don’t own a Hanbok, our school will lend you one. However, Hanbok accessories, such as hats or bags, are not provided. Lastly, to remember this special event, there will be a Hanbok photo zone in the art room. For more information, visit our school website.",
+  "choices": [
+   "다음 주 금요일에 열릴 것이다.",
+   "전통 한국 문화 활동들에 참여할 기회가 있을 것이다.",
+   "학생들은 한복을 입고 등교할 것이 권장된다.",
+   "한복 액세서리가 제공된다.",
+   "미술실에 한복 포토존이 있을 것이다."
+  ],
+  "answer": 4,
+  "explain": "모자나 가방 같은 한복 액세서리는 제공되지 않는다고 했으므로 액세서리가 제공된다는 ④가 일치하지 않는다.",
+  "keyExpressions": [
+   [
+    "upcoming",
+    "다가오는"
+   ],
+   [
+    "traditional",
+    "전통적인"
+   ],
+   [
+    "are encouraged to",
+    "~하도록 권장되다"
+   ]
+  ],
+  "tip": "🎯 내용일치 유형: 'However, ... are not provided'처럼 However 뒤 부정이 정답 단서다. 한복 대여와 혼동하지 말 것."
+ },
+ {
+  "num": 10,
+  "type": "도표",
+  "difficulty": "중",
+  "speakers": "W/M",
+  "topic": "아들에게 줄 연 고르기",
+  "question": "다음 표를 보면서 대화를 듣고, 남자가 주문할 연을 고르시오.",
+  "script": "W: Honey, what are you doing on your computer?\nM: I’m shopping for a kite for our son Liam.\nW: Do you want me to help you choose one?\nM: Sure. Here are the five most popular models.\nW: Let me see. [Pause] I think the 30-inch kite would be too small.\nM: So do I. Then, what about the price?\nW: Their prices seem reasonable except this one. I think 40 dollars is too much for a kite.\nM: I agree. As for the shape, let’s skip the butterfly kite. Liam is not into butterflies.\nW: You’re right. Now we have two options left. One has a kite tail, and the other doesn’t.\nM: Let’s choose the one with a kite tail. It would look cool moving in the wind.\nW: All right. Then, this is the kite for our son.\nM: Great. I’ll order it now.",
+  "choices": [
+   "A $15 Dragon ◯",
+   "B $20 Eagle ☓",
+   "C $25 Butterfly ☓",
+   "D $30 Dragon ◯",
+   "E $40 Butterfly ◯"
+  ],
+  "answer": 4,
+  "explain": "30인치 연 제외, 40달러 E 제외, 나비 모양 C 제외 후 남은 둘 중 꼬리가 있는 D를 고른다.",
+  "keyExpressions": [
+   [
+    "reasonable",
+    "적당한, 합리적인"
+   ],
+   [
+    "except",
+    "~을 제외하고"
+   ],
+   [
+    "is not into",
+    "~을 좋아하지 않는다"
+   ]
+  ],
+  "tip": "🎯 도표 유형: 크기→가격→모양→꼬리 순서로 지운다. 'Now we have two options left' 뒤 꼬리 유무가 결정적이다."
+ },
+ {
+  "num": 11,
+  "type": "짧은대화응답",
+  "difficulty": "중",
+  "speakers": "W/M",
+  "topic": "현장학습 조 편성",
+  "question": "대화를 듣고, 여자의 마지막 말에 대한 남자의 응답으로 가장 적절한 것을 고르시오.",
+  "script": "W: Mr. Lee, I can’t find my name on the group list for the class field trip.\nM: I know. You transferred to our school last week, so I’m updating the list. Let me see. [Pause] You can choose group A or B.\nW: I recently became friends with John, and he’s listed in group A. I’d like you to add my name to that group.\nM: ___",
+  "choices": [
+   "No problem. I’ll put your name down there.",
+   "Too late. I’ve already joined the group.",
+   "Of course. The class field trip went really well.",
+   "No. You can’t take her name off the group list.",
+   "Sounds good. You can transfer to a new school."
+  ],
+  "answer": 1,
+  "explain": "여학생이 John이 있는 A조에 이름을 넣어 달라고 부탁했으므로 그 조에 넣어 주겠다는 ①이 적절하다.",
+  "keyExpressions": [
+   [
+    "field trip",
+    "현장학습"
+   ],
+   [
+    "transferred",
+    "전학 왔다"
+   ],
+   [
+    "updating",
+    "갱신하는"
+   ]
+  ],
+  "tip": "🎯 응답 유형: 마지막 말은 'add my name to that group' 부탁이다. 수락하는 'put your name down there'가 답이다."
+ },
+ {
+  "num": 12,
+  "type": "짧은대화응답",
+  "difficulty": "중",
+  "speakers": "M/W",
+  "topic": "늦은 기차표 예매",
+  "question": "대화를 듣고, 남자의 마지막 말에 대한 여자의 응답으로 가장 적절한 것을 고르시오.",
+  "script": "[Cell phone rings.]\nM: Honey, I’m calling because the meeting is taking longer than expected, so I’m going to miss the 3 o’clock train we booked.\nW: Oh, no. Then, do you want me to see if I can reserve tickets for a later train for us?\nM: Could you do that? That would be great.\nW: ___",
+  "choices": [
+   "No way! The train arrived sooner than expected.",
+   "Nice. I’m glad you could make it to the meeting.",
+   "Terrific! There’ll be a new train station in our city.",
+   "Certainly. You must keep your ticket until the show ends.",
+   "Okay. Let me call you back after checking if it’s possible."
+  ],
+  "answer": 5,
+  "explain": "남자가 나중 기차표 예약을 부탁했으므로 가능한지 확인하고 다시 전화하겠다는 ⑤가 적절하다.",
+  "keyExpressions": [
+   [
+    "than expected",
+    "예상보다"
+   ],
+   [
+    "booked",
+    "예약했다"
+   ],
+   [
+    "reserve",
+    "예약하다"
+   ]
+  ],
+  "tip": "🎯 응답 유형: 마지막 'Could you do that?'은 예매 확인 부탁이다. 확인 후 연락하겠다는 답을 고른다. train만 반복한 ①·③은 함정이다."
+ },
+ {
+  "num": 13,
+  "type": "짧은대화응답",
+  "difficulty": "중",
+  "speakers": "M/W",
+  "topic": "잃어버린 열쇠고리 찾기",
+  "question": "대화를 듣고, 여자의 마지막 말에 대한 남자의 응답으로 가장 적절한 것을 고르시오.",
+  "script": "M: Gina, what are you doing in the middle of the street?\nW: Hi, Kevin. I’m looking for my teddy bear key chain. I might have lost it somewhere around here.\nM: You mean the key chain that was hanging on your backpack?\nW: Yeah, it was a birthday gift from my little brother.\nM: Oh! It must be meaningful to you.\nW: Yes, and my brother will be unhappy if he finds out I lost it.\nM: You’ve definitely got to find it.\nW: I know. But it isn’t anywhere I’ve looked.\nM: How about the science lab where we had class this morning?\nW: Oh, I didn’t look there. I need to go back and check.\nM: ___",
+  "choices": [
+   "Unfortunately, I left my keys at home.",
+   "Hopefully, you’ll be able to find it there.",
+   "Luckily, he can buy science magazines there.",
+   "Sorry. Hanging backpacks isn’t allowed here.",
+   "Absolutely. My brother loved the gift I gave him."
+  ],
+  "answer": 2,
+  "explain": "여자가 과학실에 돌아가 확인해 보겠다고 했으므로 그곳에서 찾기를 바란다는 ②가 적절하다.",
+  "keyExpressions": [
+   [
+    "in the middle of",
+    "~의 한가운데에"
+   ],
+   [
+    "meaningful",
+    "의미 있는"
+   ],
+   [
+    "definitely",
+    "반드시"
+   ]
+  ],
+  "tip": "🎯 응답 유형: 마지막 말 'I need to go back and check'에는 찾길 바란다는 격려가 어울린다. keys·science를 반복한 선택지는 함정이다."
+ },
+ {
+  "num": 14,
+  "type": "짧은대화응답",
+  "difficulty": "중",
+  "speakers": "W/M",
+  "topic": "유명인 사생활 존중",
+  "question": "대화를 듣고, 남자의 마지막 말에 대한 여자의 응답으로 가장 적절한 것을 고르시오.",
+  "script": "W: Dad, this restaurant is amazing.\nM: It is. Are you ready to order?\nW: Well, I’m thinking about the shrimp pasta. [Pause] Look, Dad! Isn’t that Mariah Windey sitting over there?\nM: Oh, you’re right! She was in your favorite movie, The Queen and Love.\nW: I’d love to get a photo with her. Let’s go over there now.\nM: I think we’d better not.\nW: Why not? I don’t want to miss this opportunity.\nM: It seems that she’s having dinner with her family, just like us. We should respect her privacy.\nW: Yeah, that’s probably true. But a photo takes only a minute. Wouldn’t that be okay?\nM: It’s not about how long it takes. You would be interrupting her meal. So, we should leave her alone.\nW: ___",
+  "choices": [
+   "You have to believe me. I can be a famous actor.",
+   "That’s great. You finally got her photo.",
+   "I’ve definitely got to see the movie.",
+   "I guess you’re right. I won’t bother her.",
+   "Let’s make some shrimp pasta for dinner then."
+  ],
+  "answer": 4,
+  "explain": "아빠가 식사를 방해하니 그냥 두자고 했으므로 맞는 말이라며 방해하지 않겠다는 ④가 적절하다.",
+  "keyExpressions": [
+   [
+    "respect her privacy",
+    "그녀의 사생활을 존중하다"
+   ],
+   [
+    "interrupting",
+    "방해하는"
+   ],
+   [
+    "leave her alone",
+    "그녀를 내버려 두다"
+   ]
+  ],
+  "tip": "🎯 응답 유형: 마지막 'we should leave her alone'은 설득이다. 설득을 받아들이는 'I guess you’re right'가 답이다."
+ },
+ {
+  "num": 15,
+  "type": "상황적절표현",
+  "difficulty": "중",
+  "speakers": "M",
+  "topic": "카페 무설탕 음료 제안",
+  "question": "다음 상황 설명을 듣고, Amy가 Jake에게 할 말로 가장 적절한 것을 고르시오.",
+  "script": "M: Jake owns a brunch café, and Amy works at his café. His café is doing okay, but not as well as he hoped, so he’s trying to find ways to increase sales. Recently, Amy has noticed that more and more customers are asking for drinks that don’t contain sugar. She remembers an article that said many people are trying to cut down on the amount of sugar in their daily lives. Amy thinks serving sugar-free drinks will increase sales by attracting customers who are concerned about their health. So, Amy wants to suggest to Jake that he introduce zero-sugar beverages to the menu. In this situation, what would Amy most likely say to Jake?",
+  "choices": [
+   "You should stop using those non-organic coffee beans.",
+   "How about cutting down on sugary drinks for your health?",
+   "We’d better use social media to make our café popular.",
+   "We must raise our drink prices to reflect the cost of sugar.",
+   "Why don’t you include sugar-free drinks on the menu?"
+  ],
+  "answer": 5,
+  "explain": "Amy는 Jake에게 무설탕 음료를 메뉴에 넣자고 제안하려 하므로 ⑤가 적절하다.",
+  "keyExpressions": [
+   [
+    "increase sales",
+    "매출을 늘리다"
+   ],
+   [
+    "cut down on",
+    "~을 줄이다"
+   ],
+   [
+    "attracting",
+    "끌어들이는"
+   ]
+  ],
+  "tip": "🎯 상황 유형: 'suggest to Jake that he introduce zero-sugar beverages' 문장이 답이다. 건강 위해 줄이라는 ②는 함정이다."
+ },
+ {
+  "num": 16,
+  "type": "주제",
+  "difficulty": "중",
+  "speakers": "W",
+  "topic": "과거 지위의 상징 물건",
+  "question": "여자가 하는 말의 주제로 가장 적절한 것은?",
+  "script": "W: Hello, class. Some common stuff in our lives had different values centuries ago. Today, we’re learning about everyday objects in these days that previously demonstrated the high status of their owners. First, board games weren’t just a form of entertainment in the past. In Egypt, board games were expensive gifts to signify status. Some were so precious that they were even buried with royalty. Second, unlike today, ice cream was once only available for people with wealth and power. Making ice cream in warm regions required salt and ice, which were rare in the past. But people with power could access these resources. Third, mirrors used to be a main feature of the homes of the powerful. Since producing them needed expensive materials and specialized skills, only those with high status could possess them. Lastly, tulips were once connected to a royal family in the Ottoman Empire. The royal family grew tulips and used them to display their power to foreign visitors of high status. Now, let’s watch a related video.",
+  "choices": [
+   "common items today that showed high status in the past",
+   "extraordinary objects originating from local traditions",
+   "techniques to display objects that illustrate status",
+   "economic strategies to increase one’s wealth",
+   "impacts of exporting rare materials on trade"
+  ],
+  "answer": 1,
+  "explain": "여자가 예전에 주인의 높은 지위를 보여 주던 오늘날의 일상 물건을 배운다고 밝히므로 ①이 정답이다.",
+  "keyExpressions": [
+   [
+    "demonstrated",
+    "보여 주었다"
+   ],
+   [
+    "status",
+    "지위"
+   ],
+   [
+    "signify",
+    "나타내다, 의미하다"
+   ]
+  ],
+  "tip": "🎯 주제 유형: 'everyday objects ... that previously demonstrated the high status' 주제문을 선택지의 바뀐 말과 연결한다."
+ },
+ {
+  "num": 17,
+  "type": "세부내용",
+  "difficulty": "하",
+  "speakers": "W",
+  "topic": "과거 지위의 상징 물건",
+  "question": "언급된 물건이 아닌 것은?",
+  "script": "W: Hello, class. Some common stuff in our lives had different values centuries ago. Today, we’re learning about everyday objects in these days that previously demonstrated the high status of their owners. First, board games weren’t just a form of entertainment in the past. In Egypt, board games were expensive gifts to signify status. Some were so precious that they were even buried with royalty. Second, unlike today, ice cream was once only available for people with wealth and power. Making ice cream in warm regions required salt and ice, which were rare in the past. But people with power could access these resources. Third, mirrors used to be a main feature of the homes of the powerful. Since producing them needed expensive materials and specialized skills, only those with high status could possess them. Lastly, tulips were once connected to a royal family in the Ottoman Empire. The royal family grew tulips and used them to display their power to foreign visitors of high status. Now, let’s watch a related video.",
+  "choices": [
+   "board games",
+   "chocolate",
+   "ice cream",
+   "mirrors",
+   "tulips"
+  ],
+  "answer": 2,
+  "explain": "보드게임·아이스크림·거울·튤립은 차례로 나오지만 초콜릿은 언급되지 않으므로 ②가 정답이다.",
+  "keyExpressions": [
+   [
+    "precious",
+    "귀중한"
+   ],
+   [
+    "possess",
+    "소유하다"
+   ],
+   [
+    "royalty",
+    "왕족"
+   ]
+  ],
+  "tip": "🎯 세부내용 유형: First·Second·Third·Lastly 뒤 물건을 표시한다. 아이스크림과 어울리는 chocolate이 함정이다."
+ }
+]
