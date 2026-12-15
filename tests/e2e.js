@@ -374,7 +374,9 @@ async function srsSuite() {
   await rest('settings', { owner: true, method: 'PATCH', body: JSON.stringify({ teacherPw: 'tpw1234', suneungDate: iso(todayN + 200), examSchedule: { date: iso(todayN + 3), desc: '1주차' } }) });
   await rest('examRange', { owner: true, method: 'PUT', body: JSON.stringify({ setId: 'core', setName: '수능 핵심 필수', week: 1 }) });
   const t = await page();
+  await setRules(OPEN); // 선생님 첫 로그인(계정 자동 생성)은 열린 규칙에서, 그다음 다시 엄격 규칙
   ok(await teacherToDashboard(t, 'tpw1234'), '선생님 화면');
+  await setRules(STRICT);
   await t.waitForTimeout(2000);
   const badge = await t.evaluate(() => (document.getElementById('srs-badge-stu_1') || {}).textContent || '');
   ok(/숙달/.test(badge) && /시험일 기억 \d+%/.test(badge), '학생 목록 배지에 시험일 기억 (' + badge + ')');
