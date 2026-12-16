@@ -36,43 +36,66 @@ const Utils = {
   },
 
   // ── TTS ──
+  // 영어 원어민 음성 선택 (품질 순서)
+  pickVoice() {
+    const voices = (window.speechSynthesis && window.speechSynthesis.getVoices()) || [];
+    for (const name of ['Google US English', 'Samantha', 'Alex', 'Karen', 'Daniel', 'Moira', 'Rishi']) {
+      const v = voices.find(v => v.name.includes(name));
+      if (v) return v;
+    }
+    return voices.find(v => v.lang === 'en-US') || voices.find(v => v.lang.startsWith('en')) || null;
+  },
+
+  // 읽기 정지. 예약해 둔 대체 읽기까지 취소해야 하므로 speechSynthesis.cancel() 대신 이걸 쓴다.
+  stop() {
+    clearTimeout(Utils._watch);
+    Utils._utterance = null;
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+  },
+
+  // speechSynthesis.speak 대신 사용. 'Google …' 같은 인터넷 음성은 가끔 시작을 못 하므로,
+  // 2.5초 안에 시작하지 않거나 음성 오류가 나면 그 한 번만 기기에 설치된 음성으로 읽는다.
+  say(u) {
+    const synth = window.speechSynthesis;
+    clearTimeout(Utils._watch);
+    Utils._utterance = u; // 재생 중에 메모리에서 지워지지 않게 붙잡아 둠
+    const local = u.voice && u.voice.localService === false &&
+      synth.getVoices().find(v => v.localService && v.lang.slice(0, 2) === u.lang.slice(0, 2));
+    if (local) {
+      const onend = u.onend, onerror = u.onerror;
+      const fallback = () => {
+        if (Utils._utterance !== u) return;
+        clearTimeout(Utils._watch);
+        u.onstart = u.onend = u.onerror = null;
+        synth.cancel();
+        const r = new SpeechSynthesisUtterance(u.text);
+        r.lang = u.lang; r.rate = u.rate; r.pitch = u.pitch; r.voice = local;
+        r.onend = onend; r.onerror = onerror;
+        Utils._utterance = r;
+        synth.speak(r);
+      };
+      u.onstart = () => clearTimeout(Utils._watch);
+      u.onend = e => { clearTimeout(Utils._watch); if (onend) onend.call(u, e); };
+      u.onerror = e => {
+        if (['network', 'synthesis-failed', 'synthesis-unavailable', 'voice-unavailable', 'audio-busy'].includes(e.error)) { fallback(); return; }
+        if (Utils._utterance === u) clearTimeout(Utils._watch);
+        if (onerror) onerror.call(u, e);
+      };
+      Utils._watch = setTimeout(fallback, 2500);
+    }
+    synth.speak(u);
+  },
+
   speak(text, rate) {
     if (!window.speechSynthesis) return;
-    window.speechSynthesis.cancel();
+    Utils.stop();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'en-US';
     u.rate = rate || 0.85;
     u.pitch = 1.0;
-
-    // 영어 원어민 음성 선택 (품질 순서)
-    const preferred = [
-      'Google US English', 'Samantha', 'Alex',
-      'Karen', 'Daniel', 'Moira', 'Rishi'
-    ];
-    const getVoice = () => {
-      const voices = window.speechSynthesis.getVoices();
-      for (const name of preferred) {
-        const v = voices.find(v => v.name === name || v.name.includes(name));
-        if (v) return v;
-      }
-      // fallback: en-US 아무 목소리
-      return voices.find(v => v.lang === 'en-US') ||
-             voices.find(v => v.lang.startsWith('en')) || null;
-    };
-
-    const voice = getVoice();
-    if (voice) {
-      u.voice = voice;
-      window.speechSynthesis.speak(u);
-    } else {
-      // 음성 목록이 아직 로드 안 됐을 경우 대기
-      window.speechSynthesis.onvoiceschanged = () => {
-        u.voice = getVoice();
-        window.speechSynthesis.speak(u);
-        window.speechSynthesis.onvoiceschanged = null;
-      };
-      window.speechSynthesis.speak(u);
-    }
+    const voice = Utils.pickVoice(); // 목록이 아직 비었으면 기본 en-US 음성으로 바로 읽음
+    if (voice) u.voice = voice;
+    Utils.say(u);
   },
 
   // ── Date ──
@@ -324,3 +347,22 @@ const Utils = {
     }
   },
 };
+
+// 발음 미리 깨우기: 인터넷 음성은 첫 발음이 0.6~1.5초 늦다. 첫 클릭 때 소리 없이 한 번 읽어 두면 0.3초 안팎.
+// (버튼 자체의 읽기가 먼저 실행된 뒤라, 읽는 중이면 건너뛴다)
+if (typeof document !== 'undefined' && window.speechSynthesis) {
+  window.speechSynthesis.getVoices(); // 음성 목록 불러오기 시작
+  const warm = () => {
+    const synth = window.speechSynthesis;
+    if (synth.speaking || synth.pending) { document.removeEventListener('click', warm); return; }
+    const voice = Utils.pickVoice();
+    if (!voice) return; // 목록이 아직이면 다음 클릭에
+    document.removeEventListener('click', warm);
+    if (voice.localService !== false) return;
+    const u = new SpeechSynthesisUtterance('a');
+    u.voice = voice; u.lang = 'en-US'; u.volume = 0;
+    Utils._warm = u;
+    synth.speak(u);
+  };
+  document.addEventListener('click', warm);
+}

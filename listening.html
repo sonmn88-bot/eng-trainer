@@ -533,14 +533,14 @@ var currentSpeakingEl = null;
 function speakSentence(el, text) {
   // 이미 같은 문장이면 취소 (토글)
   if (currentSpeakingEl === el) {
-    window.speechSynthesis.cancel();
+    Utils.stop();
     el.classList.remove('speaking');
     currentSpeakingEl = null;
     return;
   }
   // 이전 하이라이트 제거
   if (currentSpeakingEl) currentSpeakingEl.classList.remove('speaking');
-  window.speechSynthesis.cancel();
+  Utils.stop();
 
   currentSpeakingEl = el;
   el.classList.add('speaking');
@@ -554,33 +554,17 @@ function speakSentence(el, text) {
 function speakText(text, onend) {
   if (!window.speechSynthesis) return;
   if (ttsPlaying) stopTts();
-  window.speechSynthesis.cancel();
+  Utils.stop();
   var u = new SpeechSynthesisUtterance(text);
   u.lang = 'en-US';
   u.rate = ttsRate;
   u.pitch = 1.0;
 
-  // 영어 원어민 음성 선택 (있으면)
-  var voices = window.speechSynthesis.getVoices();
-  var preferred = ['Google US English', 'Samantha', 'Alex', 'Karen', 'Daniel'];
-  for (var p = 0; p < preferred.length; p++) {
-    for (var v = 0; v < voices.length; v++) {
-      if (voices[v].name === preferred[p] || voices[v].name.indexOf(preferred[p]) !== -1) {
-        u.voice = voices[v];
-        break;
-      }
-    }
-    if (u.voice) break;
-  }
-  // fallback: en-US 아무 목소리
-  if (!u.voice) {
-    for (var v = 0; v < voices.length; v++) {
-      if (voices[v].lang === 'en-US') { u.voice = voices[v]; break; }
-    }
-  }
+  var voice = Utils.pickVoice();
+  if (voice) u.voice = voice;
 
   if (onend) u.onend = onend;
-  window.speechSynthesis.speak(u);
+  Utils.say(u);
 }
 
 function toggleScript() {
@@ -931,7 +915,7 @@ function lqMarkSpeaking(idx) {
 }
 function stopTts() {
   ttsToken++;
-  if (ttsPlaying && window.speechSynthesis) window.speechSynthesis.cancel();
+  if (ttsPlaying && window.speechSynthesis) Utils.stop();
   ttsPlaying = false;
   lqMarkSpeaking(-1);
   var b = document.getElementById('play-btn');
@@ -941,7 +925,7 @@ function ttsToggle() {
   if (!window.speechSynthesis) { showBmToast('이 기기는 읽어주기를 지원하지 않아요'); return; }
   if (ttsPlaying) { stopTts(); return; }
   if (ttsIdx >= lqSents.length) ttsIdx = 0;
-  window.speechSynthesis.cancel();
+  Utils.stop();
   ttsPlaying = true;
   document.getElementById('play-btn').textContent = '⏸';
   var token = ++ttsToken;
@@ -973,7 +957,7 @@ function lqSpeakFrom(token) {
     var next = lqSents[ttsIdx];
     setTimeout(function() { lqSpeakFrom(token); }, next && next.speaker !== prevSpk ? 350 : 120);
   };
-  window.speechSynthesis.speak(u);
+  Utils.say(u);
 }
 function ttsSeek(d) {
   var playing = ttsPlaying;
