@@ -7,3 +7,15 @@ database-debug.log
 # 수능 핵심 필수 단어는 단어 잠금 서버(D1)에만 둠 — 저장소(공개)에 다시 올라가지 않게
 data/words/core-essential.js
 data/archive/core-essential-*.js
+# 나머지 단어장·예문·연상법·혼동 단어쌍도 서버(D1)에만 (저작권). 원본은 저장소 밖 eng-trainer-private/words
+data/words/wm-basic.js
+data/words/wm-hyper1000.js
+data/words/wm-suneung2000.js
+data/words/wm-edu.js
+data/words/ebs-voca-*.js
+data/words/examples.js
+data/words/examples-extra.js
+data/words/ebs-examples-*.js
+data/words/mnemonics.js
+data/words/confuse-pairs.js
+data/words/phrases.js

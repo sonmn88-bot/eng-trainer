@@ -163,6 +163,27 @@ ok((await call('GET', '/words?set=core', 'U1')).j.upTo === 1, '다시 잠그면 
 ok((await call('POST', '/admin/gate', 'T1', { sid: 's1', set: 'core', unlocked: 9 })).status === 400, '없는 주차는 거부');
 ok((await call('POST', '/admin/gate', 'T1', { sid: '../x', set: 'core', unlocked: 1 })).status === 400, '이상한 학생 id 거부');
 
+// 8) 잠금 없는 단어장·덩어리 자료(예문 등): 로그인만 하면 전부, 원래 줄 그대로
+const ROWS = [['apple', '사과', 'Day 01'], ['bank', '은행', 'Day 02', '추가칸']];
+ROWS.forEach((w, i) => sq.prepare('INSERT INTO set_rows VALUES (?, ?, ?)').run('wm-basic', i + 1, JSON.stringify(w)));
+const EX = { apple: { en: 'An apple a day.', ko: '하루 사과 하나.' }, bank: { en: "It's a bank.", ko: '은행이다.' } };
+const exJson = JSON.stringify(EX);
+sq.prepare('INSERT INTO blob VALUES (?, ?, ?)').run('examples', 1, exJson.slice(0, 20));
+sq.prepare('INSERT INTO blob VALUES (?, ?, ?)').run('examples', 2, exJson.slice(20));
+r = await call('GET', '/words?set=wm-basic', null);
+ok(r.status === 401 && !(r.j && r.j.words), '잠금 없는 단어장도 로그인 안 하면 401');
+r = await call('GET', '/data?name=examples', null);
+ok(r.status === 401 && !(r.j && r.j.apple), '예문도 로그인 안 하면 401');
+r = await call('GET', '/words?set=wm-basic', 'U1');
+ok(r.status === 200 && JSON.stringify(r.j.words) === JSON.stringify(ROWS) && !('upTo' in r.j), '학생은 잠금 없는 단어장 전부 (원래 줄 그대로)');
+ok((await call('GET', '/words?set=wm-basic', 'T1')).j.words.length === 2, '선생님도 잠금 없는 단어장 전부');
+r = await call('GET', '/data?name=examples', 'U1');
+ok(r.status === 200 && JSON.stringify(r.j) === exJson, '예문 조각을 이어 붙여 그대로');
+ok((await call('GET', '/words?set=nothing', 'U1')).status === 404, '없는 단어장 404');
+ok((await call('GET', '/data?name=nothing', 'U1')).status === 404, '없는 자료 404');
+ok((await call('GET', '/data?name=../x', 'U1')).status === 400, '이상한 자료 이름 거부');
+ok((await call('GET', '/words?set=core', 'U1')).j.upTo === 1, '잠금은 수능 핵심 필수에만 그대로');
+
 Date.now = realNow;
 console.log(fail ? `worker-words: ${fail}개 실패` : 'worker-words: 통과');
 process.exit(fail ? 1 : 0);

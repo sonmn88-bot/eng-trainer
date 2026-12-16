@@ -12,3 +12,7 @@ CREATE TABLE IF NOT EXISTS attempt (id INTEGER PRIMARY KEY AUTOINCREMENT, sid TE
 CREATE INDEX IF NOT EXISTS attempt_sid ON attempt (sid, set_id, at);
 -- 틀린 적 있는 단어 (누적 복습에서 먼저 냄)
 CREATE TABLE IF NOT EXISTS miss (sid TEXT NOT NULL, set_id TEXT NOT NULL, en TEXT NOT NULL, n INTEGER NOT NULL, last INTEGER NOT NULL, PRIMARY KEY (sid, set_id, en));
+-- 잠금 없는 단어장(로그인만 하면 전부): 원래 파일의 한 줄([영어, 뜻, ...])을 JSON 그대로
+CREATE TABLE IF NOT EXISTS set_rows (set_id TEXT NOT NULL, idx INTEGER NOT NULL, row TEXT NOT NULL, PRIMARY KEY (set_id, idx));
+-- 예문·연상법·혼동 단어쌍 같은 덩어리 자료: JSON을 조각(part)으로 나눠 저장 (SQL 한 문장 100KB 제한)
+CREATE TABLE IF NOT EXISTS blob (name TEXT NOT NULL, part INTEGER NOT NULL, body TEXT NOT NULL, PRIMARY KEY (name, part));

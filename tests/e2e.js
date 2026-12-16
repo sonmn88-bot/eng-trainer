@@ -552,6 +552,10 @@ async function lockedWeeksSuite() {
   const words = []; for (let wk = 1; wk <= 2; wk++) for (let i = 0; i < 150; i++) words.push(['w' + wk + '_' + i, '뜻' + wk + '_' + i, 'Day ' + wk]);
   const ST = { set: 'core', week: 2, weeks: 12, stage: 'cum', pending: 0, maxWrong: 5, cumPass: 45, cumN: 50, secPerQ: 6, fails: 0, wait: null,
     fullLast: { correct: 148, total: 150, passed: true }, cumLast: { correct: 41, total: 50, passed: false } };
+  const OPEN = []; for (let i = 0; i < 120; i++) OPEN.push(['open' + i, '열림' + i, 'Day ' + String(1 + Math.floor(i / 60)).padStart(2, '0')]);
+  const DATA = { mnemonics: { open0: '오픈 연상' }, examples: { open0: { en: 'Open zero.', ko: '열림 영.' } }, 'examples-extra': { open1: { en: 'Open one.', ko: '열림 일.' } },
+    'ebs-examples-intro': {}, 'ebs-examples-basic': {}, 'confuse-pairs': [['affect', '영향', 'effect', '효과', '']] };
+  const dataAuth = [];
   const mock = async (p, guest) => {
     await p.context().addInitScript(() => { window.WORDS_API_OVERRIDE = 'https://words.test'; });
     await p.route(/^https:\/\/words\.test\//, (r) => {
@@ -559,7 +563,9 @@ async function lockedWeeksSuite() {
       const u = new URL(r.request().url());
       // 진짜 서버처럼: 로그인 토큰이 없으면 401
       if (guest || !/^Bearer \S{20,}/.test(r.request().headers()['authorization'] || '')) return r.fulfill({ status: 401, contentType: 'application/json', headers: H, body: '{"error":"login"}' });
+      if (u.pathname === '/words' && u.searchParams.get('set') !== 'core') return r.fulfill({ contentType: 'application/json', headers: H, body: JSON.stringify({ set: u.searchParams.get('set'), words: OPEN }) });
       if (u.pathname === '/words') return r.fulfill({ contentType: 'application/json', headers: H, body: JSON.stringify({ set: 'core', upTo: 2, words }) });
+      if (u.pathname === '/data') { dataAuth.push(!!r.request().headers()['authorization']); return r.fulfill({ contentType: 'application/json', headers: H, body: JSON.stringify(DATA[u.searchParams.get('name')] || {}) }); }
       if (u.pathname === '/state') return r.fulfill({ contentType: 'application/json', headers: H, body: JSON.stringify(ST) });
       return r.fulfill({ status: 404, headers: H, body: '{}' });
     });
@@ -593,6 +599,13 @@ async function lockedWeeksSuite() {
   ok(/먼저 3주차를 열어야 해요/.test(sh) && /3주차 열러 가기/.test(sh), '더 뒤 주차는 차례대로 열린다고 안내');
   await p.evaluate(() => [...document.querySelectorAll('#lk-sheet .lk-go')].pop().click()); await p.waitForTimeout(800);
   ok(/gate\.html\?stu=stu_1/.test(p.url()), '팝업 버튼으로 해금 시험 화면 이동');
+  // 나머지 단어장·예문·연상법·혼동 단어쌍도 서버에서 (로그인 토큰을 보냄)
+  await p.goto(BASE + '/vocab.html?stu=stu_1&name=' + encodeURIComponent('가나다')); await p.waitForTimeout(1500);
+  await p.evaluate(() => selectSet('wm-basic')); await p.waitForTimeout(1500);
+  ok(await p.evaluate(() => allWords.length === 120 && Object.keys(window._weekWords || {}).length === 2 && !document.querySelector('#week-grid .week-card.locked')), '잠금 없는 단어장은 서버에서 전부 (잠긴 카드 없음)');
+  await p.evaluate(() => window.loadExtras()); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => window.MNEMONICS.open0 === '오픈 연상' && window.EXAMPLES.open0.ko === '열림 영.' && window.EXAMPLES.open1.en === 'Open one.' && window.CONFUSE_PAIRS.length === 1), '예문·연상법·혼동 단어쌍을 서버에서 받아 합침');
+  ok(dataAuth.length >= 6 && dataAuth.length % 6 === 0 && dataAuth.every(Boolean), '예문 요청에 로그인 토큰 (' + dataAuth.length + '번)');
   // 로그인 안 한 손님: 서버가 401 → 단어 없이 잠긴 카드만
   const g = await page();
   await mock(g, true);
@@ -603,6 +616,9 @@ async function lockedWeeksSuite() {
   ok(gc.open === 0 && gc.locked.length === 12 && gc.locked.every((t) => /로그인하면 열려요/.test(t)), '손님은 12주 모두 잠김 (로그인하면 열려요)');
   await g.click('#wk-lock-1'); await g.waitForTimeout(500);
   ok(/로그인하러 가기/.test(await g.evaluate(() => document.getElementById('lk-sheet').innerText)), '손님 팝업은 로그인 안내');
+  await g.evaluate(() => closeLockSheet());
+  await g.evaluate(() => selectSet('wm-basic')); await g.waitForTimeout(1500);
+  ok(await g.evaluate(() => allWords.length === 0), '손님은 잠금 없는 단어장도 단어 없음');
   ok(!p._errs.length && !g._errs.length, '잠긴 주차 화면 오류 없음 ' + p._errs.concat(g._errs).join('|'));
 }
 

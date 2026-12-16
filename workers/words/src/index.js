@@ -1,6 +1,8 @@
 // 단어 잠금 서버: 학생마다 통과한 주차까지만 단어를 주고, 해금 시험을 서버에서 내고 채점한다.
 // 로그인: Authorization: Bearer <Firebase 로그인 토큰>. 학생은 uids/{uid}.id, 선생님은 admins/{uid}로 확인.
 //   GET  /words?set=core          열린 주차 단어 [[영어, 뜻, 'Day N']]. 로그인 없으면 GUEST_WEEKS주까지만(0이면 401). 선생님은 전부
+//   GET  /words?set=wm-basic      잠금 없는 단어장: 로그인한 학생·선생님에게 전부 (주차 잠금은 GATED 세트만)
+//   GET  /data?name=examples      예문·연상법·혼동 단어쌍 (로그인 필요)
 //   GET  /state?set=core          지금 주차·단계·다시 볼 수 있는 시각·이번 주차 최근 점수(fullLast·cumLast)
 //   POST /start {set, kind}        시험지(정답 없이). kind = full(이번 주 전체) | wrong(틀린 것만) | cum(누적 복습)
 //   POST /submit {id, answers}     서버 채점 → 결과·다음 단계
@@ -17,6 +19,8 @@ export const RULES = {
   alertFails: 3,
 };
 const SET_RE = /^[a-z0-9_-]{1,20}$/;
+// 주차 해금 시험이 걸린 단어장. 나머지 단어장은 로그인만 하면 전부
+export const GATED = new Set(['core']);
 let jwksCache = { keys: null, until: 0 };
 
 export default {
@@ -34,6 +38,7 @@ export default {
       if (route('GET', '/words')) return out(await getWords(req, env, set));
       const who = await whoIs(req, env);
       if (!who) return out(json({ error: 'login' }, 401));
+      if (route('GET', '/data')) return out(await getData(env, url.searchParams.get('name')));
       if (route('GET', '/state')) return out(await getState(env, who, set));
       if (route('POST', '/start')) return out(await start(env, who, await body(req)));
       if (route('POST', '/submit')) return out(await submit(env, who, await body(req)));
@@ -98,6 +103,7 @@ async function wordsUpTo(env, set, week) {
 }
 async function getWords(req, env, set) {
   checkSet(set);
+  if (!GATED.has(set)) return getOpenSet(req, env, set);
   const auth = req.headers.get('Authorization') || '';
   // 로그인 안 한 사람에게 보여 줄 주차 수. 0(기본)이면 단어를 하나도 주지 않고 401
   const guest = Math.max(0, parseInt(env.GUEST_WEEKS ?? '0', 10) || 0);
@@ -110,6 +116,22 @@ async function getWords(req, env, set) {
   else if (who) upTo = (await gateRow(env, who.sid, set)).unlocked;
   const rows = await wordsUpTo(env, set, upTo);
   return json({ set, upTo, words: rows.map((w) => [w.en, w.ko, 'Day ' + w.week]) });
+}
+
+// 잠금 없는 단어장: 로그인한 사람에게 원래 파일 그대로의 줄 전부
+async function getOpenSet(req, env, set) {
+  const who = await whoIs(req, env);
+  if (!who) return json({ error: 'login' }, 401);
+  const { results } = await env.DB.prepare('SELECT row FROM set_rows WHERE set_id = ? ORDER BY idx').bind(set).all();
+  if (!results || !results.length) return json({ error: 'no set' }, 404);
+  return json({ set, words: results.map((r) => JSON.parse(r.row)) });
+}
+// 덩어리 자료 (예문 등): 조각을 이어 붙여 그대로 돌려줌
+async function getData(env, name) {
+  if (!SET_RE.test(name || '')) throw bad('name');
+  const { results } = await env.DB.prepare('SELECT body FROM blob WHERE name = ? ORDER BY part').bind(name).all();
+  if (!results || !results.length) return json({ error: 'no data' }, 404);
+  return new Response(results.map((r) => r.body).join(''), { headers: { 'content-type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 }
 
 // ── 진행 상태 ──

@@ -33,17 +33,27 @@ if [ ! -f "$H2P/package/dist/html2pdf.bundle.min.js" ]; then
 fi
 export H2P_FILE="$PWD/$H2P/package/dist/html2pdf.bundle.min.js"
 
-# 수능 핵심 필수는 저장소에 없음(서버 전용) → 검사 동안만 git 기록의 v3를 임시로 꺼내 씀 (.gitignore, 끝나면 지움)
-CORE_TMP=""
-if [ ! -f data/words/core-essential.js ]; then
-  git show "${CORE_REV:-cc0fa2c}:data/words/core-essential.js" > data/words/core-essential.js
-  CORE_TMP=data/words/core-essential.js
-fi
+# 단어 파일(수능 핵심 필수·나머지 단어장·예문 등)은 저장소에 없음(서버 전용, 저작권)
+# → 검사 동안만 저장소 밖 원본(WORDS_SRC, 기본 ../eng-trainer-private/words)을 data/words/에 잠깐 복사 (.gitignore, 끝나면 지움)
+#   원본 폴더가 없으면 git 기록에서 꺼냄 (수능 핵심 필수 v3 = CORE_REV, 나머지 = WORDS_REV)
+WORDS_SRC="${WORDS_SRC:-$PWD/../eng-trainer-private/words}"
+WORDS_TMP=""
+for f in core-essential wm-basic wm-hyper1000 wm-suneung2000 wm-edu ebs-voca-intro ebs-voca-basic ebs-voca-adv \
+         examples examples-extra ebs-examples-intro ebs-examples-basic mnemonics confuse-pairs; do
+  t="data/words/$f.js"
+  [ -f "$t" ] && continue
+  if [ -f "$WORDS_SRC/$f.js" ]; then cp "$WORDS_SRC/$f.js" "$t"
+  elif [ "$f" = core-essential ]; then git show "${CORE_REV:-cc0fa2c}:$t" > "$t"
+  else git show "${WORDS_REV:-403f590}:$t" > "$t"
+  fi
+  WORDS_TMP="$WORDS_TMP $t"
+done
+export WORDS_TMP
 
 PORT="${PORT:-8799}"
 python3 -m http.server "$PORT" >/dev/null 2>&1 &
 SRV=$!
-trap 'kill $SRV 2>/dev/null || true; [ -n "$CORE_TMP" ] && rm -f "$CORE_TMP"' EXIT
+trap 'kill $SRV 2>/dev/null || true; [ -n "$WORDS_TMP" ] && rm -f $WORDS_TMP' EXIT
 export BASE_URL="http://localhost:$PORT"
 
 npx -y firebase-tools@13.29.1 emulators:exec --only auth,database --project eng-trainer-65cac "node tests/rules-roster.js && node tests/e2e.js"

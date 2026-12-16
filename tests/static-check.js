@@ -71,9 +71,17 @@ const coreLocal = fs.existsSync(path.join(ROOT, 'data/words/core-essential.js'))
 const apiUrl = (read('shared/words.js').match(/var API_URL = '([^']*)'/) || [])[1] || '';
 ok(coreLocal || /^https:\/\/[^/]+\.workers\.dev$/.test(apiUrl), `core 단어 파일이 사이트에 없으면 서버 주소 필요 (API_URL ${apiUrl || '비어 있음'})`);
 ok(!fs.existsSync(path.join(ROOT, 'data/archive')) || !fs.readdirSync(path.join(ROOT, 'data/archive')).some((n) => /core-essential/.test(n)), '예전 core 단어 파일이 사이트에 없음');
+// 저작권: 나머지 단어장·예문·연상법·혼동 단어쌍도 서버 전용 → 사이트(저장소)에 없어야 함 (검사 때만 run.sh가 잠깐 꺼냄)
+const SERVER_ONLY = ['wm-basic.js', 'wm-hyper1000.js', 'wm-suneung2000.js', 'wm-edu.js', 'ebs-voca-intro.js', 'ebs-voca-basic.js', 'ebs-voca-adv.js',
+  'examples.js', 'examples-extra.js', 'ebs-examples-intro.js', 'ebs-examples-basic.js', 'mnemonics.js', 'confuse-pairs.js', 'phrases.js'];
+const srvLocal = SERVER_ONLY.filter((n) => fs.existsSync(path.join(ROOT, 'data/words', n)));
+if (!process.env.WORDS_TMP) ok(!srvLocal.length && !coreLocal, '서버 전용 단어 파일이 사이트에 없음' + (srvLocal.length ? ' (있음: ' + srvLocal.join(', ') + ')' : ''));
+const wordsJs = read('shared/words.js');
+const pages = ['index.html', 'vocab.html', 'teacher.html', 'review.html', 'gate.html', 'listening.html'].map(read).join('\n');
+ok(!new RegExp('data/words/(' + SERVER_ONLY.map((n) => n.replace('.', '\\.')).join('|') + ')').test(pages), '화면이 서버 전용 단어 파일을 직접 부르지 않음');
 for (const s of catalog) {
   if (!s.wordCount) continue;
-  if (s.id === 'core' && !coreLocal) continue;
+  if (!fs.existsSync(path.join(ROOT, 'data/words', s.file))) { ok(/\bSERVER\b|LOCKED/.test(wordsJs) && (s.id === 'core' || new RegExp("'" + s.id + "': 1").test(wordsJs)), s.id + ' 파일 없음 → 서버에서 받음'); continue; }
   vm.runInContext(read('data/words/' + s.file), ctx);
   const n = (ctx.window[s.varName] || []).length;
   ok(n === s.wordCount, `${s.id} wordCount ${s.wordCount} = 파일 ${n}`);
