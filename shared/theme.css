@@ -1336,3 +1336,14 @@ input, select, textarea { border-radius: var(--rs); }
 /* N회독 노선: 복습이 밀린 주차는 노란 정거장 */
 .route li.due i { border-color: var(--due); }
 .route li.cur.due i { box-shadow: 0 0 0 3px var(--sur), 0 0 0 5px var(--due); }
+
+/* 선생님: 학생 한 명의 단어장별 해금 진도 (누르면 그 단어장 조정) */
+.gate-sets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.gate-set { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; min-height: 52px; padding: 8px 12px;
+  border: 1.5px solid var(--bdr); border-radius: 12px; background: var(--sur2); color: var(--txt); font-size: 13px; line-height: 1.35; text-align: left; cursor: pointer; position: relative; }
+.gate-set span { font-weight: 600; word-break: keep-all; }
+.gate-set b { font-size: 12px; font-weight: 600; color: var(--txt2); font-variant-numeric: tabular-nums; }
+.gate-set i { position: absolute; top: 8px; right: 10px; font-style: normal; font-weight: 700; }
+.gate-set.on { border-color: var(--gold); background: var(--gold-bg); }
+.gate-set.on b { color: var(--gold); }
+@media (min-width: 560px) { .gate-sets { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

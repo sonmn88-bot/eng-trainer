@@ -36,7 +36,7 @@ async function tok(sub) {
   const c = b64u(enc(JSON.stringify({ aud: 'eng-trainer-65cac', iss: 'https://securetoken.google.com/eng-trainer-65cac', sub, iat: now, exp: now + 3600 })));
   return h + '.' + c + '.' + b64u(new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', kp.privateKey, enc(h + '.' + c))));
 }
-const UIDS = { U1: { id: 's1' }, U2: { id: 's2' } }, ADMINS = { T1: true };
+const UIDS = { U1: { id: 's1' }, U2: { id: 's2' }, U3: { id: 's3' } }, ADMINS = { T1: true };
 globalThis.fetch = async (u) => {
   u = String(u);
   // 토큰(무작위 문자)에 'jwk'가 섞여도 헷갈리지 않게 키 주소를 정확히 비교
@@ -55,8 +55,8 @@ async function call(method, path, who, body, origin = ORI) {
   return { status: r.status, j, h: r.headers };
 }
 // 시험 풀기: nWrong개만 일부러 틀림 (wrongPick으로 어떤 걸 틀릴지 고름)
-async function take(who, kind, nWrong, wrongPick) {
-  const s = await call('POST', '/start', who, { set: 'core', kind });
+async function take(who, kind, nWrong, wrongPick, set = 'core') {
+  const s = await call('POST', '/start', who, { set, kind });
   if (s.status !== 200) return { start: s };
   const answers = s.j.items.map((it, i) => {
     const right = it.opts.indexOf(KO[it.en]);
@@ -165,24 +165,51 @@ ok((await call('POST', '/admin/gate', 'T1', { sid: '../x', set: 'core', unlocked
 
 // 8) 잠금 없는 단어장·덩어리 자료(예문 등): 로그인만 하면 전부, 원래 줄 그대로
 const ROWS = [['apple', '사과', 'Day 01'], ['bank', '은행', 'Day 02', '추가칸']];
-ROWS.forEach((w, i) => sq.prepare('INSERT INTO set_rows VALUES (?, ?, ?)').run('wm-basic', i + 1, JSON.stringify(w)));
+ROWS.forEach((w, i) => sq.prepare('INSERT INTO set_rows VALUES (?, ?, ?)').run('test-open', i + 1, JSON.stringify(w)));
 const EX = { apple: { en: 'An apple a day.', ko: '하루 사과 하나.' }, bank: { en: "It's a bank.", ko: '은행이다.' } };
 const exJson = JSON.stringify(EX);
 sq.prepare('INSERT INTO blob VALUES (?, ?, ?)').run('examples', 1, exJson.slice(0, 20));
 sq.prepare('INSERT INTO blob VALUES (?, ?, ?)').run('examples', 2, exJson.slice(20));
-r = await call('GET', '/words?set=wm-basic', null);
+r = await call('GET', '/words?set=test-open', null);
 ok(r.status === 401 && !(r.j && r.j.words), '잠금 없는 단어장도 로그인 안 하면 401');
 r = await call('GET', '/data?name=examples', null);
 ok(r.status === 401 && !(r.j && r.j.apple), '예문도 로그인 안 하면 401');
-r = await call('GET', '/words?set=wm-basic', 'U1');
+r = await call('GET', '/words?set=test-open', 'U1');
 ok(r.status === 200 && JSON.stringify(r.j.words) === JSON.stringify(ROWS) && !('upTo' in r.j), '학생은 잠금 없는 단어장 전부 (원래 줄 그대로)');
-ok((await call('GET', '/words?set=wm-basic', 'T1')).j.words.length === 2, '선생님도 잠금 없는 단어장 전부');
+ok((await call('GET', '/words?set=test-open', 'T1')).j.words.length === 2, '선생님도 잠금 없는 단어장 전부');
 r = await call('GET', '/data?name=examples', 'U1');
 ok(r.status === 200 && JSON.stringify(r.j) === exJson, '예문 조각을 이어 붙여 그대로');
 ok((await call('GET', '/words?set=nothing', 'U1')).status === 404, '없는 단어장 404');
 ok((await call('GET', '/data?name=nothing', 'U1')).status === 404, '없는 자료 404');
 ok((await call('GET', '/data?name=../x', 'U1')).status === 400, '이상한 자료 이름 거부');
-ok((await call('GET', '/words?set=core', 'U1')).j.upTo === 1, '잠금은 수능 핵심 필수에만 그대로');
+ok((await call('GET', '/words?set=core', 'U1')).j.upTo === 1, 'GATED에 없는 세트만 잠금 없이');
+
+// 9) 다른 단어장도 같은 잠금: 원래 Day = 주차, 학생·단어장마다 진도 따로, 작은 주차는 허용 오답도 비례
+for (let w = 1; w <= 3; w++) for (let i = 1; i <= 40; i++) {
+  const en = `b${w}_${i}`; KO[en] = `기본${w}_${i}`;
+  sq.prepare('INSERT INTO words VALUES (?, ?, ?, ?, ?)').run('wm-basic', w, i, en, KO[en]);
+}
+ok(mod.GATED.has('wm-basic') && mod.GATED.has('ebs-adv') && mod.GATED.has('wm-edu'), '워드마스터·EBS 단어장도 잠금 대상');
+ok((await call('GET', '/words?set=wm-basic', null)).status === 401, '다른 단어장도 로그인 안 하면 401');
+r = await call('GET', '/words?set=wm-basic', 'U3');
+ok(r.status === 200 && r.j.upTo === 1 && r.j.weeks === 3 && r.j.words.length === 40 && r.j.words.every((w) => w[2] === 'Day 1'), '새 단어장은 1주차(Day 1)만 + 전체 주차 수 ' + JSON.stringify(r.j && { upTo: r.j.upTo, weeks: r.j.weeks, n: r.j.words && r.j.words.length }));
+r = await call('GET', '/state?set=wm-basic', 'U3');
+ok(r.j.week === 1 && r.j.fullN === 40 && r.j.maxWrong === 2 && r.j.weeks === 3, '40개 주차: 전체 시험 40문항·2개까지 ' + JSON.stringify(r.j));
+ok((await call('GET', '/state?set=core', 'U3')).j.fullN === 150 && (await call('GET', '/state?set=core', 'U3')).j.maxWrong === 5, '수능 핵심 필수 150문항·5개 그대로');
+let tw = await take('U3', 'full', 3, null, 'wm-basic');
+ok(tw.start.j.items.length === 40 && !tw.res.j.passed, '40문항에서 3개 틀리면 불합격');
+shift += 3 * 3600 + 60;
+tw = await take('U3', 'full', 0, null, 'wm-basic');
+ok(tw.res.j.passed && tw.res.j.unlocked && tw.res.j.nowWeek === 2, '다 맞히면 2주차(Day 2) 열림');
+ok((await call('GET', '/words?set=wm-basic', 'U3')).j.upTo === 2, '이 학생 wm-basic은 2주차까지');
+ok((await call('GET', '/words?set=core', 'U3')).j.upTo === 1, '같은 학생 수능 핵심 필수 진도는 그대로');
+ok((await call('GET', '/words?set=wm-basic', 'U1')).j.upTo === 1, '다른 학생 wm-basic은 1주차 그대로');
+r = await call('POST', '/admin/gate', 'T1', { sid: 's1', set: 'wm-basic', unlocked: 3 });
+ok(r.status === 200 && (await call('GET', '/words?set=wm-basic', 'U1')).j.upTo === 3, '선생님이 단어장별로 학생 주차를 직접 열기');
+ok((await call('GET', '/words?set=core', 'U1')).j.upTo === 1, '단어장 하나를 열어도 다른 단어장 진도는 그대로');
+r = await call('GET', '/admin/gates?set=wm-basic', 'T1');
+ok(r.j.weeks === 3 && r.j.gates.find((g) => g.sid === 's1').week === 3 && r.j.gates.find((g) => g.sid === 's3').week === 2, '선생님 화면: 단어장별 학생 진도');
+ok((await call('GET', '/words?set=wm-basic', 'T1')).j.upTo === 3, '선생님은 전 주차');
 
 Date.now = realNow;
 console.log(fail ? `worker-words: ${fail}개 실패` : 'worker-words: 통과');

@@ -12,8 +12,11 @@ if (!list.length) { console.error('단어를 찾지 못했습니다'); process.e
 const q = (s) => "'" + String(s).replace(/'/g, "''") + "'";
 const idx = {};
 const out = [`DELETE FROM words WHERE set_id = ${q(setId)};`];
+// 주차 = 원래 Day의 순서 (Day 01·03·05…처럼 건너뛰는 단어장도 1·2·3주차로 빈 주차 없이)
+const dayOf = (w) => parseInt(String(w[2] || '').replace(/\D/g, ''), 10);
+const rank = new Map([...new Set(list.map(dayOf).filter(Boolean))].sort((a, b) => a - b).map((d, i) => [d, i + 1]));
 for (const w of list) {
-  const week = parseInt(String(w[2] || '').replace(/\D/g, ''), 10);
+  const week = rank.get(dayOf(w));
   if (!w[0] || !w[1] || !week) { console.error('건너뜀: ' + JSON.stringify(w)); continue; }
   idx[week] = (idx[week] || 0) + 1;
   out.push(`INSERT INTO words (set_id, week, idx, en, ko) VALUES (${q(setId)}, ${week}, ${idx[week]}, ${q(w[0])}, ${q(w[1])});`);

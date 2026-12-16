@@ -2450,7 +2450,7 @@ function lockedWeekCards() {
   if (!currentSet || !window.Words || !Words.isLocked(currentSet.id)) return '';
   var inf = Words.info[currentSet.id];
   if (!inf) return '';
-  var total = Math.ceil((currentSet.totalWords || currentSet.wordCount || 0) / (currentSet.wordsPerWeek || 100));
+  var total = inf.weeks || currentSet.weeks || Math.ceil((currentSet.totalWords || currentSet.wordCount || 0) / (currentSet.wordsPerWeek || 100));
   var out = '';
   for (var k = (inf.upTo || 0) + 1; k <= total; k++) {
     var cond = inf.guest ? '로그인하면 열려요' : (k - 1) + '주차 통과하면 열려요';
@@ -2464,7 +2464,8 @@ function lockedWeekCards() {
   return out;
 }
 function gateHref() {
-  return 'gate.html?stu=' + encodeURIComponent(STU_ID) + '&name=' + encodeURIComponent(typeof STU_NAME !== 'undefined' ? STU_NAME : '');
+  return 'gate.html?stu=' + encodeURIComponent(STU_ID) + '&name=' + encodeURIComponent(typeof STU_NAME !== 'undefined' ? STU_NAME : '') +
+    '&set=' + encodeURIComponent(currentSet ? currentSet.id : 'core');
 }
 function closeLockSheet() {
   document.getElementById('lk-bg').classList.remove('open');
@@ -2501,7 +2502,7 @@ async function openLockSheet(k) {
   var hint = k === next ? (k - 1) + '주차 시험을 통과하면 열려요.' : '주차는 한 주씩 차례로 열려요. 먼저 ' + next + '주차를 열어야 해요.';
   var fullDone = st.stage === 'cum' || st.stage === 'complete';
   var full = st.fullLast;
-  var row1 = lockRow(1, fullDone ? 'ok' : 'on', st.week + '주차 150단어 뜻 고르기',
+  var row1 = lockRow(1, fullDone ? 'ok' : 'on', st.week + '주차 ' + (st.fullN || 150) + '단어 뜻 고르기',
     st.maxWrong + '개까지 틀려도 통과 · 틀린 단어는 다시 맞히기',
     fullDone ? '통과' : st.stage === 'wrong' ? '틀린 ' + st.pending + '개 남음' : full ? '최근 ' + full.correct + '/' + full.total : '아직 안 봄');
   var row2 = '';

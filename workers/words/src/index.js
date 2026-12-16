@@ -1,7 +1,8 @@
 // 단어 잠금 서버: 학생마다 통과한 주차까지만 단어를 주고, 해금 시험을 서버에서 내고 채점한다.
 // 로그인: Authorization: Bearer <Firebase 로그인 토큰>. 학생은 uids/{uid}.id, 선생님은 admins/{uid}로 확인.
 //   GET  /words?set=core          열린 주차 단어 [[영어, 뜻, 'Day N']]. 로그인 없으면 GUEST_WEEKS주까지만(0이면 401). 선생님은 전부
-//   GET  /words?set=wm-basic      잠금 없는 단어장: 로그인한 학생·선생님에게 전부 (주차 잠금은 GATED 세트만)
+//   GET  /words?set=wm-basic      다른 단어장도 같은 방식(GATED). 주차 = 단어장 원래 Day. 학생·단어장마다 진도 따로
+//                                  GATED에 없는 세트는 set_rows에서 로그인한 사람에게 전부
 //   GET  /data?name=examples      예문·연상법·혼동 단어쌍 (로그인 필요)
 //   GET  /state?set=core          지금 주차·단계·다시 볼 수 있는 시각·이번 주차 최근 점수(fullLast·cumLast)
 //   POST /start {set, kind}        시험지(정답 없이). kind = full(이번 주 전체) | wrong(틀린 것만) | cum(누적 복습)
@@ -19,8 +20,17 @@ export const RULES = {
   alertFails: 3,
 };
 const SET_RE = /^[a-z0-9_-]{1,20}$/;
-// 주차 해금 시험이 걸린 단어장. 나머지 단어장은 로그인만 하면 전부
-export const GATED = new Set(['core']);
+// 주차 해금 시험이 걸린 단어장 (학생·단어장마다 진도 따로). 여기 없는 세트는 로그인만 하면 전부
+export const GATED = new Set(['core', 'wm-basic', 'wm-hyper', 'wm-suneung', 'wm-edu', 'ebs-intro', 'ebs-basic', 'ebs-adv']);
+// 이번 주 전체 시험 허용 오답: 학생별 기준이 없으면 문항 수에 비례 (150문항 = 5개, 최소 2개)
+export function fullMaxWrong(g, n) {
+  if (g.max_wrong != null) return g.max_wrong;
+  return Math.max(2, Math.round((n || 150) * RULES.full.maxWrong / 150));
+}
+async function weekCount(env, set, week) {
+  const r = await env.DB.prepare('SELECT COUNT(*) AS n FROM words WHERE set_id = ? AND week = ?').bind(set, week).first();
+  return (r && r.n) || 0;
+}
 let jwksCache = { keys: null, until: 0 };
 
 export default {
@@ -115,7 +125,7 @@ async function getWords(req, env, set) {
   else if (who && who.admin && new URL(req.url).searchParams.get('all') === '1') upTo = await maxWeek(env, set);
   else if (who) upTo = (await gateRow(env, who.sid, set)).unlocked;
   const rows = await wordsUpTo(env, set, upTo);
-  return json({ set, upTo, words: rows.map((w) => [w.en, w.ko, 'Day ' + w.week]) });
+  return json({ set, upTo, weeks: await maxWeek(env, set), words: rows.map((w) => [w.en, w.ko, 'Day ' + w.week]) });
 }
 
 // 잠금 없는 단어장: 로그인한 사람에게 원래 파일 그대로의 줄 전부
@@ -174,9 +184,10 @@ async function getState(env, who, set) {
   const top = await maxWeek(env, set);
   const stage = stageOf(g, top);
   const kind = stage === 'complete' ? null : stage;
+  const fullN = await weekCount(env, set, g.unlocked);
   return json({
-    set, week: g.unlocked, weeks: top, stage, pending: pendingOf(g).length,
-    maxWrong: g.max_wrong ?? RULES.full.maxWrong, cumPass: g.cum_pass ?? RULES.cum.pass, cumN: RULES.cum.n, secPerQ: RULES.secPerQ,
+    set, week: g.unlocked, weeks: top, stage, pending: pendingOf(g).length, fullN,
+    maxWrong: fullMaxWrong(g, fullN), cumPass: g.cum_pass ?? RULES.cum.pass, cumN: RULES.cum.n, secPerQ: RULES.secPerQ,
     fails: g.fails, wait: kind ? await availability(env, who.sid, set, kind, g.unlocked) : null,
     fullLast: await lastScore(env, who.sid, set, 'full', g.unlocked), cumLast: await lastScore(env, who.sid, set, 'cum', g.unlocked),
   });
@@ -262,7 +273,7 @@ async function submit(env, who, b) {
   let passed = false;
   const upd = {};
   if (s.kind === 'full') {
-    passed = wrong.length <= (g.max_wrong ?? RULES.full.maxWrong);
+    passed = wrong.length <= fullMaxWrong(g, items.length);
     if (passed) { upd.pending = wrong.length ? JSON.stringify(wrong.map((w) => w.en)) : null; upd.full_ok = wrong.length ? 0 : 1; }
   } else if (s.kind === 'wrong') {
     passed = wrong.length === 0;

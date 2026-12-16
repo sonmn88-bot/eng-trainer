@@ -63,6 +63,7 @@
 </div>
 </div>
 
+<script src="data/_index.js"></script>
 <script src="shared/utils.js"></script>
 <script src="shared/db.js"></script>
 <script src="shared/words.js"></script>
@@ -70,7 +71,10 @@
 var params = new URLSearchParams(location.search);
 var STU_ID = params.get('stu') || sessionStorage.getItem('stuId') || '';
 var STU_NAME = params.get('name') || sessionStorage.getItem('stuName') || '';
-var SET = 'core';
+// 어느 단어장의 해금 시험인지 (?set=, 없으면 수능 핵심 필수). 학생·단어장마다 진도 따로
+var SET = /^[a-z0-9_-]{1,20}$/.test(params.get('set') || '') ? params.get('set') : 'core';
+var SET_INFO = (window.WORD_CATALOG || []).find(function (c) { return c.id === SET; }) || { name: '수능 핵심 필수' };
+var SET_NAME = SET_INFO.name;
 var G = { st: null, test: null, idx: 0, answers: [], timer: null, busy: false };
 
 function goHome() {
@@ -115,18 +119,18 @@ async function init() {
 function home() {
   var st = G.st;
   if (st.stage === 'complete') {
-    show('모든 주차 완료', '', '<div class="rv-title">' + st.weeks + '주차까지 모두 열었어요</div><div class="rv-hint">이제 N회독 복습으로 오래 기억하게 만들어요.</div><button class="btn btn-gold rv-go" onclick="goHome()">홈으로</button>', 100);
+    show(SET_NAME + ' · 모든 주차 완료', '', '<div class="rv-title">' + st.weeks + '주차까지 모두 열었어요</div><div class="rv-hint">' + (SET === 'core' ? '이제 N회독 복습으로 오래 기억하게 만들어요.' : '단어장에서 언제든 다시 볼 수 있어요.') + '</div><button class="btn btn-gold rv-go" onclick="goHome()">홈으로</button>', 100);
     return;
   }
   var title, hint, n;
-  if (st.stage === 'full') { title = st.week + '주차 전체 시험'; n = '150문항'; hint = '이번 주 단어 뜻 고르기 · 한 문제 ' + st.secPerQ + '초 · ' + st.maxWrong + '개까지 틀려도 통과. 통과하면 틀린 단어만 다시 풀어 다 맞히면 끝나요.'; }
+  if (st.stage === 'full') { title = st.week + '주차 전체 시험'; n = (st.fullN || 150) + '문항'; hint = '이번 주 단어 뜻 고르기 · 한 문제 ' + st.secPerQ + '초 · ' + st.maxWrong + '개까지 틀려도 통과. 통과하면 틀린 단어만 다시 풀어 다 맞히면 끝나요.'; }
   else if (st.stage === 'wrong') { title = '틀린 단어 ' + st.pending + '개 다시'; n = st.pending + '문항'; hint = '다 맞혀야 이번 주 시험이 끝나요. 틀린 단어를 먼저 한 번 더 보고 오세요.'; }
   else { title = '누적 복습 ' + st.cumN + '문항'; n = st.cumN + '문항'; hint = '지난 주차에서 나와요. 전에 틀렸던 단어가 먼저 나와요 · ' + st.cumPass + '개 이상 맞히면 ' + (st.week + 1) + '주차가 열려요.'; }
   var w = st.wait || {}, btn;
   if (w.nextAt) btn = '<button class="btn rv-go" disabled>' + when(w.nextAt) + '부터 다시 볼 수 있어요</button>';
   else btn = '<button class="btn btn-gold rv-go" onclick="begin()">시작하기</button>';
   var left = w.perDay ? '<div class="rv-hint">오늘 ' + w.today + ' / ' + w.perDay + '번 봤어요. 시작하면 중간에 나가도 1번 본 것으로 쳐요.</div>' : '';
-  show(st.week + '주차 열기', n, steps(st) + '<div class="rv-title">' + esc(title) + '</div><div class="rv-hint">' + esc(hint) + '</div>' + left + btn, 0);
+  show(SET_NAME + ' · ' + (st.week + 1) + '주차 열기', n, steps(st) + '<div class="rv-title">' + esc(title) + '</div><div class="rv-hint">' + esc(hint) + '</div>' + left + btn, 0);
 }
 
 async function begin() {
@@ -171,14 +175,14 @@ async function finish() {
   catch (e) { DB.logError('해금 시험 제출', e); show('', '', '<div class="rv-title">제출하지 못했어요</div><div class="rv-hint">인터넷 연결을 확인해 주세요.</div><button class="btn btn-gold rv-go" onclick="location.reload()">처음으로</button>'); return; }
   G.st = await Words.state(SET).catch(function () { return G.st; });
   var msg;
-  if (r.unlocked) msg = '<div class="rv-title">' + r.nowWeek + '주차가 열렸어요!</div><div class="rv-hint">단어장과 N회독 복습에 ' + r.nowWeek + '주차 단어가 들어갔어요.</div>';
+  if (r.unlocked) msg = '<div class="rv-title">' + esc(SET_NAME) + ' ' + r.nowWeek + '주차가 열렸어요!</div><div class="rv-hint">' + (SET === 'core' ? '단어장과 N회독 복습에 ' + r.nowWeek + '주차 단어가 들어갔어요.' : '단어장에서 ' + r.nowWeek + '주차 단어를 볼 수 있어요.') + '</div>';
   else if (r.passed && r.stage === 'wrong') msg = '<div class="rv-title">통과! 틀린 ' + r.pending + '개만 다시 풀면 돼요</div>';
   else if (r.passed && r.stage === 'cum') msg = '<div class="rv-title">이번 주 시험 끝! 이제 누적 복습만 남았어요</div>';
   else if (r.passed) msg = '<div class="rv-title">통과했어요</div>';
   else if (r.late) msg = '<div class="rv-title">시간이 지나서 채점되지 않았어요</div>';
   else msg = '<div class="rv-title">아쉽게 통과하지 못했어요</div><div class="rv-hint">아래 틀린 단어를 공부하고 다시 도전해요.</div>';
   var wrong = r.wrong.length ? '<div class="gt-wrong">' + r.wrong.map(function (w) { return '<div><b>' + esc(w[0]) + '</b><span>' + esc(w[1]) + '</span></div>'; }).join('') + '</div>' : '';
-  var next = r.unlocked ? '<button class="btn btn-gold rv-go" onclick="location.href=\'vocab.html?stu=' + encodeURIComponent(STU_ID) + '&name=' + encodeURIComponent(STU_NAME) + '\'">단어장 보기</button>'
+  var next = r.unlocked ? '<button class="btn btn-gold rv-go" onclick="location.href=\'vocab.html?stu=' + encodeURIComponent(STU_ID) + '&name=' + encodeURIComponent(STU_NAME) + '&rec=' + encodeURIComponent(SET) + '&recWeek=' + r.nowWeek + '\'">' + r.nowWeek + '주차 단어 보기</button>'
     : '<button class="btn btn-gold rv-go" onclick="home()">다음 단계 보기</button>';
   show('결과', r.correct + ' / ' + r.total,
     '<div class="rv-sum"><div><b>' + r.correct + '</b><span>맞힘</span></div><div><b>' + (r.total - r.correct) + '</b><span>틀림</span></div><div><b>' + r.week + '</b><span>주차</span></div></div>' + msg + wrong + next, 100);

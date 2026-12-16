@@ -1,17 +1,18 @@
 // 단어 불러오기 + 주차 해금 시험 (단어 잠금 서버 eng-trainer-words)
 // API가 비어 있으면 예전처럼 data/words/ 파일을 씀 (검사용. 이 파일들은 공개 저장소에 없음).
 // API를 채우면 단어장·예문은 모두 서버에서 받음(저작권). 로그인 안 하면 서버가 401.
-// 주차 잠금은 LOCKED(수능 핵심 필수)만, 나머지(SERVER)는 로그인만 하면 전부. personal(선생님 수집본)은 파일 그대로.
+// 주차 잠금(LOCKED): 수능 핵심 필수·워드마스터·EBS 어휘. 학생·단어장마다 진도 따로, 주차 = 단어장 원래 Day.
+// SERVER = 잠금 없이 로그인만 하면 전부(지금은 없음). personal(선생님 수집본)은 파일 그대로.
 (function () {
   var API_URL = 'https://eng-trainer-words.sonmn88.workers.dev'; // 단어 잠금 서버 주소 (Worker 배포 후 채움: https://eng-trainer-words.<계정>.workers.dev)
   var API = ('WORDS_API_OVERRIDE' in window) ? window.WORDS_API_OVERRIDE : API_URL; // 검사에서는 ''로 파일 사용
-  var LOCKED = { core: { file: 'core-essential.js', varName: 'WM_CORE' } };
-  var SERVER = { 'wm-basic': 1, 'wm-hyper': 1, 'wm-suneung': 1, 'wm-edu': 1, 'ebs-intro': 1, 'ebs-basic': 1, 'ebs-adv': 1 };
+  var LOCKED = { core: { file: 'core-essential.js', varName: 'WM_CORE' }, 'wm-basic': 1, 'wm-hyper': 1, 'wm-suneung': 1, 'wm-edu': 1, 'ebs-intro': 1, 'ebs-basic': 1, 'ebs-adv': 1 };
+  var SERVER = {};
   // 예문·연상법·혼동 단어쌍: 이름 → 파일 (이 순서대로 합침. 뒤 것이 앞 것을 덮음 = 예전 파일 순서)
   var DATA = [['mnemonics', 'mnemonics.js', 'MNEMONICS'], ['examples', 'examples.js', 'EXAMPLES'], ['examples-extra', 'examples-extra.js', 'EXAMPLES'],
     ['ebs-examples-intro', 'ebs-examples-intro.js', 'EXAMPLES'], ['ebs-examples-basic', 'ebs-examples-basic.js', 'EXAMPLES'], ['confuse-pairs', 'confuse-pairs.js', 'CONFUSE_PAIRS']];
   var extras = null;
-  var info = {}; // setId → { upTo }
+  var info = {}; // setId → { upTo, weeks }
   var loading = {};
 
   function script(src) {
@@ -42,13 +43,13 @@
     info: info,
     // 세트 단어 배열 (window[varName]에도 넣음)
     load: function (setId, file, varName) {
-      var cfg = LOCKED[setId] || { file: file, varName: varName };
+      var cfg = (LOCKED[setId] && LOCKED[setId].file) ? LOCKED[setId] : { file: file, varName: varName };
       if (window[cfg.varName]) return Promise.resolve(window[cfg.varName]);
       if (loading[setId]) return loading[setId];
       loading[setId] = (async function () {
         if (API && (LOCKED[setId] || SERVER[setId])) {
           var j = await call('GET', '/words?set=' + encodeURIComponent(setId));
-          info[setId] = { upTo: j.upTo };
+          info[setId] = { upTo: j.upTo, weeks: j.weeks };
           window[cfg.varName] = j.words;
         } else {
           await script('data/words/' + cfg.file);

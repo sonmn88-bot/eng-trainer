@@ -1,13 +1,18 @@
 // ── Utils ──────────────────────────────────────────────────────────────────
 const Utils = {
   // 단어 배열을 주차별로 묶음 (Day 태그 우선, 없으면 perWeek개씩). vocab 주차 그리드·홈 주간 진도 공통
+  // 'Day N' 표시의 N (띄어쓰기 없는 'Day22'도). 없으면 0
+  dayNum(tag) {
+    var m = /^\s*day\s*(\d+)/i.exec(String(tag == null ? '' : tag));
+    return m ? parseInt(m[1], 10) : 0;
+  },
   groupByWeek(words, perWeek) {
     perWeek = perWeek || 100;
-    var hasDayTag = words.length > 0 && words[0][2] && String(words[0][2]).startsWith('Day ');
+    var hasDayTag = words.length > 0 && this.dayNum(words[0][2]) > 0;
     var weeks = {};
     for (var i = 0; i < words.length; i++) {
-      var wk = (hasDayTag && words[i][2]) ? (parseInt(String(words[i][2]).replace('Day ', '')) || (Math.floor(i / perWeek) + 1))
-                                         : Math.floor(i / perWeek) + 1;
+      var wk = hasDayTag ? (this.dayNum(words[i][2]) || (Math.floor(i / perWeek) + 1))
+                         : Math.floor(i / perWeek) + 1;
       if (!weeks[wk]) weeks[wk] = { words: [], count: 0 };
       weeks[wk].words.push(words[i]);
       weeks[wk].count++;
@@ -21,7 +26,7 @@ const Utils = {
     opt = opt || {};
     var nums = Object.keys(weeks).map(Number).sort(function (a, b) { return a - b; });
     if (nums.length < 2 || nums.length > 16) return '';
-    var cw = opt.correct || {}, key = (window.DB && DB._wordKey) ? DB._wordKey.bind(DB) : function (w) { return String(w).toLowerCase(); };
+    var cw = opt.correct || {}, key = (typeof DB !== 'undefined' && DB._wordKey) ? DB._wordKey.bind(DB) : function (w) { return String(w).toLowerCase(); }; // db.js는 const DB라 window.DB가 없음
     var cur = Number(opt.cur) || 0;
     var ci = nums.indexOf(cur);
     var p = ci > 0 ? ci / (nums.length - 1) : 0;

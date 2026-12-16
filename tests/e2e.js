@@ -550,11 +550,13 @@ async function lockedWeeksSuite() {
   await reset({ settings: { appName: 'T' }, students: { stu_1: { id: 'stu_1', name: '가나다', password: 'abcd' } } });
   const H = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' };
   const words = []; for (let wk = 1; wk <= 2; wk++) for (let i = 0; i < 150; i++) words.push(['w' + wk + '_' + i, '뜻' + wk + '_' + i, 'Day ' + wk]);
-  const ST = { set: 'core', week: 2, weeks: 12, stage: 'cum', pending: 0, maxWrong: 5, cumPass: 45, cumN: 50, secPerQ: 6, fails: 0, wait: null,
+  const ST = { set: 'core', week: 2, weeks: 12, stage: 'cum', pending: 0, fullN: 150, maxWrong: 5, cumPass: 45, cumN: 50, secPerQ: 6, fails: 0, wait: null,
     fullLast: { correct: 148, total: 150, passed: true }, cumLast: { correct: 41, total: 50, passed: false } };
   const OPEN = []; for (let i = 0; i < 120; i++) OPEN.push(['open' + i, '열림' + i, 'Day ' + String(1 + Math.floor(i / 60)).padStart(2, '0')]);
   const DATA = { mnemonics: { open0: '오픈 연상' }, examples: { open0: { en: 'Open zero.', ko: '열림 영.' } }, 'examples-extra': { open1: { en: 'Open one.', ko: '열림 일.' } },
     'ebs-examples-intro': {}, 'ebs-examples-basic': {}, 'confuse-pairs': [['affect', '영향', 'effect', '효과', '']] };
+  // 워드마스터 등 다른 단어장도 같은 잠금: 학생·단어장마다 진도 따로 (여기선 1주차 = Day 01만 열림, 전체 30주)
+  const ST_WM = { set: 'wm-basic', week: 1, weeks: 30, stage: 'full', pending: 0, fullN: 40, maxWrong: 2, cumPass: 45, cumN: 50, secPerQ: 6, fails: 0, wait: null, fullLast: null, cumLast: null };
   const dataAuth = [];
   const mock = async (p, guest) => {
     await p.context().addInitScript(() => { window.WORDS_API_OVERRIDE = 'https://words.test'; });
@@ -563,10 +565,10 @@ async function lockedWeeksSuite() {
       const u = new URL(r.request().url());
       // 진짜 서버처럼: 로그인 토큰이 없으면 401
       if (guest || !/^Bearer \S{20,}/.test(r.request().headers()['authorization'] || '')) return r.fulfill({ status: 401, contentType: 'application/json', headers: H, body: '{"error":"login"}' });
-      if (u.pathname === '/words' && u.searchParams.get('set') !== 'core') return r.fulfill({ contentType: 'application/json', headers: H, body: JSON.stringify({ set: u.searchParams.get('set'), words: OPEN }) });
-      if (u.pathname === '/words') return r.fulfill({ contentType: 'application/json', headers: H, body: JSON.stringify({ set: 'core', upTo: 2, words }) });
+      if (u.pathname === '/words' && u.searchParams.get('set') !== 'core') return r.fulfill({ contentType: 'application/json', headers: H, body: JSON.stringify({ set: u.searchParams.get('set'), upTo: 1, weeks: 30, words: OPEN.filter((w) => w[2] === 'Day 01') }) });
+      if (u.pathname === '/words') return r.fulfill({ contentType: 'application/json', headers: H, body: JSON.stringify({ set: 'core', upTo: 2, weeks: 12, words }) });
       if (u.pathname === '/data') { dataAuth.push(!!r.request().headers()['authorization']); return r.fulfill({ contentType: 'application/json', headers: H, body: JSON.stringify(DATA[u.searchParams.get('name')] || {}) }); }
-      if (u.pathname === '/state') return r.fulfill({ contentType: 'application/json', headers: H, body: JSON.stringify(ST) });
+      if (u.pathname === '/state') return r.fulfill({ contentType: 'application/json', headers: H, body: JSON.stringify(u.searchParams.get('set') === 'core' ? ST : ST_WM) });
       return r.fulfill({ status: 404, headers: H, body: '{}' });
     });
   };
@@ -598,11 +600,27 @@ async function lockedWeeksSuite() {
   sh = await p.evaluate(() => document.getElementById('lk-sheet').innerText);
   ok(/먼저 3주차를 열어야 해요/.test(sh) && /3주차 열러 가기/.test(sh), '더 뒤 주차는 차례대로 열린다고 안내');
   await p.evaluate(() => [...document.querySelectorAll('#lk-sheet .lk-go')].pop().click()); await p.waitForTimeout(800);
-  ok(/gate\.html\?stu=stu_1/.test(p.url()), '팝업 버튼으로 해금 시험 화면 이동');
+  ok(/gate\.html\?stu=stu_1/.test(p.url()) && /set=core/.test(p.url()), '팝업 버튼으로 해금 시험 화면 이동 (단어장 함께)');
   // 나머지 단어장·예문·연상법·혼동 단어쌍도 서버에서 (로그인 토큰을 보냄)
   await p.goto(BASE + '/vocab.html?stu=stu_1&name=' + encodeURIComponent('가나다')); await p.waitForTimeout(1500);
   await p.evaluate(() => selectSet('wm-basic')); await p.waitForTimeout(1500);
-  ok(await p.evaluate(() => allWords.length === 120 && Object.keys(window._weekWords || {}).length === 2 && !document.querySelector('#week-grid .week-card.locked')), '잠금 없는 단어장은 서버에서 전부 (잠긴 카드 없음)');
+  await p.click('#rb-week'); await p.waitForTimeout(500);
+  const wm = await p.evaluate(() => ({ n: allWords.length, open: [...document.querySelectorAll('#week-grid .week-card:not(.locked)')].map((c) => c.id),
+    locked: [...document.querySelectorAll('#week-grid .week-card.locked')].map((c) => ({ id: c.id, next: c.classList.contains('next'), t: c.innerText.replace(/\s+/g, ' ') })) }));
+  ok(wm.n === 60 && wm.open.join() === 'wk-1', '워드마스터도 열린 1주차(Day 1)만 ' + wm.n + '개 ' + wm.open.join());
+  ok(wm.locked.length === 29 && wm.locked[0].id === 'wk-lock-2' && wm.locked[0].next && wm.locked[28].id === 'wk-lock-30' && /1주차 통과하면 열려요/.test(wm.locked[0].t), '워드마스터 잠긴 주차 2~30 카드 ' + wm.locked.length + '개');
+  await p.click('#wk-lock-2'); await p.waitForTimeout(600);
+  sh = await p.evaluate(() => document.getElementById('lk-sheet').innerText);
+  ok(/1주차 40단어 뜻 고르기/.test(sh) && /2개까지 틀려도 통과/.test(sh) && !/누적 복습/.test(sh), '워드마스터 팝업: 주차 크기에 맞춘 문항·허용 오답, 1주차는 누적 복습 없음');
+  ok(await p.evaluate(() => /set=wm-basic/.test(gateHref())), '워드마스터 해금 시험 링크에 단어장');
+  await p.evaluate(() => closeLockSheet());
+  ok(await p.evaluate(() => Utils.dayNum('Day22') === 22 && Utils.dayNum('Day 03') === 3 && Utils.dayNum('x') === 0 &&
+    Object.keys(Utils.groupByWeek([['a', '가', 'Day 21'], ['b', '나', 'Day22'], ['c', '다', 'Day 23']], 100)).join() === '21,22,23'), "띄어쓰기 없는 'Day22'도 22주차로 묶음");
+  // 해금 시험 화면: 단어장 이름·주차 크기
+  await p.goto(BASE + '/gate.html?stu=stu_1&name=' + encodeURIComponent('가나다') + '&set=wm-basic'); await p.waitForTimeout(2000);
+  const gt = await p.evaluate(() => ({ step: document.getElementById('rv-step').textContent, cnt: document.getElementById('rv-count').textContent, t: document.getElementById('rv-card').innerText }));
+  ok(/WM 고등 Basic/.test(gt.step) && /2주차 열기/.test(gt.step) && gt.cnt === '40문항' && /1주차 전체 시험/.test(gt.t) && /2개까지/.test(gt.t), '해금 시험 화면: 워드마스터 1주차 40문항 ' + JSON.stringify(gt));
+  await p.goto(BASE + '/vocab.html?stu=stu_1&name=' + encodeURIComponent('가나다')); await p.waitForTimeout(1500);
   await p.evaluate(() => window.loadExtras()); await p.waitForTimeout(300);
   ok(await p.evaluate(() => window.MNEMONICS.open0 === '오픈 연상' && window.EXAMPLES.open0.ko === '열림 영.' && window.EXAMPLES.open1.en === 'Open one.' && window.CONFUSE_PAIRS.length === 1), '예문·연상법·혼동 단어쌍을 서버에서 받아 합침');
   ok(dataAuth.length >= 6 && dataAuth.length % 6 === 0 && dataAuth.every(Boolean), '예문 요청에 로그인 토큰 (' + dataAuth.length + '번)');
@@ -618,8 +636,50 @@ async function lockedWeeksSuite() {
   ok(/로그인하러 가기/.test(await g.evaluate(() => document.getElementById('lk-sheet').innerText)), '손님 팝업은 로그인 안내');
   await g.evaluate(() => closeLockSheet());
   await g.evaluate(() => selectSet('wm-basic')); await g.waitForTimeout(1500);
-  ok(await g.evaluate(() => allWords.length === 0), '손님은 잠금 없는 단어장도 단어 없음');
+  await g.click('#rb-week'); await g.waitForTimeout(500);
+  const gw = await g.evaluate(() => ({ n: allWords.length, locked: [...document.querySelectorAll('#week-grid .week-card.locked')].map((c) => c.innerText.replace(/\s+/g, ' ')) }));
+  ok(gw.n === 0 && gw.locked.length === 30 && gw.locked.every((t) => /로그인하면 열려요/.test(t)), '손님은 워드마스터도 30주 모두 잠김 ' + gw.locked.length);
   ok(!p._errs.length && !g._errs.length, '잠긴 주차 화면 오류 없음 ' + p._errs.concat(g._errs).join('|'));
+}
+
+// 선생님: 학생 한 명의 단어장별 해금 진도 + 단어장 골라 주차 열기
+const SHOT_DIR_JOIN = (tag) => path.join(process.env.SHOT_DIR, 'gate-teacher-' + tag + '.png');
+async function gateTeacherSuite() {
+  console.log('\n## 선생님 단어장별 해금 관리');
+  await reset(JSON.parse(JSON.stringify(BASE_SEED)));
+  const H = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' };
+  const WEEKS = { core: 12, 'wm-basic': 30, 'wm-hyper': 25, 'wm-suneung': 50, 'wm-edu': 30, 'ebs-intro': 7, 'ebs-basic': 8, 'ebs-adv': 8 };
+  const AT = { core: 2, 'wm-basic': 3 };
+  const posts = [];
+  const t = await page();
+  await t.context().addInitScript(() => { window.WORDS_API_OVERRIDE = 'https://words.test'; });
+  await t.route(/^https:\/\/words\.test\//, (r) => {
+    if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: H });
+    const u = new URL(r.request().url());
+    if (!/^Bearer \S{20,}/.test(r.request().headers()['authorization'] || '')) return r.fulfill({ status: 401, headers: H, body: '{"error":"login"}' });
+    if (u.pathname === '/admin/gates') {
+      const set = u.searchParams.get('set');
+      const gates = AT[set] ? [{ sid: 'stu_1', week: AT[set], stage: 'full', pending: 0, fails: set === 'wm-basic' ? 3 : 0, alert: set === 'wm-basic', maxWrong: null, cumPass: null }] : [];
+      return r.fulfill({ contentType: 'application/json', headers: H, body: JSON.stringify({ set, weeks: WEEKS[set], gates, attempts: [] }) });
+    }
+    if (u.pathname === '/admin/gate') { const b = JSON.parse(r.request().postData()); posts.push(b); AT[b.set] = b.unlocked || AT[b.set]; return r.fulfill({ contentType: 'application/json', headers: H, body: '{"ok":true}' }); }
+    return r.fulfill({ status: 404, headers: H, body: '{}' });
+  });
+  ok(await teacherToDashboard(t, 'tpw1234'), '선생님 화면');
+  await t.evaluate(() => showStuDetail('stu_1')); await t.waitForTimeout(2500);
+  let rows = await t.evaluate(() => [...document.querySelectorAll('#gate-sets .gate-set')].map((b) => ({ t: b.innerText.replace(/\s+/g, ' ').trim(), on: b.classList.contains('on') })));
+  ok(rows.length === 8 && rows.find((r) => /수능 핵심 필수/.test(r.t)).on && rows.some((r) => /수능 핵심 필수 2 \/ 12주/.test(r.t)) && rows.some((r) => /WM 고등 Basic 3 \/ 30주/.test(r.t)) && rows.some((r) => /EBS 중학 실력 1 \/ 8주/.test(r.t)),
+    '학생 하나의 단어장 8개 진도 ' + rows.map((r) => r.t).join(' | '));
+  await t.evaluate(() => [...document.querySelectorAll('#gate-sets .gate-set')].find((b) => /WM 고등 Basic/.test(b.innerText)).click()); await t.waitForTimeout(400);
+  ok(/WM 고등 Basic 3주차까지 열림/.test(await t.evaluate(() => document.getElementById('gate-info').innerText)), '단어장 누르면 그 단어장 진도·연속 불합격 표시');
+  await t.evaluate(() => gateMove(1)); await t.waitForTimeout(1500);
+  ok(posts.length === 1 && posts[0].set === 'wm-basic' && posts[0].unlocked === 4 && posts[0].sid === 'stu_1', '고른 단어장만 다음 주차 열기 ' + JSON.stringify(posts));
+  ok(/WM 고등 Basic 4 \/ 30주/.test(await t.evaluate(() => document.getElementById('gate-sets').innerText.replace(/\s+/g, ' '))) && AT.core === 2, '열고 나면 목록 갱신, 다른 단어장 진도 그대로');
+  if (process.env.SHOT_DIR) for (const [tag, w] of [['phone', 390], ['ipad', 820]]) { // 배치 확인용 캡처 (선택)
+    await t.setViewportSize({ width: w, height: 900 }); await t.waitForTimeout(400);
+    await t.locator('#gate-box').screenshot({ path: SHOT_DIR_JOIN(tag) });
+  }
+  ok(!t._errs.length, '선생님 해금 관리 오류 없음 ' + t._errs.join('|'));
 }
 
 // 학생 관리 기록(roster): 관리자 전용 + 예전 메모 이전 + 수업·수업료 기록과 남은 회차
@@ -683,6 +743,7 @@ async function rosterSuite() {
     await audioLockSuite();
     await rosterSuite();
     await lockedWeeksSuite();
+    await gateTeacherSuite();
   } catch (e) {
     fail++; console.log('FAIL 실행 중 오류: ' + (e && e.stack || e));
   }

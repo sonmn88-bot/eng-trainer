@@ -16,6 +16,7 @@ const WORD_CATALOG = [
   },
   {
     id:       'core',
+    weeks:    12, // 주차 수 = 단어장 원래 Day 수 (해금 잠금 카드용)
     wordCount: 1800, // 단어 파일 단어 수 (목록 화면 표시용, 파일 바꾸면 갱신)
     name:     '수능 핵심 필수',
     subname:  '기출 빈도 선별',
@@ -31,6 +32,7 @@ const WORD_CATALOG = [
   },
   {
     id:       'wm-basic',
+    weeks:    30, // 주차 수 = 단어장 원래 Day 수 (해금 잠금 카드용)
     wordCount: 1150, // 단어 파일 단어 수 (목록 화면 표시용, 파일 바꾸면 갱신)
     name:     'WM 고등 Basic',
     subname:  'Word Master',
@@ -44,6 +46,7 @@ const WORD_CATALOG = [
   },
   {
     id:       'wm-hyper',
+    weeks:    25, // 주차 수 = 단어장 원래 Day 수 (해금 잠금 카드용)
     wordCount: 1000, // 단어 파일 단어 수 (목록 화면 표시용, 파일 바꾸면 갱신)
     name:     'WM Hyper 1000',
     subname:  'Word Master',
@@ -57,6 +60,7 @@ const WORD_CATALOG = [
   },
   {
     id:       'wm-suneung',
+    weeks:    50, // 주차 수 = 단어장 원래 Day 수 (해금 잠금 카드용)
     wordCount: 2000, // 단어 파일 단어 수 (목록 화면 표시용, 파일 바꾸면 갱신)
     name:     'WM 수능 2000',
     subname:  'Word Master',
@@ -76,6 +80,7 @@ const WORD_CATALOG = [
   // },
   {
     id:       'wm-edu',
+    weeks:    30, // 주차 수 = 단어장 원래 Day 수 (해금 잠금 카드용)
     wordCount: 2974, // 단어 파일 단어 수 (목록 화면 표시용, 파일 바꾸면 갱신)
     name:     '교육부 기본어휘',
     subname:  '교육부 공식 선정',
@@ -89,6 +94,7 @@ const WORD_CATALOG = [
   },
   {
     id:       'ebs-intro',
+    weeks:    7, // 주차 수 = 단어장 원래 Day 수 (해금 잠금 카드용)
     wordCount: 960, // 단어 파일 단어 수 (목록 화면 표시용, 파일 바꾸면 갱신)
     name:     'EBS 중학 입문',
     subname:  'MY VOCA COACH',
@@ -104,6 +110,7 @@ const WORD_CATALOG = [
   },
   {
     id:       'ebs-basic',
+    weeks:    8, // 주차 수 = 단어장 원래 Day 수 (해금 잠금 카드용)
     wordCount: 1170, // 단어 파일 단어 수 (목록 화면 표시용, 파일 바꾸면 갱신)
     name:     'EBS 중학 기본',
     subname:  'MY VOCA COACH',
@@ -119,6 +126,7 @@ const WORD_CATALOG = [
   },
   {
     id:       'ebs-adv',
+    weeks:    8, // 주차 수 = 단어장 원래 Day 수 (해금 잠금 카드용)
     wordCount: 1176, // 단어 파일 단어 수 (목록 화면 표시용, 파일 바꾸면 갱신)
     name:     'EBS 중학 실력',
     subname:  'MY VOCA COACH',

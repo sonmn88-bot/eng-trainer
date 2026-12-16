@@ -339,14 +339,15 @@ details[open] > .t-summary::after { transform: rotate(-135deg); margin-bottom: -
 
       <!-- 단어 해금 (단어 잠금 서버가 켜졌을 때만) -->
       <div class="mt-4" id="gate-box" style="display:none">
-        <p class="sec-title mb-2">🔓 단어 해금</p>
-        <div id="gate-info" style="font-size:13px;margin-bottom:6px"></div>
+        <p class="sec-title mb-2">🔓 단어 해금 <span class="muted-xs">단어장마다 따로 · 눌러서 고르기</span></p>
+        <div id="gate-sets" class="gate-sets"></div>
+        <div id="gate-info" style="font-size:13px;margin:8px 0 6px"></div>
         <div style="display:flex;flex-wrap:wrap;gap:6px">
           <button class="btn btn-sm" onclick="gateMove(1)">다음 주차 열기</button>
           <button class="btn btn-ghost btn-sm" onclick="gateMove(-1)">한 주 잠그기</button>
         </div>
         <div class="roster-grid" style="margin-top:.5rem">
-          <label>전체 시험 허용 오답<input type="number" id="gate-maxwrong" min="0" max="150" placeholder="기본 5"></label>
+          <label>전체 시험 허용 오답<input type="number" id="gate-maxwrong" min="0" max="150" placeholder="기본: 150문항당 5"></label>
           <label>누적 통과 개수(50 중)<input type="number" id="gate-cumpass" min="1" max="50" placeholder="기본 45"></label>
         </div>
         <button class="btn btn-ghost btn-sm" style="margin-top:6px" onclick="gateSaveRule()">이 학생 기준 저장</button>
@@ -1010,10 +1011,10 @@ function _fillWeekOptions(weekSelect, totalWords, selectedWeek, setId) {
   var wordsPerWeek = (setInfo && setInfo.wordsPerWeek) ? setInfo.wordsPerWeek : 100;
 
   // Day 태그 기반 (단어 파일 로드됐을 때)
-  if (words && words.length && words[0][2] && words[0][2].startsWith('Day ')) {
+  if (words && words.length && Utils.dayNum(words[0][2])) {
     var dayGroups = {};
     words.forEach(function(w) {
-      var d = parseInt((w[2]||'').replace('Day ','')) || 1;
+      var d = Utils.dayNum(w[2]) || 1; // 'Day22'처럼 띄어쓰기 없는 표시도
       if (!dayGroups[d]) dayGroups[d] = { count: 0 };
       dayGroups[d].count++;
     });
@@ -3783,19 +3784,40 @@ async function resetStudentPassword() {
 }
 
 // ── 단어 해금 관리 (단어 잠금 서버) ─────────────────
-var gateCache = null;
+var gateCache = null, gateAll = {}, gateSet = 'core';
 var GATE_STAGE = { full: '이번 주 전체 시험 차례', wrong: '틀린 단어 다시 풀기 차례', cum: '누적 복습 차례', complete: '모든 주차 완료' };
+function escHtml(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function gateSetList() { return (window.WORD_CATALOG || []).filter(function(c){ return Words.isLocked(c.id); }); }
+function gatePick(id) { gateSet = id; gateCache = gateAll[id] || null; gateDraw(selectedStuId); }
+// 학생 하나의 단어장별 진도: 잠금 단어장마다 한 줄, 누르면 그 단어장을 조정
 async function renderGatePanel(stuId) {
   var box = document.getElementById('gate-box');
   if (!window.Words || !Words.enabled()) { box.style.display = 'none'; return; }
   box.style.display = 'block';
-  gateCache = await Words.adminGates('core');
+  var sets = gateSetList();
+  var res = await Promise.all(sets.map(function(c){ return Words.adminGates(c.id).catch(function(){ return null; }); }));
   if (stuId !== selectedStuId) return;
+  gateAll = {};
+  sets.forEach(function(c, i){ if (res[i]) gateAll[c.id] = res[i]; });
+  if (!gateAll[gateSet]) gateSet = 'core';
+  gateCache = gateAll[gateSet] || null;
+  gateDraw(stuId);
+}
+function gateDraw(stuId) {
+  var list = document.getElementById('gate-sets');
+  list.innerHTML = gateSetList().map(function(c){
+    var d = gateAll[c.id], g = d && (d.gates || []).find(function(x){ return x.sid === stuId; });
+    var wk = g ? g.week : 1, tot = d ? d.weeks : (c.weeks || '?');
+    return '<button type="button" class="gate-set' + (c.id === gateSet ? ' on' : '') + '" onclick="gatePick(\'' + c.id + '\')">' +
+      '<span>' + escHtml(c.name) + '</span><b>' + wk + ' / ' + tot + '주</b>' + (g && g.alert ? '<i class="fee-due">!</i>' : '') + '</button>';
+  }).join('');
+  if (!gateCache) { document.getElementById('gate-info').textContent = '진도를 불러오지 못했어요'; return; }
+  var setName = ((window.WORD_CATALOG || []).find(function(c){ return c.id === gateSet; }) || {}).name || gateSet;
   var g = (gateCache.gates || []).find(function(x){ return x.sid === stuId; });
   var tries = (gateCache.attempts || []).filter(function(a){ return a.sid === stuId; }).slice(0, 3);
   var info = document.getElementById('gate-info');
-  if (!g) info.textContent = '아직 시험 기록 없음 · 1주차만 열림';
-  else info.innerHTML = '<b>' + g.week + '주차까지 열림</b> / 전체 ' + gateCache.weeks + '주 · ' + (GATE_STAGE[g.stage] || g.stage) +
+  if (!g) info.innerHTML = '<b>' + escHtml(setName) + '</b> · 아직 시험 기록 없음 · 1주차만 열림';
+  else info.innerHTML = '<b>' + escHtml(setName) + ' ' + g.week + '주차까지 열림</b> / 전체 ' + gateCache.weeks + '주 · ' + (GATE_STAGE[g.stage] || g.stage) +
     (g.alert ? ' · <span class="fee-due">' + g.fails + '번 연속 불합격</span>' : '') +
     (tries.length ? '<div class="muted-xs">최근: ' + tries.map(function(a){ return a.week + '주 ' + ({full:'전체',wrong:'오답',cum:'누적'}[a.kind]) + ' ' + a.correct + '/' + a.total + (a.passed ? ' 통과' : ' 불합격'); }).join(' · ') + '</div>' : '');
   document.getElementById('gate-maxwrong').value = g && g.maxWrong != null ? g.maxWrong : '';
@@ -3806,9 +3828,10 @@ async function gateMove(d) {
   var g = (gateCache.gates || []).find(function(x){ return x.sid === selectedStuId; });
   var cur = g ? g.week : 1, to = Math.max(1, Math.min(gateCache.weeks, cur + d));
   if (to === cur) return;
-  if (!confirm((d > 0 ? to + '주차를 시험 없이 열까요?' : to + '주차까지만 보이게 잠글까요?'))) return;
+  var nm = ((window.WORD_CATALOG || []).find(function(c){ return c.id === gateSet; }) || {}).name || '';
+  if (!confirm(nm + ' ' + (d > 0 ? to + '주차를 시험 없이 열까요?' : to + '주차까지만 보이게 잠글까요?'))) return;
   var msg = document.getElementById('gate-msg');
-  try { await Words.adminGate({ sid: selectedStuId, set: 'core', unlocked: to, clearFails: d > 0 }); msg.textContent = '✓ ' + to + '주차로 바꿨어요'; }
+  try { await Words.adminGate({ sid: selectedStuId, set: gateSet, unlocked: to, clearFails: d > 0 }); msg.textContent = '✓ ' + to + '주차로 바꿨어요'; }
   catch(e) { msg.textContent = '바꾸지 못했어요: ' + e.message; }
   renderGatePanel(selectedStuId).catch(function(){});
 }
@@ -3816,7 +3839,7 @@ async function gateSaveRule() {
   if (!selectedStuId) return;
   var msg = document.getElementById('gate-msg');
   try {
-    await Words.adminGate({ sid: selectedStuId, set: 'core', maxWrong: document.getElementById('gate-maxwrong').value, cumPass: document.getElementById('gate-cumpass').value, clearFails: true });
+    await Words.adminGate({ sid: selectedStuId, set: gateSet, maxWrong: document.getElementById('gate-maxwrong').value, cumPass: document.getElementById('gate-cumpass').value, clearFails: true });
     msg.textContent = '✓ 이 학생 기준을 저장했어요 (빈칸은 기본값)';
   } catch(e) { msg.textContent = '저장하지 못했어요: ' + e.message; }
   renderGatePanel(selectedStuId).catch(function(){});
@@ -4032,10 +4055,10 @@ async function generateExamPaper(direction) {
 function _buildExamPaper(direction, setInfo, week, opts) {
   var words = window[setInfo.varName] || [];
   var wkNum = parseInt(week);
-  var hasDayTag = words.length > 0 && words[0][2] && words[0][2].startsWith('Day ');
+  var hasDayTag = words.length > 0 && Utils.dayNum(words[0][2]) > 0;
   var weekWords;
   if (hasDayTag) {
-    weekWords = words.filter(function(w){ return parseInt((w[2]||'').replace('Day ','')) === wkNum; });
+    weekWords = words.filter(function(w){ return Utils.dayNum(w[2]) === wkNum; });
   } else {
     var perWeek = setInfo.wordsPerWeek || 100;
     weekWords = words.slice((wkNum-1)*perWeek, wkNum*perWeek);
