@@ -1197,7 +1197,8 @@ body:has(.tabbar) .rotate-btn { bottom: 76px !important; }
 .u3c9ad { font-size: 12px !important; line-height: 1.6; }
 .u62f6b { font-size: 13px !important; }
 .mode-sel-btn { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 84px; }
-.mode-sel-btn[data-mode="confuse"] { flex-direction: row; min-height: 56px; gap: 10px !important; }
+/* 한 줄 넓은 칸(혼동 단어쌍·단어·뜻 듣기): 아이콘 왼쪽, 글 오른쪽 → 칸이 괜히 높아지지 않게 */
+.mode-sel-btn[data-mode="confuse"], .mode-sel-btn[data-mode="listen"] { flex-direction: row; min-height: 56px; gap: 10px !important; }
 .mode-sel-btn .u4fc59 { margin-bottom: 4px !important; }
 .range-btn { min-height: 60px; justify-content: center; padding: 8px 2px !important; gap: 4px !important; }
 .range-btn span { font-size: 11px !important; font-weight: 600; }

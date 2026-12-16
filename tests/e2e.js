@@ -577,6 +577,11 @@ async function lockedWeeksSuite() {
   ok(cards.open.join() === 'wk-1,wk-2', '열린 주차 1·2주차만 카드 ' + cards.open.join());
   ok(cards.locked.length === 10 && cards.locked[0].id === 'wk-lock-3' && cards.locked[9].id === 'wk-lock-12', '잠긴 주차 3~12주차 카드 ' + cards.locked.length + '개');
   ok(cards.locked[0].next && !cards.locked[1].next && /2주차 통과하면 열려요/.test(cards.locked[0].t) && /11주차 통과하면 열려요/.test(cards.locked[9].t), '카드마다 해금 조건 (다음 주차 강조)');
+  // 한 줄 넓은 모드 칸(혼동 단어쌍·단어·뜻 듣기)은 아이콘 왼쪽 → 같은 높이, 위쪽 6칸보다 낮음
+  await p.evaluate(() => selectRange('all')); await p.waitForTimeout(400);
+  const mh = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll('.mode-sel-btn')].map((b) => [b.dataset.mode, Math.round(b.getBoundingClientRect().height)])));
+  ok(mh.listen === mh.confuse && mh.listen < mh.flash, '단어·뜻 듣기 칸이 혼동 단어쌍처럼 한 줄 높이 ' + JSON.stringify(mh));
+  await p.click('#rb-week'); await p.waitForTimeout(400);
   await p.click('#wk-lock-3'); await p.waitForTimeout(600);
   let sh = await p.evaluate(() => ({ open: document.getElementById('lk-sheet').classList.contains('open'), t: document.getElementById('lk-sheet').innerText }));
   ok(sh.open && /3주차는 잠겨 있어요/.test(sh.t) && /2주차 시험을 통과하면 열려요/.test(sh.t), '잠긴 주차 누르면 팝업');
