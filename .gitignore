@@ -3,3 +3,7 @@ node_modules/
 *.firebase-debug.log
 firebase-debug.log
 database-debug.log
+
+# 수능 핵심 필수 단어는 단어 잠금 서버(D1)에만 둠 — 저장소(공개)에 다시 올라가지 않게
+data/words/core-essential.js
+data/archive/core-essential-*.js

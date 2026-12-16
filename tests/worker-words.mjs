@@ -1,0 +1,168 @@
+// 단어 잠금 서버 검사: 가짜 로그인 토큰 + node:sqlite로 만든 가짜 D1
+// 주차 잠금·서버 채점·쉬는 시간·하루 횟수·틀린 것 다시·누적 복습·선생님 조정을 점검
+import { DatabaseSync } from 'node:sqlite';
+import fs from 'node:fs';
+const mod = await import(new URL('../workers/words/src/index.js', import.meta.url));
+const W = mod.default;
+let fail = 0;
+const ok = (c, m) => { if (!c) { fail++; console.log('  FAIL', m); } };
+
+// 시계 조작
+let shift = 0; const realNow = Date.now; Date.now = () => realNow() + shift * 1000;
+const kstMidnightAfter = () => { const t = Math.floor(Date.now() / 1000) + 9 * 3600; return 86400 - (t % 86400) + 60; };
+
+// 가짜 D1
+const sq = new DatabaseSync(':memory:');
+sq.exec(fs.readFileSync(new URL('../workers/words/schema.sql', import.meta.url), 'utf8'));
+const stmt = (sql) => ({ sql, args: [], bind(...a) { this.args = a; return this; },
+  async first() { return sq.prepare(sql).get(...this.args) ?? null; },
+  async all() { return { results: sq.prepare(sql).all(...this.args) }; },
+  async run() { const r = sq.prepare(sql).run(...this.args); return { meta: { changes: Number(r.changes) } }; } });
+const DB = { prepare: (sql) => stmt(sql), async batch(list) { sq.exec('BEGIN'); try { for (const s of list) await s.run(); sq.exec('COMMIT'); } catch (e) { sq.exec('ROLLBACK'); throw e; } } };
+const KO = {};
+for (let w = 1; w <= 3; w++) for (let i = 1; i <= 150; i++) {
+  const en = `w${w}_${i}`; KO[en] = `뜻${w}_${i}`;
+  sq.prepare('INSERT INTO words VALUES (?, ?, ?, ?, ?)').run('core', w, i, en, KO[en]);
+}
+
+// 가짜 로그인
+const enc = (s) => new TextEncoder().encode(s);
+const b64u = (b) => Buffer.from(b).toString('base64url');
+const kp = await crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify']);
+const jwk = await crypto.subtle.exportKey('jwk', kp.publicKey); jwk.kid = 'k1'; jwk.alg = 'RS256';
+async function tok(sub) {
+  const now = Math.floor(Date.now() / 1000);
+  const h = b64u(enc(JSON.stringify({ alg: 'RS256', kid: 'k1' })));
+  const c = b64u(enc(JSON.stringify({ aud: 'eng-trainer-65cac', iss: 'https://securetoken.google.com/eng-trainer-65cac', sub, iat: now, exp: now + 3600 })));
+  return h + '.' + c + '.' + b64u(new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', kp.privateKey, enc(h + '.' + c))));
+}
+const UIDS = { U1: { id: 's1' }, U2: { id: 's2' } }, ADMINS = { T1: true };
+globalThis.fetch = async (u) => {
+  u = String(u);
+  // 토큰(무작위 문자)에 'jwk'가 섞여도 헷갈리지 않게 키 주소를 정확히 비교
+  if (u.startsWith('https://www.googleapis.com/service_accounts/v1/jwk/')) return new Response(JSON.stringify({ keys: [jwk] }), { headers: { 'Cache-Control': 'max-age=100' } });
+  const m = /\/(uids|admins)\/([^.?]+)\.json/.exec(u);
+  if (m) return new Response(JSON.stringify((m[1] === 'uids' ? UIDS : ADMINS)[m[2]] ?? null));
+  return new Response('?', { status: 404 });
+};
+const env = { FIREBASE_PROJECT: 'eng-trainer-65cac', FIREBASE_DB: 'https://db', ALLOWED_ORIGINS: 'https://sonmn88-bot.github.io', GUEST_WEEKS: '0', DB };
+const ORI = 'https://sonmn88-bot.github.io';
+async function call(method, path, who, body, origin = ORI) {
+  const h = { Origin: origin }; if (who) h.Authorization = 'Bearer ' + await tok(who);
+  if (body) h['Content-Type'] = 'application/json';
+  const r = await W.fetch(new Request('https://w.test' + path, { method, headers: h, body: body ? JSON.stringify(body) : undefined }), env);
+  let j = null; try { j = await r.json(); } catch (e) {}
+  return { status: r.status, j, h: r.headers };
+}
+// 시험 풀기: nWrong개만 일부러 틀림 (wrongPick으로 어떤 걸 틀릴지 고름)
+async function take(who, kind, nWrong, wrongPick) {
+  const s = await call('POST', '/start', who, { set: 'core', kind });
+  if (s.status !== 200) return { start: s };
+  const answers = s.j.items.map((it, i) => {
+    const right = it.opts.indexOf(KO[it.en]);
+    const miss = wrongPick ? wrongPick(it) : i < nWrong;
+    return miss ? (right + 1) % 4 : right;
+  });
+  const r = await call('POST', '/submit', who, { id: s.j.id, answers });
+  return { start: s, res: r };
+}
+
+// 1) 단어 보기
+let r = await call('GET', '/words?set=core', null);
+ok(r.status === 401 && !(r.j && r.j.words), '로그인 없으면 단어 없음(GUEST_WEEKS 0 → 401)');
+for (const q of ['&week=2', '&all=1', '&upTo=12']) { const g = await call('GET', '/words?set=core' + q, null); ok(g.status === 401 && !(g.j && g.j.words), '로그인 없으면 ' + q + ' 줘도 401'); }
+env.GUEST_WEEKS = '1';
+const g1 = await call('GET', '/words?set=core', null);
+ok(g1.status === 200 && g1.j.words.length === 150 && g1.j.words.every((w) => w[2] === 'Day 1'), 'GUEST_WEEKS 1이면 로그인 없이 1주차만');
+env.GUEST_WEEKS = '0';
+ok(r.h.get('Access-Control-Allow-Origin') === ORI, '앱 사이트에 CORS 허용');
+r = await call('GET', '/words?set=core', null, null, 'https://evil.test');
+ok(r.status === 403, '다른 사이트에서 요청 거부');
+r = await call('GET', '/words?set=core', 'U1');
+ok(r.j.words.length === 150 && r.j.upTo === 1, '학생 처음엔 1주차만');
+r = await call('GET', '/words?set=core', 'NOBODY');
+ok(r.status === 401, '앱에 등록 안 된 계정 거부');
+r = await call('GET', '/words?set=core', 'T1');
+ok(r.j.words.length === 450, '선생님은 전부');
+r = await call('GET', '/state?set=core', 'U1');
+ok(r.j.week === 1 && r.j.stage === 'full' && r.j.maxWrong === 5 && r.j.weeks === 3, '처음 상태: 1주차 전체 시험');
+ok(r.j.fullLast === null && r.j.cumLast === null, '처음엔 최근 점수 없음');
+
+// 2) 시험지에 정답 없음 + 단계 안 맞는 시험 거부
+const s0 = await call('POST', '/start', 'U1', { set: 'core', kind: 'full' });
+ok(s0.j.items.length === 150 && s0.j.items.every((it) => it.opts.length === 4 && !('a' in it) && !('ko' in it)), '150문항 4지선다, 정답 안 보냄');
+ok(s0.j.items.every((it) => it.opts.every((o) => /^뜻1_/.test(o))), '보기는 열린 주차 뜻에서만');
+ok((await call('POST', '/start', 'U1', { set: 'core', kind: 'cum' })).status === 409, '지금 단계가 아닌 시험 거부');
+ok((await call('POST', '/start', 'U1', { set: 'core', kind: 'xx' })).status === 400, '없는 시험 종류 거부');
+ok((await call('POST', '/submit', 'U2', { id: s0.j.id, answers: [] })).status === 404, '다른 학생 시험지 제출 거부');
+// 시간 넘겨 제출하면 0점
+shift += 150 * 6 + 200;
+r = await call('POST', '/submit', 'U1', { id: s0.j.id, answers: s0.j.items.map((it) => it.opts.indexOf(KO[it.en])) });
+ok(r.j.late && r.j.correct === 0 && !r.j.passed, '제한 시간 넘기면 0점');
+ok((await call('POST', '/submit', 'U1', { id: s0.j.id, answers: [] })).status === 409, '같은 시험지 두 번 제출 거부');
+
+// 3) 실패 → 3시간 쉬기, 하루 2번
+r = await call('GET', '/state?set=core', 'U1');
+ok(r.j.wait && r.j.wait.nextAt > 0, '실패 뒤 쉬는 시간');
+ok((await call('POST', '/start', 'U1', { set: 'core', kind: 'full' })).status === 429, '쉬는 시간엔 시험 못 봄');
+shift += kstMidnightAfter();
+let t = await take('U1', 'full', 6);
+ok(t.res.j.correct === 144 && !t.res.j.passed, '6개 틀리면 불합격 (최대 5개)');
+shift += 3 * 3600 + 10;
+const sameDayLeft = (await call('GET', '/state?set=core', 'U1')).j.wait;
+t = await take('U1', 'full', 3);
+ok(t.res.j.passed && t.res.j.stage === 'wrong' && t.res.j.pending === 3 && t.res.j.wrong.length === 3, '3개 틀리면 통과, 틀린 3개 다시 풀기 단계');
+ok(t.res.j.wrong.every((w) => KO[w[0]] === w[1]), '틀린 단어와 뜻을 돌려줌');
+ok(sameDayLeft && sameDayLeft.today <= 2, '하루 횟수 기록');
+
+// 4) 틀린 것만 다시: 100%까지
+t = await take('U1', 'wrong', 1);
+ok(t.start.j.items.length === 3 && !t.res.j.passed && t.res.j.pending === 1, '틀린 것만 3문항, 1개 또 틀리면 남은 1개');
+t = await take('U1', 'wrong', 0);
+ok(t.start.j.items.length === 1 && t.res.j.passed && t.res.j.unlocked && t.res.j.nowWeek === 2, '다 맞히면 2주차 열림 (1주차는 누적 없음)');
+r = await call('GET', '/words?set=core', 'U1');
+ok(r.j.words.length === 300 && r.j.upTo === 2, '이제 2주차까지 보임');
+
+// 5) 2주차: 전체 통과 → 누적 복습 50문항(틀린 적 있는 단어 먼저)
+t = await take('U1', 'full', 0);
+ok(t.res.j.passed && t.res.j.stage === 'cum' && !t.res.j.unlocked, '2주차 전체 통과해도 누적 복습 전엔 안 열림');
+const missed = sq.prepare("SELECT en FROM miss WHERE sid='s1'").all().map((x) => x.en);
+t = await take('U1', 'cum', 6);
+ok(t.start.j.items.length === 50 && t.start.j.items.every((it) => /^w1_/.test(it.en)), '누적 50문항, 지난 주차에서');
+ok(missed.filter((en) => /^w1_/.test(en)).every((en) => t.start.j.items.some((it) => it.en === en)), '틀린 적 있는 단어가 먼저 나옴');
+ok(t.res.j.correct === 44 && !t.res.j.passed, '44개는 불합격 (45개 필요)');
+ok((await call('POST', '/start', 'U1', { set: 'core', kind: 'cum' })).status === 429, '누적 실패 뒤 1시간 쉬기');
+r = (await call('GET', '/state?set=core', 'U1')).j;
+ok(r.stage === 'cum' && r.cumLast && r.cumLast.correct === 44 && r.cumLast.total === 50 && !r.cumLast.passed, '상태에 이번 주차 누적 최근 점수 44/50');
+ok(r.fullLast && r.fullLast.correct === 150 && r.fullLast.passed && !('words' in r), '상태에 이번 주차 전체 시험 점수, 단어는 없음');
+shift += 3600 + 10;
+t = await take('U1', 'cum', 5);
+ok(t.res.j.passed && t.res.j.unlocked && t.res.j.nowWeek === 3, '45개 맞히면 3주차 열림');
+
+// 6) 3주차 누적: 2주차 반 + 1주차 반
+t = await take('U1', 'full', 0);
+t = await take('U1', 'cum', 0);
+const wk = t.start.j.items.map((it) => it.en.slice(0, 3));
+ok(wk.filter((x) => x === 'w2_').length === 25 && wk.filter((x) => x === 'w1_').length === 25, '누적: 지난주 25 + 그 전 25');
+ok(t.res.j.passed && t.res.j.stage === 'complete', '마지막 주차까지 끝');
+
+// 7) 연속 실패 알림 + 선생님 조정
+for (let i = 0; i < 3; i++) { shift += kstMidnightAfter(); await take('U2', 'full', 10); }
+r = await call('GET', '/admin/gates?set=core', 'T1');
+const g2 = r.j.gates.find((g) => g.sid === 's2');
+ok(g2 && g2.fails === 3 && g2.alert, '3번 연속 실패하면 선생님 알림');
+ok(r.j.attempts.length > 5, '최근 시험 기록');
+ok((await call('GET', '/admin/gates?set=core', 'U1')).status === 403, '학생은 선생님 화면 못 봄');
+ok((await call('POST', '/admin/gate', 'U1', { sid: 's1', set: 'core', unlocked: 3 })).status === 403, '학생이 스스로 열기 차단');
+r = await call('POST', '/admin/gate', 'T1', { sid: 's2', set: 'core', unlocked: 2, maxWrong: 10, clearFails: true });
+ok(r.j.ok && r.j.week === 2, '선생님이 2주차 직접 열기');
+r = await call('GET', '/state?set=core', 'U2');
+ok(r.j.week === 2 && r.j.maxWrong === 10 && r.j.fails === 0, '학생별 기준(10개까지) 적용 + 알림 지움');
+r = await call('POST', '/admin/gate', 'T1', { sid: 's1', set: 'core', unlocked: 1 });
+ok((await call('GET', '/words?set=core', 'U1')).j.upTo === 1, '다시 잠그면 1주차만 보임');
+ok((await call('POST', '/admin/gate', 'T1', { sid: 's1', set: 'core', unlocked: 9 })).status === 400, '없는 주차는 거부');
+ok((await call('POST', '/admin/gate', 'T1', { sid: '../x', set: 'core', unlocked: 1 })).status === 400, '이상한 학생 id 거부');
+
+Date.now = realNow;
+console.log(fail ? `worker-words: ${fail}개 실패` : 'worker-words: 통과');
+process.exit(fail ? 1 : 0);

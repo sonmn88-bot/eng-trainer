@@ -1,0 +1,27 @@
+# 단어 잠금 서버 (Cloudflare Worker + D1)
+# 학생마다 통과한 주차까지만 단어를 주고, 해금 시험을 서버에서 내고 채점한다.
+# 처음 한 번 (James PC, 이 폴더에서):
+#   npx wrangler login
+#   npx wrangler d1 create eng-trainer-words      → 나온 database_id를 아래에 붙여 넣기
+#   npx wrangler d1 execute eng-trainer-words --remote --file=schema.sql
+#   git show cc0fa2c:data/words/core-essential.js > /tmp/core.js     (단어 파일은 저장소에서 뺐음. 새 수정본이 있으면 그 파일)
+#   node scripts/words-to-sql.mjs /tmp/core.js > words.sql
+#   npx wrangler d1 execute eng-trainer-words --remote --file=words.sql
+#   npx wrangler deploy                          → 나온 주소(https://eng-trainer-words.<계정>.workers.dev)
+# 배포 뒤 앱 쪽:
+#   shared/words.js 의 API_URL 에 그 주소를 넣기 (비어 있으면 정적 검사가 실패해서 main에 못 올림)
+#   bash tests/run.sh 로 전체 검사 → 통과하면 main에 합치기
+name = "eng-trainer-words"
+main = "src/index.js"
+compatibility_date = "2025-12-01"
+
+[vars]
+FIREBASE_PROJECT = "eng-trainer-65cac"
+FIREBASE_DB = "https://eng-trainer-65cac-default-rtdb.firebaseio.com"
+ALLOWED_ORIGINS = "https://sonmn88-bot.github.io"
+GUEST_WEEKS = "0"   # 로그인 안 하면 단어 없음 (401)
+
+[[d1_databases]]
+binding = "DB"
+database_name = "eng-trainer-words"
+database_id = "44334c3f-1bce-499a-ac82-4922d10944f3"

@@ -384,6 +384,17 @@ body:has(#view-main[style*="block"]) .hero { padding: 3.25rem 0 1.25rem !importa
       <div class="wp-sub" id="srs-sub"></div>
       <button class="th-go" id="srs-go" type="button">시작</button>
     </section>
+    <!-- 단어 해금 시험 (단어 잠금 서버가 켜졌을 때만) -->
+    <section class="wp-card" id="gate-card" style="display:none" aria-live="polite">
+      <div class="wp-head">
+        <div class="wkhead" style="margin:0;min-width:0">
+          <div class="wbadge" id="gate-badge"></div>
+          <div class="wt"><span>다음 주차 열기</span><b class="wp-title" id="gate-title"></b></div>
+        </div>
+      </div>
+      <div class="wp-sub" id="gate-sub"></div>
+      <button class="th-go" id="gate-go" type="button">해금 시험 보기</button>
+    </section>
     <!-- 이번 주 시험 범위 진도 -->
     <section class="wp-card" id="week-progress" style="display:none" aria-live="polite">
       <div class="wp-head">
@@ -859,6 +870,7 @@ body:has(#view-main[style*="block"]) .hero { padding: 3.25rem 0 1.25rem !importa
 <script src="data/words/badge_data.js"></script>
 <script src="shared/utils.js"></script>
 <script src="shared/db.js"></script>
+<script src="shared/words.js"></script>
 <script src="shared/srs.js"></script>
 <script>
 // ── State ──────────────────────────────────────
@@ -1060,15 +1072,26 @@ async function init() {
   } catch(e) {}
 }
 
+// 단어 해금 시험 카드: 지금 주차와 남은 단계 (shared/words.js)
+async function renderGateCard() {
+  if (!state.stuId || state.stuId === 'guest' || !window.Words || !Words.enabled()) return;
+  var st = await Words.state('core');
+  var card = document.getElementById('gate-card');
+  document.getElementById('gate-badge').textContent = st.week;
+  var title = document.getElementById('gate-title'), sub = document.getElementById('gate-sub'), go = document.getElementById('gate-go');
+  if (st.stage === 'complete') { title.textContent = '모든 주차를 열었어요'; sub.textContent = st.weeks + '주차까지 완료'; go.style.display = 'none'; }
+  else {
+    title.textContent = st.stage === 'cum' ? '누적 복습만 남았어요' : st.stage === 'wrong' ? '틀린 단어 ' + st.pending + '개만 다시' : st.week + '주차 전체 시험';
+    sub.textContent = (st.week + 1) + '주차 단어는 이 시험을 통과해야 보여요' + (st.wait && st.wait.nextAt ? ' · 다시 볼 수 있는 시각이 정해져 있어요' : '');
+  }
+  go.onclick = function() { location.href = 'gate.html?stu=' + encodeURIComponent(state.stuId) + '&name=' + encodeURIComponent(state.stuName); };
+  card.style.display = 'block';
+}
+
 // N회독 노선: 복습 먼저 → 새 단어 30개. 숙달 = 3단계 이상 (shared/srs.js)
 async function renderSrsCard() {
   if (!state.stuId || state.stuId === 'guest' || !window.SRS) return;
-  if (!window.WM_CORE) {
-    await new Promise(function(res, rej) {
-      var sc = document.createElement('script'); sc.src = 'data/words/core-essential.js'; sc.onload = res; sc.onerror = rej;
-      document.head.appendChild(sc);
-    });
-  }
+  await Words.load('core'); // 서버 잠금이 켜져 있으면 열린 주차까지만
   var words = window.WM_CORE || [];
   var got = await DB.getSrs(state.stuId);
   var srs = got.srs;
@@ -1105,13 +1128,7 @@ async function renderSrsCard() {
 async function renderWeekProgress(examRange) {
   var setInfo = (window.WORD_CATALOG || []).find(function(c) { return c.id === examRange.setId; });
   if (!setInfo) return;
-  if (!window[setInfo.varName]) {
-    await new Promise(function(res, rej) {
-      var sc = document.createElement('script');
-      sc.src = 'data/words/' + setInfo.file; sc.onload = res; sc.onerror = rej;
-      document.head.appendChild(sc);
-    });
-  }
+  if (!window[setInfo.varName]) await Words.load(setInfo.id, setInfo.file, setInfo.varName);
   var weeks = Utils.groupByWeek(window[setInfo.varName] || [], setInfo.wordsPerWeek || 100);
   var list = (weeks[examRange.week] || { words: [] }).words;
   if (!list.length) return;
@@ -1319,6 +1336,7 @@ async function showMain() {
 
   // N회독 노선 (홈 첫 카드)
   try { await renderSrsCard(); } catch(e) { console.warn('노선 표시 실패', e); }
+  renderGateCard().catch(function(e) { DB.logError('해금 카드', e); });
   // 이번 주 시험 범위 진도
   try {
     var examRange = await DB.getExamRange();

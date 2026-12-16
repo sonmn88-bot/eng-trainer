@@ -439,22 +439,25 @@ const DB = {
     for (const stuId in oldMemos) {
       const memoText = oldMemos[stuId];
       if (memoText && memoText.trim()) {
-        await update(ref(db, `students/${stuId}`), { memo: memoText });
+        await update(ref(db, `roster/${stuId}`), { memo: memoText });
         count++;
       }
     }
     await remove(ref(db, 'memos')); // 이전 완료 후 구 경로 삭제
     return count;
   },
+  // 선생님 메모는 roster/{id}/memo (관리자 전용)에 둠. 학생 기록(students/)에는 남기지 않음
   async saveMemo(stuId, memo) {
     const { db, ref, update } = await initDB();
-    await update(ref(db, `students/${stuId}`), { memo: memo || '' });
+    await update(ref(db), { [`roster/${stuId}/memo`]: memo || '', [`students/${stuId}/memo`]: null });
   },
 
   async getMemo(stuId) {
     const { db, ref, get } = await initDB();
-    const snap = await get(ref(db, `students/${stuId}/memo`));
-    return snap.exists() ? snap.val() : '';
+    const snap = await get(ref(db, `roster/${stuId}/memo`));
+    if (snap.exists()) return snap.val();
+    const old = await get(ref(db, `students/${stuId}/memo`));
+    return old.exists() ? old.val() : '';
   },
 
   async saveExamSchedule(data) {
@@ -885,4 +888,50 @@ DB.getTeacherConfig = async function (key) {
 DB.setTeacherConfig = async function (key, val) {
   const { db, ref, set } = await initDB();
   await set(ref(db, `teacherConfig/${key}`), val);
+};
+
+// ── 학생 관리 기록 (roster/{id}: 관리자만 읽기·쓰기. 학생은 못 봄) ──
+// profile(학교·학년·목표·일정), memo, lessons(실제 수업일), payments(수업료 받은 날·회차), billing(묶음 회차)
+DB.getRosterAll = async function () {
+  const { db, ref, get } = await initDB();
+  return (await get(ref(db, 'roster'))).val() || {};
+};
+DB.getRoster = async function (stuId) {
+  const { db, ref, get } = await initDB();
+  return (await get(ref(db, `roster/${stuId}`))).val() || {};
+};
+DB.saveRosterProfile = async function (stuId, profile) {
+  const { db, ref, update } = await initDB();
+  await update(ref(db, `roster/${stuId}/profile`), profile);
+};
+DB.saveRosterBilling = async function (stuId, billing) {
+  const { db, ref, update } = await initDB();
+  await update(ref(db, `roster/${stuId}/billing`), billing);
+};
+DB.addLesson = async function (stuId, lesson) {
+  const { db, ref, push } = await initDB();
+  return (await push(ref(db, `roster/${stuId}/lessons`), lesson)).key;
+};
+DB.addPayment = async function (stuId, pay) {
+  const { db, ref, push } = await initDB();
+  return (await push(ref(db, `roster/${stuId}/payments`), pay)).key;
+};
+DB.removeRosterItem = async function (stuId, kind, key) {
+  if (kind !== 'lessons' && kind !== 'payments') return;
+  const { db, ref, set } = await initDB();
+  await set(ref(db, `roster/${stuId}/${kind}/${key}`), null);
+};
+// 예전 메모(students/{id}/memo: 학생도 읽을 수 있던 곳)를 roster/{id}/memo로 옮김. 옮긴 수 반환
+DB.migrateMemosToRoster = async function (studentsObj) {
+  const { db, ref, get, update } = await initDB();
+  const u = {};
+  for (const id of Object.keys(studentsObj || {})) {
+    const m = studentsObj[id] && studentsObj[id].memo;
+    if (m == null) continue;
+    const cur = (await get(ref(db, `roster/${id}/memo`))).val();
+    if (!cur && String(m).trim()) u[`roster/${id}/memo`] = m;
+    u[`students/${id}/memo`] = null;
+  }
+  if (Object.keys(u).length) await update(ref(db), u);
+  return Object.keys(u).filter((k) => k.startsWith('roster/')).length;
 };

@@ -3,8 +3,8 @@
 // - 단어·듣기 데이터(data/words, data/listening): 저장본 먼저 보여주고 뒤에서 새로 받아 둠(다음 방문에 반영)
 // - 버전 고정 외부 파일(Firebase SDK 10.12.0, Pretendard 글꼴): 저장본 우선
 // - Firebase DB·로그인 요청, 음원(audio/)은 손대지 않음
-var CACHE = 'et-v2';
-var CORE = ['./', 'index.html', 'vocab.html', 'shared/theme.css', 'shared/utils.js', 'shared/db.js', 'shared/icons.js', 'shared/srs.js', 'data/_index.js', 'review.html'];
+var CACHE = 'et-v4';
+var CORE = ['./', 'index.html', 'vocab.html', 'shared/theme.css', 'shared/utils.js', 'shared/db.js', 'shared/icons.js', 'shared/srs.js', 'shared/words.js', 'data/_index.js', 'review.html', 'gate.html'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE); }).catch(function () {}));

@@ -11,7 +11,7 @@ let fail = 0;
 const ok = (cond, msg) => { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!cond) fail++; };
 
 // 1) HTML: <script> 개수 일치 + 인라인 스크립트 문법
-for (const f of ['index.html', 'vocab.html', 'teacher.html', 'listening.html', 'review.html']) {
+for (const f of ['index.html', 'vocab.html', 'teacher.html', 'listening.html', 'review.html', 'gate.html']) {
   const html = read(f);
   const open = (html.match(/<script/g) || []).length;
   const close = (html.match(/<\/script>/g) || []).length;
@@ -27,7 +27,7 @@ for (const f of ['index.html', 'vocab.html', 'teacher.html', 'listening.html', '
 }
 
 // 2) 공용 JS·데이터 파일 문법
-const jsFiles = ['shared/db.js', 'shared/utils.js', 'shared/icons.js', 'shared/srs.js', 'data/_index.js', 'sw.js']
+const jsFiles = ['shared/db.js', 'shared/utils.js', 'shared/icons.js', 'shared/srs.js', 'shared/roster.js', 'shared/words.js', 'data/_index.js', 'sw.js']
   .concat(fs.readdirSync(path.join(ROOT, 'data/words')).filter((n) => n.endsWith('.js')).map((n) => 'data/words/' + n));
 for (const f of jsFiles) {
   if (!fs.existsSync(path.join(ROOT, f))) continue;
@@ -66,13 +66,20 @@ vm.createContext(ctx);
 vm.runInContext(read('data/_index.js'), ctx);
 const catalog = ctx.window.WORD_CATALOG || [];
 ok(Array.isArray(catalog) && catalog.length > 0, `window.WORD_CATALOG 접근 가능 (${catalog.length}개 세트)`);
+// 수능 핵심 필수(core)는 저장소에 없고 단어 잠금 서버(D1)에만 있음 → 서버 주소가 채워져 있어야 함
+const coreLocal = fs.existsSync(path.join(ROOT, 'data/words/core-essential.js'));
+const apiUrl = (read('shared/words.js').match(/var API_URL = '([^']*)'/) || [])[1] || '';
+ok(coreLocal || /^https:\/\/[^/]+\.workers\.dev$/.test(apiUrl), `core 단어 파일이 사이트에 없으면 서버 주소 필요 (API_URL ${apiUrl || '비어 있음'})`);
+ok(!fs.existsSync(path.join(ROOT, 'data/archive')) || !fs.readdirSync(path.join(ROOT, 'data/archive')).some((n) => /core-essential/.test(n)), '예전 core 단어 파일이 사이트에 없음');
 for (const s of catalog) {
   if (!s.wordCount) continue;
+  if (s.id === 'core' && !coreLocal) continue;
   vm.runInContext(read('data/words/' + s.file), ctx);
   const n = (ctx.window[s.varName] || []).length;
   ok(n === s.wordCount, `${s.id} wordCount ${s.wordCount} = 파일 ${n}`);
 }
 const core = ctx.window.WM_CORE || [];
+if (coreLocal) {
 const coreInfo = catalog.find((s) => s.id === 'core') || {};
 const per = coreInfo.wordsPerWeek || 150;
 const weeks = {};
@@ -82,6 +89,7 @@ ok(lower.size === core.length, `수능 핵심 필수 중복 없음 (${core.lengt
 ok(core.every((w) => w[0] && w[1] && /^Day \d+$/.test(w[2])), '수능 핵심 필수 모든 단어에 뜻·주차 있음');
 ok(Object.values(weeks).every((n) => n === per), `수능 핵심 필수 주차마다 ${per}개 (${Object.keys(weeks).length}주)`);
 ok(coreInfo.totalWords === core.length, `_index.js totalWords ${coreInfo.totalWords} = ${core.length}`);
+}
 
 // 듣기: 목록의 회차마다 17문항, 선택지 5개·정답·해설, 핵심 표현은 대본에 있는 말
 const lcat = ctx.window.LISTENING_CATALOG || [];

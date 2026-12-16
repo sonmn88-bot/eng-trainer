@@ -55,9 +55,9 @@
 </div>
 
 <script src="data/_index.js"></script>
-<script src="data/words/core-essential.js"></script>
 <script src="shared/utils.js"></script>
 <script src="shared/db.js"></script>
+<script src="shared/words.js"></script>
 <script src="shared/srs.js"></script>
 <script>
 var params = new URLSearchParams(location.search);
@@ -73,6 +73,7 @@ function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floo
 async function init() {
   if (!STU_ID || STU_ID === 'guest') { goHome(); return; }
   try {
+    WORDS = await Words.load('core'); // 서버 잠금이 켜져 있으면 열린 주차까지만
     var got = await DB.getSrs(STU_ID);
     S.srs = got.srs; S.day = got.day;
     // 수능일: 다음 복습일이 수능 직전 2주를 넘는 단어는 그 안으로 당김 (지난 날짜면 무시)

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<script>(function(){try{if(localStorage.getItem('themeV')!=='transit'){localStorage.setItem('theme','light');localStorage.setItem('themeV','transit');}}catch(e){}})();document.documentElement.setAttribute('data-theme',localStorage.getItem('theme')||'light')</script>
+<title>단어 해금 시험</title>
+<link rel="stylesheet" href="shared/theme.css">
+<script src="shared/icons.js"></script>
+<style>
+.rv-top { display: flex; align-items: center; gap: 12px; margin: 4px 0 12px; }
+.rv-step { font-size: 13px; font-weight: 700; color: var(--txt2); }
+.rv-count { margin-left: auto; font-family: var(--font-mono); font-stretch: 80%; font-weight: 800; font-size: 15px; color: var(--txt2); font-variant-numeric: tabular-nums; }
+.rv-bar { height: 4px; border-radius: 2px; background: var(--track); overflow: hidden; margin-bottom: 16px; }
+.rv-bar i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .2s var(--ease); }
+.rv-card { background: var(--sur); border: 1px solid var(--bdr); border-radius: var(--r); padding: 24px 20px 20px; }
+.rv-tag { display: inline-block; font-size: 12px; font-weight: 700; color: var(--gold); background: var(--gold-bg); border-radius: var(--r-chip); padding: 2px 8px; margin-bottom: 12px; }
+.rv-tag.new { color: #151515; background: var(--due); }
+.rv-word-row { display: flex; align-items: center; gap: 8px; }
+.rv-word { font-family: var(--font-display); font-stretch: 80%; font-size: 40px; font-weight: 800; line-height: 1.1; letter-spacing: -.01em; color: var(--txt); word-break: break-all; }
+.rv-tts { margin-left: auto; flex-shrink: 0; width: 44px; height: 44px; border-radius: var(--rs); border: 0; background: var(--sur2); color: var(--txt2); display: grid; place-items: center; cursor: pointer; }
+.rv-ko { font-size: 21px; font-weight: 700; line-height: 1.5; margin-top: 12px; color: var(--txt); word-break: keep-all; }
+.rv-hint { font-size: 14px; color: var(--txt2); margin-top: 8px; line-height: 1.6; }
+.rv-opts { display: grid; gap: 8px; margin-top: 16px; }
+.rv-opt { min-height: 56px; text-align: left; justify-content: flex-start; font-size: 16px; font-weight: 600; background: var(--sur2); border: 1px solid var(--bdr); border-radius: var(--rs); padding: 12px 16px; color: var(--txt); cursor: pointer; font-family: var(--font-body); word-break: keep-all; }
+.rv-opt.right { background: var(--grn-bg); border-color: var(--gold); color: var(--gold); font-weight: 800; }
+.rv-opt.wrong { background: var(--red-bg); border-color: var(--red-bdr); color: var(--red); }
+.rv-opt:disabled { cursor: default; }
+.rv-go { width: 100%; min-height: 52px; margin-top: 16px; font-size: 16px; }
+.rv-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 0; }
+.rv-sum div { background: var(--sur2); border-radius: var(--rs); padding: 12px; }
+.rv-sum b { display: block; font-family: var(--font-mono); font-stretch: 80%; font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.rv-sum span { font-size: 12px; color: var(--txt2); }
+.rv-title { font-size: 21px; font-weight: 800; line-height: 1.4; word-break: keep-all; }
+.gt-steps { display: flex; gap: 6px; margin: 8px 0 16px; }
+.gt-steps span { flex: 1; font-size: 12px; font-weight: 700; text-align: center; padding: 8px 4px; border-radius: var(--rs); background: var(--sur2); color: var(--txt3); }
+.gt-steps span.on { background: var(--gold-bg); color: var(--gold); }
+.gt-steps span.ok { background: var(--grn-bg); color: var(--gold); }
+.gt-timer { height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; margin: 14px 0 4px; }
+.gt-timer i { display: block; height: 100%; width: 100%; background: var(--gold); }
+.gt-wrong { margin-top: 12px; max-height: 50vh; overflow: auto; border-top: 1px solid var(--bdr); }
+.gt-wrong div { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--bdr); font-size: 15px; }
+.gt-wrong b { min-width: 40%; }
+</style>
+</head>
+<body>
+<div class="app">
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-mark"><i data-icon="lock-simple-duotone"></i></div>
+    <div><div class="logo-text-main">단어 해금 시험</div><div class="logo-text-sub">Unlock</div></div>
+  </div>
+  <button class="btn btn-ghost" id="gt-home" onclick="goHome()">← 홈</button>
+</div>
+
+<div id="rv-loading" class="empty py-2">불러오는 중…</div>
+<div id="rv-main" style="display:none">
+  <div class="rv-top"><span class="rv-step" id="rv-step"></span><span class="rv-count" id="rv-count"></span></div>
+  <div class="rv-bar"><i id="rv-fill"></i></div>
+  <div class="rv-card" id="rv-card"></div>
+</div>
+</div>
+
+<script src="shared/utils.js"></script>
+<script src="shared/db.js"></script>
+<script src="shared/words.js"></script>
+<script>
+var params = new URLSearchParams(location.search);
+var STU_ID = params.get('stu') || sessionStorage.getItem('stuId') || '';
+var STU_NAME = params.get('name') || sessionStorage.getItem('stuName') || '';
+var SET = 'core';
+var G = { st: null, test: null, idx: 0, answers: [], timer: null, busy: false };
+
+function goHome() {
+  if (G.test && !confirm('시험 중이에요. 나가면 지금까지 푼 것으로 채점돼요. 나갈까요?')) return;
+  if (G.test) { finish(); return; }
+  location.href = 'index.html?stu=' + encodeURIComponent(STU_ID) + '&name=' + encodeURIComponent(STU_NAME);
+}
+function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function show(step, count, html, fill) {
+  document.getElementById('rv-loading').style.display = 'none';
+  document.getElementById('rv-main').style.display = 'block';
+  document.getElementById('rv-step').textContent = step;
+  document.getElementById('rv-count').textContent = count || '';
+  document.getElementById('rv-fill').style.width = (fill || 0) + '%';
+  document.getElementById('rv-card').innerHTML = html;
+  if (window.Icon && Icon.hydrate) Icon.hydrate(document.getElementById('rv-card'));
+}
+function when(sec) {
+  var d = new Date(sec * 1000), now = new Date();
+  var hm = d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0');
+  return (d.toDateString() === now.toDateString() ? '오늘 ' : (d.getMonth() + 1) + '/' + d.getDate() + ' ') + hm;
+}
+function steps(st) {
+  var s1 = st.stage === 'full' || st.stage === 'wrong' ? 'on' : 'ok';
+  var s2 = st.week < 2 ? '' : st.stage === 'cum' ? 'on' : (st.stage === 'complete' ? 'ok' : '');
+  return '<div class="gt-steps"><span class="' + s1 + '">1 이번 주 ' + (st.stage === 'wrong' ? '틀린 것' : '전체') + '</span>' +
+    (st.week >= 2 ? '<span class="' + s2 + '">2 누적 복습</span>' : '') + '<span>' + (st.week + 1) + '주차 열림</span></div>';
+}
+
+async function init() {
+  if (!STU_ID || STU_ID === 'guest') { show('', '', '<div class="rv-title">해금 시험은 로그인한 학생만 볼 수 있어요</div><button class="btn btn-gold rv-go" onclick="goHome()">홈으로</button>'); return; }
+  if (!Words.enabled()) { show('', '', '<div class="rv-title">해금 시험은 곧 열려요</div><div class="rv-hint">선생님이 준비를 마치면 여기서 다음 주차를 열 수 있어요.</div><button class="btn btn-gold rv-go" onclick="goHome()">홈으로</button>'); return; }
+  try {
+    G.st = await Words.state(SET);
+    home();
+  } catch (e) {
+    DB.logError('해금 시험 상태', e);
+    show('', '', '<div class="rv-title">불러오지 못했어요</div><div class="rv-hint">인터넷 연결을 확인하고 다시 들어와 주세요.</div><button class="btn btn-gold rv-go" onclick="location.reload()">다시 시도</button>');
+  }
+}
+
+function home() {
+  var st = G.st;
+  if (st.stage === 'complete') {
+    show('모든 주차 완료', '', '<div class="rv-title">' + st.weeks + '주차까지 모두 열었어요</div><div class="rv-hint">이제 N회독 복습으로 오래 기억하게 만들어요.</div><button class="btn btn-gold rv-go" onclick="goHome()">홈으로</button>', 100);
+    return;
+  }
+  var title, hint, n;
+  if (st.stage === 'full') { title = st.week + '주차 전체 시험'; n = '150문항'; hint = '이번 주 단어 뜻 고르기 · 한 문제 ' + st.secPerQ + '초 · ' + st.maxWrong + '개까지 틀려도 통과. 통과하면 틀린 단어만 다시 풀어 다 맞히면 끝나요.'; }
+  else if (st.stage === 'wrong') { title = '틀린 단어 ' + st.pending + '개 다시'; n = st.pending + '문항'; hint = '다 맞혀야 이번 주 시험이 끝나요. 틀린 단어를 먼저 한 번 더 보고 오세요.'; }
+  else { title = '누적 복습 ' + st.cumN + '문항'; n = st.cumN + '문항'; hint = '지난 주차에서 나와요. 전에 틀렸던 단어가 먼저 나와요 · ' + st.cumPass + '개 이상 맞히면 ' + (st.week + 1) + '주차가 열려요.'; }
+  var w = st.wait || {}, btn;
+  if (w.nextAt) btn = '<button class="btn rv-go" disabled>' + when(w.nextAt) + '부터 다시 볼 수 있어요</button>';
+  else btn = '<button class="btn btn-gold rv-go" onclick="begin()">시작하기</button>';
+  var left = w.perDay ? '<div class="rv-hint">오늘 ' + w.today + ' / ' + w.perDay + '번 봤어요. 시작하면 중간에 나가도 1번 본 것으로 쳐요.</div>' : '';
+  show(st.week + '주차 열기', n, steps(st) + '<div class="rv-title">' + esc(title) + '</div><div class="rv-hint">' + esc(hint) + '</div>' + left + btn, 0);
+}
+
+async function begin() {
+  if (G.busy) return; G.busy = true;
+  try {
+    G.test = await Words.start(SET, G.st.stage);
+    G.idx = 0; G.answers = G.test.items.map(function () { return -1; });
+    window.onbeforeunload = function () { return '시험 중이에요'; };
+    question();
+  } catch (e) {
+    if (e.status === 429 || e.status === 409) { G.st = await Words.state(SET); home(); }
+    else { DB.logError('해금 시험 시작', e); alert('시험을 시작하지 못했어요. 다시 눌러 주세요'); }
+  } finally { G.busy = false; }
+}
+
+function question() {
+  var t = G.test, it = t.items[G.idx];
+  clearTimeout(G.timer);
+  show(G.st.week + '주차 ' + (t.kind === 'cum' ? '누적 복습' : t.kind === 'wrong' ? '틀린 단어' : '전체 시험'), (G.idx + 1) + ' / ' + t.items.length,
+    '<div class="rv-word-row"><div class="rv-word">' + esc(it.en) + '</div></div>' +
+    '<div class="gt-timer"><i id="gt-bar"></i></div>' +
+    '<div class="rv-opts">' + it.opts.map(function (o, i) { return '<button class="btn rv-opt" onclick="pick(' + i + ')">' + esc(o) + '</button>'; }).join('') + '</div>',
+    Math.round(G.idx / t.items.length * 100));
+  var bar = document.getElementById('gt-bar');
+  requestAnimationFrame(function () { bar.style.transition = 'width ' + t.secPerQ + 's linear'; bar.style.width = '0%'; });
+  G.timer = setTimeout(function () { pick(-1); }, t.secPerQ * 1000);
+}
+function pick(i) {
+  if (!G.test) return;
+  clearTimeout(G.timer);
+  G.answers[G.idx] = i;
+  G.idx++;
+  if (G.idx < G.test.items.length) question(); else finish();
+}
+
+async function finish() {
+  clearTimeout(G.timer);
+  var t = G.test; G.test = null; window.onbeforeunload = null;
+  show('채점 중', '', '<div class="rv-title">채점 중…</div>', 100);
+  var r;
+  try { r = await Words.submit(t.id, G.answers); }
+  catch (e) { DB.logError('해금 시험 제출', e); show('', '', '<div class="rv-title">제출하지 못했어요</div><div class="rv-hint">인터넷 연결을 확인해 주세요.</div><button class="btn btn-gold rv-go" onclick="location.reload()">처음으로</button>'); return; }
+  G.st = await Words.state(SET).catch(function () { return G.st; });
+  var msg;
+  if (r.unlocked) msg = '<div class="rv-title">' + r.nowWeek + '주차가 열렸어요!</div><div class="rv-hint">단어장과 N회독 복습에 ' + r.nowWeek + '주차 단어가 들어갔어요.</div>';
+  else if (r.passed && r.stage === 'wrong') msg = '<div class="rv-title">통과! 틀린 ' + r.pending + '개만 다시 풀면 돼요</div>';
+  else if (r.passed && r.stage === 'cum') msg = '<div class="rv-title">이번 주 시험 끝! 이제 누적 복습만 남았어요</div>';
+  else if (r.passed) msg = '<div class="rv-title">통과했어요</div>';
+  else if (r.late) msg = '<div class="rv-title">시간이 지나서 채점되지 않았어요</div>';
+  else msg = '<div class="rv-title">아쉽게 통과하지 못했어요</div><div class="rv-hint">아래 틀린 단어를 공부하고 다시 도전해요.</div>';
+  var wrong = r.wrong.length ? '<div class="gt-wrong">' + r.wrong.map(function (w) { return '<div><b>' + esc(w[0]) + '</b><span>' + esc(w[1]) + '</span></div>'; }).join('') + '</div>' : '';
+  var next = r.unlocked ? '<button class="btn btn-gold rv-go" onclick="location.href=\'vocab.html?stu=' + encodeURIComponent(STU_ID) + '&name=' + encodeURIComponent(STU_NAME) + '\'">단어장 보기</button>'
+    : '<button class="btn btn-gold rv-go" onclick="home()">다음 단계 보기</button>';
+  show('결과', r.correct + ' / ' + r.total,
+    '<div class="rv-sum"><div><b>' + r.correct + '</b><span>맞힘</span></div><div><b>' + (r.total - r.correct) + '</b><span>틀림</span></div><div><b>' + r.week + '</b><span>주차</span></div></div>' + msg + wrong + next, 100);
+}
+
+init();
+</script>
+</body>
+</html>

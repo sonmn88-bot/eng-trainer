@@ -33,7 +33,7 @@ async function reset(seed) {
 let browser;
 async function page() {
   const c = await browser.newContext({ viewport: { width: 390, height: 844 } });
-  await c.addInitScript(() => { window.__FB_EMU = true; localStorage.setItem('onboarding_done', '1'); });
+  await c.addInitScript(() => { window.__FB_EMU = true; window.WORDS_API_OVERRIDE = ''; localStorage.setItem('onboarding_done', '1'); });
   await c.route(/gstatic\.com\/firebasejs\/10\.12\.0\/(.*)$/, (r) =>
     r.fulfill({ path: path.join(SDK, r.request().url().split('/10.12.0/')[1]), contentType: 'application/javascript' }));
   await c.route(/^https:\/\/(cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)/, (r) => r.abort());
@@ -544,6 +544,107 @@ async function audioLockSuite() {
   ok(!p._errs.length && !g._errs.length, '잠금 연결 오류 없음 ' + p._errs.concat(g._errs).join('|'));
 }
 
+// 잠긴 주차 화면: 카드마다 해금 조건 + 누르면 진행 상황 팝업 (단어 잠금 서버는 가짜로 연결)
+async function lockedWeeksSuite() {
+  console.log('\n## 잠긴 주차 화면 (단어 잠금)');
+  await reset({ settings: { appName: 'T' }, students: { stu_1: { id: 'stu_1', name: '가나다', password: 'abcd' } } });
+  const H = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' };
+  const words = []; for (let wk = 1; wk <= 2; wk++) for (let i = 0; i < 150; i++) words.push(['w' + wk + '_' + i, '뜻' + wk + '_' + i, 'Day ' + wk]);
+  const ST = { set: 'core', week: 2, weeks: 12, stage: 'cum', pending: 0, maxWrong: 5, cumPass: 45, cumN: 50, secPerQ: 6, fails: 0, wait: null,
+    fullLast: { correct: 148, total: 150, passed: true }, cumLast: { correct: 41, total: 50, passed: false } };
+  const mock = async (p, guest) => {
+    await p.context().addInitScript(() => { window.WORDS_API_OVERRIDE = 'https://words.test'; });
+    await p.route(/^https:\/\/words\.test\//, (r) => {
+      if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: H });
+      const u = new URL(r.request().url());
+      if (guest) return r.fulfill({ status: 401, contentType: 'application/json', headers: H, body: '{"error":"login"}' });
+      if (u.pathname === '/words') return r.fulfill({ contentType: 'application/json', headers: H, body: JSON.stringify({ set: 'core', upTo: 2, words }) });
+      if (u.pathname === '/state') return r.fulfill({ contentType: 'application/json', headers: H, body: JSON.stringify(ST) });
+      return r.fulfill({ status: 404, headers: H, body: '{}' });
+    });
+  };
+  const p = await page();
+  await mock(p, false);
+  ok(await studentLogin(p, '가나다', 'abcd'), '학생 입장');
+  await p.goto(BASE + '/vocab.html?stu=stu_1&name=' + encodeURIComponent('가나다')); await p.waitForTimeout(1500);
+  await p.evaluate(() => selectSet('core')); await p.waitForTimeout(1500);
+  await p.click('#rb-week'); await p.waitForTimeout(500);
+  const cards = await p.evaluate(() => ({
+    open: [...document.querySelectorAll('#week-grid .week-card:not(.locked)')].map((c) => c.id),
+    locked: [...document.querySelectorAll('#week-grid .week-card.locked')].map((c) => ({ id: c.id, next: c.classList.contains('next'), t: c.innerText.replace(/\s+/g, ' ').trim() })),
+  }));
+  ok(cards.open.join() === 'wk-1,wk-2', '열린 주차 1·2주차만 카드 ' + cards.open.join());
+  ok(cards.locked.length === 10 && cards.locked[0].id === 'wk-lock-3' && cards.locked[9].id === 'wk-lock-12', '잠긴 주차 3~12주차 카드 ' + cards.locked.length + '개');
+  ok(cards.locked[0].next && !cards.locked[1].next && /2주차 통과하면 열려요/.test(cards.locked[0].t) && /11주차 통과하면 열려요/.test(cards.locked[9].t), '카드마다 해금 조건 (다음 주차 강조)');
+  await p.click('#wk-lock-3'); await p.waitForTimeout(600);
+  let sh = await p.evaluate(() => ({ open: document.getElementById('lk-sheet').classList.contains('open'), t: document.getElementById('lk-sheet').innerText }));
+  ok(sh.open && /3주차는 잠겨 있어요/.test(sh.t) && /2주차 시험을 통과하면 열려요/.test(sh.t), '잠긴 주차 누르면 팝업');
+  ok(/2주차 150단어 뜻 고르기/.test(sh.t) && /통과/.test(sh.t) && /누적 복습 50문항 중 45개/.test(sh.t) && /최근 41\/50/.test(sh.t), '팝업에 주간 시험 통과·누적복습 점수');
+  ok(/해금 시험 보기/.test(sh.t) && !/w\d_\d|뜻\d_\d/.test(sh.t), '팝업에 해금 시험 버튼, 단어 목록 없음');
+  await p.evaluate(() => closeLockSheet());
+  await p.click('#wk-lock-5'); await p.waitForTimeout(600);
+  sh = await p.evaluate(() => document.getElementById('lk-sheet').innerText);
+  ok(/먼저 3주차를 열어야 해요/.test(sh) && /3주차 열러 가기/.test(sh), '더 뒤 주차는 차례대로 열린다고 안내');
+  await p.evaluate(() => [...document.querySelectorAll('#lk-sheet .lk-go')].pop().click()); await p.waitForTimeout(800);
+  ok(/gate\.html\?stu=stu_1/.test(p.url()), '팝업 버튼으로 해금 시험 화면 이동');
+  // 로그인 안 한 손님: 서버가 401 → 단어 없이 잠긴 카드만
+  const g = await page();
+  await mock(g, true);
+  await g.goto(BASE + '/vocab.html'); await g.waitForTimeout(1500);
+  await g.evaluate(() => selectSet('core')); await g.waitForTimeout(1500);
+  await g.click('#rb-week'); await g.waitForTimeout(500);
+  const gc = await g.evaluate(() => ({ open: document.querySelectorAll('#week-grid .week-card:not(.locked)').length, locked: [...document.querySelectorAll('#week-grid .week-card.locked')].map((c) => c.innerText.replace(/\s+/g, ' ')) }));
+  ok(gc.open === 0 && gc.locked.length === 12 && gc.locked.every((t) => /로그인하면 열려요/.test(t)), '손님은 12주 모두 잠김 (로그인하면 열려요)');
+  await g.click('#wk-lock-1'); await g.waitForTimeout(500);
+  ok(/로그인하러 가기/.test(await g.evaluate(() => document.getElementById('lk-sheet').innerText)), '손님 팝업은 로그인 안내');
+  ok(!p._errs.length && !g._errs.length, '잠긴 주차 화면 오류 없음 ' + p._errs.concat(g._errs).join('|'));
+}
+
+// 학생 관리 기록(roster): 관리자 전용 + 예전 메모 이전 + 수업·수업료 기록과 남은 회차
+async function rosterSuite() {
+  console.log('\n## 학생 관리 기록');
+  const seed = JSON.parse(JSON.stringify(BASE_SEED));
+  seed.students.stu_1.memo = '숙제 자주 빠짐';
+  await reset(seed);
+  const a = await page();
+  ok(await studentLogin(a, '가나다', 'abcd'), '학생 A 입장(계정 생성)');
+  const t = await page();
+  ok(await teacherToDashboard(t, 'tpw1234'), '선생님 화면');
+  await setRules(STRICT);
+  await t.reload(); await t.waitForTimeout(3500);
+  ok((await getJ('roster/stu_1/memo')) === '숙제 자주 빠짐' && (await getJ('students/stu_1/memo')) === null, '예전 메모가 roster로 옮겨지고 학생 기록에서 지워짐');
+  ok(await t.evaluate(() => /메모/.test(document.querySelector('.stu-card[data-id="stu_1"]').textContent)), '목록 메모 표시 유지');
+  await t.evaluate(() => showStuDetail('stu_1')); await t.waitForTimeout(2500);
+  ok((await t.inputValue('#detail-memo')) === '숙제 자주 빠짐', '상세 화면 메모 불러오기');
+  await t.evaluate(async () => {
+    document.getElementById('rb-per').value = '4'; document.getElementById('rb-fee').value = '50000';
+    await saveRosterBilling();
+    document.getElementById('ry-date').value = '2026-12-01'; document.getElementById('ry-count').value = '4'; rosterFillAmount();
+    await addRosterPayment();
+    for (const [d, st] of [['2026-12-02', 'done'], ['2026-12-04', 'absent'], ['2026-12-09', 'done'], ['2026-12-11', 'absentc']]) {
+      document.getElementById('rl-date').value = d; document.getElementById('rl-status').value = st;
+      document.getElementById('rl-note').value = '단어 ' + d.slice(-2); document.getElementById('rl-next').value = '4주차';
+      await addRosterLesson();
+    }
+    document.getElementById('rp-grade').value = '고2'; await saveRosterProfile();
+  });
+  await t.waitForTimeout(1000);
+  const pay = Object.values((await getJ('roster/stu_1/payments')) || {});
+  ok(pay.length === 1 && pay[0].count === 4 && pay[0].amount === 200000, '수업료 4회분 기록 + 1회 금액으로 자동 계산 (' + JSON.stringify(pay[0]) + ')');
+  ok(/남은 수업 1회/.test(await t.textContent('#roster-left')), '결석(이월) 빼고 3회 차감 → 남은 1회');
+  ok(/남은 1회/.test(await t.textContent('.stu-card[data-id="stu_1"]')), '목록에 남은 회차 표시');
+  await t.evaluate(async () => { document.getElementById('rl-date').value = '2026-12-16'; document.getElementById('rl-status').value = 'done'; await addRosterLesson(); });
+  ok(/수업료 받을 차례/.test(await t.textContent('#roster-left')), '4회 다 쓰면 수업료 받을 차례');
+  await t.evaluate(async () => { document.getElementById('ry-date').value = '2026-12-16'; document.getElementById('ry-count').value = '12'; rosterFillAmount(); await addRosterPayment(); });
+  ok(/남은 수업 12회/.test(await t.textContent('#roster-left')), '3달 선불(12회) 기록 → 남은 12회');
+  ok((await getJ('roster/stu_1/profile/grade')) === '고2', '학생 정보 저장');
+  const rep = await t.evaluate(() => Roster.parentReport('가나다', roster.stu_1, '2026-12-08', '2026-12-14'));
+  ok(/12\/09 수업/.test(rep) && /다음 시험 범위: 4주차/.test(rep), '보호자 주간 안내 문장');
+  ok(await a.evaluate(async () => { try { const { db, ref, get } = await initDB(); await get(ref(db, 'roster/stu_1')); return false; } catch (e) { return /permission/i.test(e.message); } }), '학생은 자기 관리 기록(메모·수업료)도 못 읽음');
+  ok(await a.evaluate(async () => { try { const { db, ref, set } = await initDB(); await set(ref(db, 'roster/stu_1/memo'), 'x'); return false; } catch (e) { return true; } }), '학생은 관리 기록에 못 씀');
+  ok(!t._errs.length, '선생님 화면 오류 없음 ' + t._errs.join('|'));
+}
+
 (async () => {
   if (!SDK || !fs.existsSync(path.join(SDK, 'firebase-app.js'))) { console.error('FIREBASE_SDK_DIR 없음 (tests/run.sh로 실행하세요)'); process.exit(2); }
   browser = await chromium.launch();
@@ -558,6 +659,8 @@ async function audioLockSuite() {
     await listeningSuite();
     await vocabListenSuite();
     await audioLockSuite();
+    await rosterSuite();
+    await lockedWeeksSuite();
   } catch (e) {
     fail++; console.log('FAIL 실행 중 오류: ' + (e && e.stack || e));
   }

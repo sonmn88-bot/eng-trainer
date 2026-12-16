@@ -1,0 +1,14 @@
+-- 단어 잠금 서버 DB (Cloudflare D1). 만들기: npx wrangler d1 execute eng-trainer-words --remote --file=schema.sql
+CREATE TABLE IF NOT EXISTS words (set_id TEXT NOT NULL, week INTEGER NOT NULL, idx INTEGER NOT NULL, en TEXT NOT NULL, ko TEXT NOT NULL, PRIMARY KEY (set_id, week, idx));
+-- 학생별 진행: unlocked = 열린 가장 높은 주차, full_ok/cum_ok = 그 주 시험 통과 여부, pending = 다시 풀 오답(JSON)
+CREATE TABLE IF NOT EXISTS gate (sid TEXT NOT NULL, set_id TEXT NOT NULL, unlocked INTEGER NOT NULL DEFAULT 1,
+  full_ok INTEGER NOT NULL DEFAULT 0, cum_ok INTEGER NOT NULL DEFAULT 0, pending TEXT,
+  max_wrong INTEGER, cum_pass INTEGER, fails INTEGER NOT NULL DEFAULT 0, updated INTEGER, PRIMARY KEY (sid, set_id));
+CREATE TABLE IF NOT EXISTS session (id TEXT PRIMARY KEY, sid TEXT NOT NULL, set_id TEXT NOT NULL, week INTEGER NOT NULL,
+  kind TEXT NOT NULL, items TEXT NOT NULL, created INTEGER NOT NULL, expires INTEGER NOT NULL, done INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS session_sid ON session (sid, set_id, kind, created);
+CREATE TABLE IF NOT EXISTS attempt (id INTEGER PRIMARY KEY AUTOINCREMENT, sid TEXT NOT NULL, set_id TEXT NOT NULL, week INTEGER NOT NULL,
+  kind TEXT NOT NULL, total INTEGER NOT NULL, correct INTEGER NOT NULL, passed INTEGER NOT NULL, wrong TEXT, at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS attempt_sid ON attempt (sid, set_id, at);
+-- 틀린 적 있는 단어 (누적 복습에서 먼저 냄)
+CREATE TABLE IF NOT EXISTS miss (sid TEXT NOT NULL, set_id TEXT NOT NULL, en TEXT NOT NULL, n INTEGER NOT NULL, last INTEGER NOT NULL, PRIMARY KEY (sid, set_id, en));

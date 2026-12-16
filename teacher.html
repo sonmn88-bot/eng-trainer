@@ -103,6 +103,13 @@ details[open] > .t-summary::after { transform: rotate(-135deg); margin-bottom: -
 [data-theme="light"] .tsec div[style*="display:flex"] > .btn-gold { color: var(--txt); }
 .seg-btn.active { background: var(--gold-bg) !important; color: var(--gold) !important; border-color: var(--gold-bdr) !important; }
 .seg-btn { min-height: 40px !important; font-size: 14px !important; }
+.roster-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px 8px; }
+.roster-grid label { display:flex; flex-direction:column; gap:3px; font-size:12px; color:var(--txt2); }
+.roster-grid .roster-wide { grid-column:1 / -1; }
+.roster-grid input, .roster-grid select { width:100%; box-sizing:border-box; background:var(--sur2); border:1px solid var(--bdr); border-radius:var(--rs); padding:.4rem .5rem; color:var(--txt); }
+.roster-row { display:flex; align-items:flex-start; gap:8px; padding:.45rem 0; border-bottom:1px solid var(--bdr); font-size:12px; }
+.roster-row .rr-main { flex:1; min-width:0; }
+.fee-due { color:var(--red,#e5484d); } .fee-soon { color:var(--gold); }
 .stu-card {
   display: flex; align-items: center; gap: 12px;
   padding: .875rem 0; border-bottom: 1px solid var(--bdr);
@@ -261,6 +268,89 @@ details[open] > .t-summary::after { transform: rotate(-135deg); margin-bottom: -
           <button class="btn btn-sm" onclick="resetStudentPassword()">비밀번호 초기화</button>
         </div>
         <div id="detail-pw-msg" style="font-size:11px;min-height:14px;margin-top:4px;color:var(--grn,#4caf50)"></div>
+      </div>
+
+      <!-- 학생 관리 (관리자 전용 roster/{id}: 학생은 못 봄) -->
+      <div class="mt-4" id="roster-box">
+        <p class="sec-title mb-2">🗂 학생 관리 <span id="roster-left" style="font-weight:500;font-size:12px;margin-left:6px"></span></p>
+        <div class="tabs" style="margin-bottom:.75rem">
+          <button class="tab active" id="rt-info" onclick="rosterTab('info')">정보</button>
+          <button class="tab" id="rt-lesson" onclick="rosterTab('lesson')">수업 기록</button>
+          <button class="tab" id="rt-pay" onclick="rosterTab('pay')">수업료</button>
+        </div>
+        <div id="rs-info" class="roster-sec">
+          <div class="roster-grid">
+            <label>학교<input type="text" id="rp-school" placeholder="예: OO고"></label>
+            <label>학년<input type="text" id="rp-grade" placeholder="예: 고2"></label>
+            <label>목표 등급<input type="text" id="rp-target" placeholder="예: 1"></label>
+            <label>최근 모의 등급<input type="text" id="rp-mock" placeholder="예: 3 (11월)"></label>
+            <label>수업 시작일<input type="date" id="rp-start"></label>
+            <label>정규 일정<input type="text" id="rp-schedule" placeholder="예: 화·목 19:00"></label>
+            <label>1회 수업 시간(분)<input type="number" id="rp-minutes" min="0" step="10" placeholder="90"></label>
+          </div>
+          <button class="btn btn-sm" style="margin-top:6px" onclick="saveRosterProfile()">정보 저장</button>
+          <span id="rp-saved" class="muted-xs" style="margin-left:8px"></span>
+        </div>
+        <div id="rs-lesson" class="roster-sec" style="display:none">
+          <div class="roster-grid">
+            <label>날짜<input type="date" id="rl-date"></label>
+            <label>구분<select id="rl-status">
+              <option value="done">수업 (차감)</option>
+              <option value="makeup">보강 (차감)</option>
+              <option value="absentc">결석 (차감)</option>
+              <option value="absent">결석 (이월, 차감 안 함)</option>
+              <option value="cancel">취소 (차감 안 함)</option>
+            </select></label>
+            <label class="roster-wide">진도·숙제<input type="text" id="rl-note" placeholder="예: 단어 3주차, 듣기 5회 / 숙제 오답 정리"></label>
+            <label class="roster-wide">다음 시험 범위<input type="text" id="rl-next" placeholder="예: 단어 4주차"></label>
+          </div>
+          <button class="btn btn-sm" style="margin-top:6px" onclick="addRosterLesson()">수업 기록 추가</button>
+          <div id="rl-list" style="margin-top:.625rem"></div>
+        </div>
+        <div id="rs-pay" class="roster-sec" style="display:none">
+          <div class="roster-grid">
+            <label>받은 날<input type="date" id="ry-date"></label>
+            <label>몇 회분<select id="ry-count" onchange="rosterFillAmount()">
+              <option value="4">4회 (1달)</option>
+              <option value="8">8회 (2달 선불)</option>
+              <option value="12">12회 (3달 선불)</option>
+              <option value="custom">직접 입력</option>
+            </select></label>
+            <label id="ry-custom-wrap" style="display:none">회차 직접 입력<input type="number" id="ry-custom" min="1" step="1" oninput="rosterFillAmount()"></label>
+            <label>금액(원, 선택)<input type="number" id="ry-amount" min="0" step="1000"></label>
+            <label>방법<select id="ry-method"><option>계좌이체</option><option>현금</option><option>카드</option><option>기타</option></select></label>
+            <label class="roster-wide">메모(선택)<input type="text" id="ry-note" placeholder="예: 12월~1월분"></label>
+          </div>
+          <button class="btn btn-sm" style="margin-top:6px" onclick="addRosterPayment()">받은 수업료 기록</button>
+          <div class="roster-grid" style="margin-top:.625rem">
+            <label>묶음 회차<input type="number" id="rb-per" min="1" step="1" placeholder="4"></label>
+            <label>1회 금액(원, 선택)<input type="number" id="rb-fee" min="0" step="1000"></label>
+          </div>
+          <button class="btn btn-ghost btn-sm" style="margin-top:6px" onclick="saveRosterBilling()">기준 저장</button>
+          <div id="ry-list" style="margin-top:.625rem"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:.75rem">
+            <button class="btn btn-ghost btn-sm" onclick="copyParentReport()">보호자 주간 안내 복사</button>
+            <button class="btn btn-ghost btn-sm" onclick="copyRosterSummary()">전체 학생 요약 복사</button>
+            <button class="btn btn-ghost btn-sm" onclick="downloadIncomeCsv()">올해 수업료 내역 CSV</button>
+          </div>
+          <div id="ry-msg" class="muted-xs" style="min-height:14px;margin-top:4px"></div>
+        </div>
+      </div>
+
+      <!-- 단어 해금 (단어 잠금 서버가 켜졌을 때만) -->
+      <div class="mt-4" id="gate-box" style="display:none">
+        <p class="sec-title mb-2">🔓 단어 해금</p>
+        <div id="gate-info" style="font-size:13px;margin-bottom:6px"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          <button class="btn btn-sm" onclick="gateMove(1)">다음 주차 열기</button>
+          <button class="btn btn-ghost btn-sm" onclick="gateMove(-1)">한 주 잠그기</button>
+        </div>
+        <div class="roster-grid" style="margin-top:.5rem">
+          <label>전체 시험 허용 오답<input type="number" id="gate-maxwrong" min="0" max="150" placeholder="기본 5"></label>
+          <label>누적 통과 개수(50 중)<input type="number" id="gate-cumpass" min="1" max="50" placeholder="기본 45"></label>
+        </div>
+        <button class="btn btn-ghost btn-sm" style="margin-top:6px" onclick="gateSaveRule()">이 학생 기준 저장</button>
+        <div id="gate-msg" class="muted-xs" style="min-height:14px;margin-top:4px"></div>
       </div>
 
       <!-- 선생님 메모 -->
@@ -794,10 +884,13 @@ details[open] > .t-summary::after { transform: rotate(-135deg); margin-bottom: -
 <script src="data/_index.js"></script>
 <script src="shared/utils.js"></script>
 <script src="shared/db.js"></script>
+<script src="shared/roster.js"></script>
+<script src="shared/words.js"></script>
 <script src="shared/srs.js"></script>
 <script>
 // -- State --
 let students = {};
+let roster = {}; // roster/{id}: 관리자 전용 학생 기록 (메모·수업일·수업료)
 let selectedStuId = null;
 let settings = {};
 let allMnemonics = {};
@@ -816,14 +909,14 @@ async function init() {
     if (!(await DB.isAdmin())) { location.href = 'index.html'; return; }
     settings = saved;
     delete settings.teacherPw;
-    students = await DB.getStudents();
+    await loadStudentsAndRoster();
     // 구버전 메모 데이터 1회 이전 (memos/ → students/{id}/memo)
     if (!localStorage.getItem('memo_migrated_v1')) {
       try {
         var migrated = await DB.migrateOldMemos();
         localStorage.setItem('memo_migrated_v1', '1');
         if (migrated > 0) {
-          students = await DB.getStudents(); // 이전 후 재로드
+          await loadStudentsAndRoster(); // 이전 후 재로드
         }
       } catch(e) {}
     }
@@ -899,16 +992,11 @@ function updateExamWeekOptions(selectedWeek) {
   } else {
     // 단어 파일 동적 로드
     weekSelect.innerHTML = '<option value="">로드 중...</option>';
-    var sc = document.createElement('script');
-    sc.src = 'data/words/' + setInfo.file;
-    sc.onload = function() {
-      var words = window[setInfo.varName];
+    Words.load(setInfo.id, setInfo.file, setInfo.varName).then(function(words) {
       _fillWeekOptions(weekSelect, words ? words.length : 0, selectedWeek, setId);
-    };
-    sc.onerror = function() {
+    }).catch(function() {
       weekSelect.innerHTML = '<option value="">로드 실패</option>';
-    };
-    document.head.appendChild(sc);
+    });
   }
 }
 
@@ -1080,7 +1168,7 @@ function renderStudents() {
       '<div class="stu-main">' +
         '<div class="stu-name">' + esc(s.name) + '<span id="msg-badge-' + s.id + '" class="stu-chip-wrap"></span></div>' +
         '<div class="stu-meta"><span class="' + (isAbsent ? 'c-red' : '') + '">' + rel + (isAbsent ? ' · 미접속' : '') + '</span>' +
-          '<span id="lv-badge-' + s.id + '"></span>' + (s.memo ? '<span class="stu-memo" title="' + esc(s.memo) + '">메모</span>' : '') + '<span id="col-badge-' + s.id + '" class="stu-col"></span>' + '<span id="srs-badge-' + s.id + '" class="stu-col stu-srs"></span>' + '</div>' +
+          '<span id="lv-badge-' + s.id + '"></span>' + (s.memo ? '<span class="stu-memo" title="' + esc(s.memo) + '">메모</span>' : '') + feeBadge(s.id) + '<span id="col-badge-' + s.id + '" class="stu-col"></span>' + '<span id="srs-badge-' + s.id + '" class="stu-col stu-srs"></span>' + '</div>' +
       '</div>' +
       '<div class="stu-score" id="mock-badge-' + s.id + '"></div>' +
       Icon('caret-right', 'stu-caret') +
@@ -1122,11 +1210,7 @@ function getResultsCached(id) {
   return _resCache[id];
 }
 async function ensureCoreWords() {
-  if (window.WM_CORE) return;
-  await new Promise(function(res, rej) {
-    var sc = document.createElement('script'); sc.src = 'data/words/core-essential.js'; sc.onload = res; sc.onerror = rej;
-    document.head.appendChild(sc);
-  });
+  await Words.load('core'); // 선생님 계정은 서버에서도 전 주차를 받음
 }
 // 기억 예측 (shared/srs.js FSRS): 이번 시험일(시험 일정 공지 날짜 + 이번 주 시험 범위)·수능일 기준. 없는 값은 null
 async function srsForecast(stu) {
@@ -1473,6 +1557,8 @@ async function showStuDetail(stuId) {
   }
 
   loadStuExtras(stuId);
+  renderRosterPanel(stuId).catch(function(e){ DB.logError('학생 관리', e); });
+  renderGatePanel(stuId).catch(function(e){ DB.logError('단어 해금 관리', e); });
 
   // 메모 불러오기
   try {
@@ -2966,12 +3052,7 @@ async function loadExamRangeProgress() {
 
     // 단어 파일 로드
     var words = window[setInfo.varName];
-    if (!words) {
-      var sc = document.createElement('script');
-      sc.src = 'data/words/' + setInfo.file;
-      await new Promise(function(res,rej){sc.onload=res;sc.onerror=rej;document.head.appendChild(sc);});
-      words = window[setInfo.varName] || [];
-    }
+    if (!words) words = await Words.load(setInfo.id, setInfo.file, setInfo.varName);
     var wk = parseInt(range.week) || 1;
     var weekWords = words.slice((wk-1)*100, wk*100);
     var weekWordSet = new Set(weekWords.map(function(w){return w[0].toLowerCase();}));
@@ -3268,7 +3349,7 @@ async function runAuthMigration() {
   try {
     var rep = await DB.migrateAllToAuth(function(i, n, name) { msg.textContent = '진행 중 ' + i + ' / ' + n + ' · ' + (name || ''); });
     await DB.removeLegacyTeacherPw();
-    students = await DB.getStudents();
+    await loadStudentsAndRoster();
     renderStudents();
     msg.textContent = '완료: 계정 생성 ' + rep.done + '명 · 첫 입장 때 설정 ' + rep.noPassword + '명 · 이미 전환 ' + rep.skipped + '명' +
       (rep.duplicateNames.length ? '\n이름 중복(이름을 바꿔 주세요): ' + rep.duplicateNames.join(', ') : '') +
@@ -3702,6 +3783,196 @@ async function resetStudentPassword() {
   } catch(e) { if (msgEl) msgEl.textContent = '오류: ' + (e.code || e.message); }
 }
 
+// ── 단어 해금 관리 (단어 잠금 서버) ─────────────────
+var gateCache = null;
+var GATE_STAGE = { full: '이번 주 전체 시험 차례', wrong: '틀린 단어 다시 풀기 차례', cum: '누적 복습 차례', complete: '모든 주차 완료' };
+async function renderGatePanel(stuId) {
+  var box = document.getElementById('gate-box');
+  if (!window.Words || !Words.enabled()) { box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  gateCache = await Words.adminGates('core');
+  if (stuId !== selectedStuId) return;
+  var g = (gateCache.gates || []).find(function(x){ return x.sid === stuId; });
+  var tries = (gateCache.attempts || []).filter(function(a){ return a.sid === stuId; }).slice(0, 3);
+  var info = document.getElementById('gate-info');
+  if (!g) info.textContent = '아직 시험 기록 없음 · 1주차만 열림';
+  else info.innerHTML = '<b>' + g.week + '주차까지 열림</b> / 전체 ' + gateCache.weeks + '주 · ' + (GATE_STAGE[g.stage] || g.stage) +
+    (g.alert ? ' · <span class="fee-due">' + g.fails + '번 연속 불합격</span>' : '') +
+    (tries.length ? '<div class="muted-xs">최근: ' + tries.map(function(a){ return a.week + '주 ' + ({full:'전체',wrong:'오답',cum:'누적'}[a.kind]) + ' ' + a.correct + '/' + a.total + (a.passed ? ' 통과' : ' 불합격'); }).join(' · ') + '</div>' : '');
+  document.getElementById('gate-maxwrong').value = g && g.maxWrong != null ? g.maxWrong : '';
+  document.getElementById('gate-cumpass').value = g && g.cumPass != null ? g.cumPass : '';
+}
+async function gateMove(d) {
+  if (!selectedStuId || !gateCache) return;
+  var g = (gateCache.gates || []).find(function(x){ return x.sid === selectedStuId; });
+  var cur = g ? g.week : 1, to = Math.max(1, Math.min(gateCache.weeks, cur + d));
+  if (to === cur) return;
+  if (!confirm((d > 0 ? to + '주차를 시험 없이 열까요?' : to + '주차까지만 보이게 잠글까요?'))) return;
+  var msg = document.getElementById('gate-msg');
+  try { await Words.adminGate({ sid: selectedStuId, set: 'core', unlocked: to, clearFails: d > 0 }); msg.textContent = '✓ ' + to + '주차로 바꿨어요'; }
+  catch(e) { msg.textContent = '바꾸지 못했어요: ' + e.message; }
+  renderGatePanel(selectedStuId).catch(function(){});
+}
+async function gateSaveRule() {
+  if (!selectedStuId) return;
+  var msg = document.getElementById('gate-msg');
+  try {
+    await Words.adminGate({ sid: selectedStuId, set: 'core', maxWrong: document.getElementById('gate-maxwrong').value, cumPass: document.getElementById('gate-cumpass').value, clearFails: true });
+    msg.textContent = '✓ 이 학생 기준을 저장했어요 (빈칸은 기본값)';
+  } catch(e) { msg.textContent = '저장하지 못했어요: ' + e.message; }
+  renderGatePanel(selectedStuId).catch(function(){});
+}
+
+// ── 학생 관리 (roster) ─────────────────────────────
+// 학생 목록 + 관리자 기록을 함께 불러옴. 예전 students/{id}/memo는 roster로 옮김 (학생이 못 보게)
+async function loadStudentsAndRoster() {
+  students = await DB.getStudents();
+  try {
+    var hasOld = Object.keys(students).some(function(id){ return students[id] && students[id].memo != null; });
+    if (hasOld) { await DB.migrateMemosToRoster(students); students = await DB.getStudents(); }
+    roster = await DB.getRosterAll();
+  } catch(e) { roster = roster || {}; DB.logError('학생 관리 불러오기', e); }
+  Object.keys(students).forEach(function(id) {
+    if (students[id] && roster[id] && roster[id].memo) students[id].memo = roster[id].memo;
+  });
+}
+function rosterEsc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function rosterToday() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); }
+function feeBadge(id) {
+  var r = roster[id];
+  if (!r || !r.payments) return '';
+  var s = Roster.summary(r);
+  if (s.state === 'ok') return '<span class="stu-col">남은 ' + s.left + '회</span>';
+  return '<span class="stu-col ' + (s.state === 'due' ? 'fee-due' : 'fee-soon') + '">' + (s.state === 'due' ? '수업료 받을 차례' : '남은 ' + s.left + '회') + '</span>';
+}
+function rosterTab(t) {
+  ['info','lesson','pay'].forEach(function(k) {
+    var b = document.getElementById('rt-' + k), sec = document.getElementById('rs-' + k);
+    if (b) b.classList.toggle('active', k === t);
+    if (sec) sec.style.display = k === t ? 'block' : 'none';
+  });
+}
+async function renderRosterPanel(stuId) {
+  var r = roster[stuId] = await DB.getRoster(stuId);
+  if (stuId !== selectedStuId) return;
+  var p = r.profile || {};
+  ['school','grade','target','mock','start','schedule','minutes'].forEach(function(k) {
+    var el = document.getElementById('rp-' + k); if (el) el.value = p[k] == null ? '' : p[k];
+  });
+  var b = r.billing || {};
+  document.getElementById('rb-per').value = b.per || '';
+  document.getElementById('rb-fee').value = b.fee || '';
+  document.getElementById('rl-date').value = rosterToday();
+  document.getElementById('ry-date').value = rosterToday();
+  rosterFillAmount();
+  var s = Roster.summary(r);
+  var left = document.getElementById('roster-left');
+  left.className = s.state === 'due' ? 'fee-due' : s.state === 'soon' ? 'fee-soon' : '';
+  left.textContent = r.payments ? (s.left <= 0 ? '수업료 받을 차례 (남은 ' + s.left + '회)' : '남은 수업 ' + s.left + '회') : '';
+  var lessons = s.lessons.slice().reverse();
+  document.getElementById('rl-list').innerHTML = lessons.length ? lessons.map(function(l) {
+    return '<div class="roster-row"><div class="rr-main"><b>' + rosterEsc(l.date) + '</b> · ' + rosterEsc(l.label) +
+      (l.seq ? ' <span class="muted-xs">' + l.seq + '번째 · 묶음 ' + l.inBlock + '/' + s.per + '</span>' : '') +
+      (l.note ? '<div>' + rosterEsc(l.note) + '</div>' : '') + (l.next ? '<div class="muted-xs">다음 시험: ' + rosterEsc(l.next) + '</div>' : '') +
+      '</div><button class="btn btn-ghost btn-sm" onclick="removeRosterItem(\'lessons\',\'' + l.key + '\')" title="삭제">삭제</button></div>';
+  }).join('') : '<div class="empty py-2">아직 수업 기록이 없습니다</div>';
+  var pays = s.payments.slice().reverse();
+  document.getElementById('ry-list').innerHTML = pays.length ? pays.map(function(p2) {
+    return '<div class="roster-row"><div class="rr-main"><b>' + rosterEsc(p2.date) + '</b> · ' + rosterEsc(p2.count) + '회분' +
+      (p2.amount ? ' · ' + Number(p2.amount).toLocaleString() + '원' : '') + (p2.method ? ' · ' + rosterEsc(p2.method) : '') +
+      (p2.note ? '<div class="muted-xs">' + rosterEsc(p2.note) + '</div>' : '') +
+      '</div><button class="btn btn-ghost btn-sm" onclick="removeRosterItem(\'payments\',\'' + p2.key + '\')" title="삭제">삭제</button></div>';
+  }).join('') : '<div class="empty py-2">아직 받은 수업료 기록이 없습니다</div>';
+}
+function rosterCount() {
+  var v = document.getElementById('ry-count').value;
+  document.getElementById('ry-custom-wrap').style.display = v === 'custom' ? 'flex' : 'none';
+  return v === 'custom' ? (parseInt(document.getElementById('ry-custom').value, 10) || 0) : parseInt(v, 10);
+}
+function rosterFillAmount() {
+  var n = rosterCount();
+  var fee = parseInt(document.getElementById('rb-fee').value, 10) || 0;
+  var amt = document.getElementById('ry-amount');
+  if (fee && n) amt.value = fee * n; else if (!fee) amt.value = '';
+}
+async function saveRosterProfile() {
+  if (!selectedStuId) return;
+  var p = {};
+  ['school','grade','target','mock','start','schedule'].forEach(function(k) { p[k] = document.getElementById('rp-' + k).value.trim(); });
+  p.minutes = parseInt(document.getElementById('rp-minutes').value, 10) || null;
+  await DB.saveRosterProfile(selectedStuId, p);
+  var m = document.getElementById('rp-saved'); m.textContent = '✓ 저장됨'; setTimeout(function(){ m.textContent = ''; }, 2000);
+}
+async function saveRosterBilling() {
+  if (!selectedStuId) return;
+  await DB.saveRosterBilling(selectedStuId, {
+    per: parseInt(document.getElementById('rb-per').value, 10) || 4,
+    fee: parseInt(document.getElementById('rb-fee').value, 10) || null
+  });
+  await renderRosterPanel(selectedStuId); renderStudents();
+}
+async function addRosterLesson() {
+  if (!selectedStuId) return;
+  var date = document.getElementById('rl-date').value;
+  if (!date) { alert('날짜를 골라 주세요'); return; }
+  await DB.addLesson(selectedStuId, {
+    date: date, status: document.getElementById('rl-status').value,
+    note: document.getElementById('rl-note').value.trim(), next: document.getElementById('rl-next').value.trim(),
+    at: new Date().toISOString()
+  });
+  document.getElementById('rl-note').value = ''; document.getElementById('rl-next').value = '';
+  await renderRosterPanel(selectedStuId); renderStudents();
+}
+async function addRosterPayment() {
+  if (!selectedStuId) return;
+  var date = document.getElementById('ry-date').value, n = rosterCount();
+  if (!date || !n) { alert('받은 날과 회차를 넣어 주세요'); return; }
+  await DB.addPayment(selectedStuId, {
+    date: date, count: n, amount: parseInt(document.getElementById('ry-amount').value, 10) || null,
+    method: document.getElementById('ry-method').value, note: document.getElementById('ry-note').value.trim(),
+    at: new Date().toISOString()
+  });
+  document.getElementById('ry-note').value = '';
+  await renderRosterPanel(selectedStuId); renderStudents();
+}
+async function removeRosterItem(kind, key) {
+  if (!selectedStuId || !confirm('이 기록을 지울까요?')) return;
+  await DB.removeRosterItem(selectedStuId, kind, key);
+  await renderRosterPanel(selectedStuId); renderStudents();
+}
+function rosterCopy(text, msg) {
+  var el = document.getElementById('ry-msg');
+  navigator.clipboard.writeText(text).then(function() { el.textContent = msg; }).catch(function() { el.textContent = '복사가 안 됐어요. 다시 눌러 주세요'; });
+  setTimeout(function(){ el.textContent = ''; }, 3000);
+}
+function copyParentReport() {
+  if (!selectedStuId) return;
+  var to = rosterToday(), d = new Date(to + 'T00:00:00'); d.setDate(d.getDate() - 6);
+  var from = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0,10);
+  var name = (students[selectedStuId] && students[selectedStuId].name) || '';
+  rosterCopy(Roster.parentReport(name, roster[selectedStuId], from, to), '✓ 최근 7일 안내를 복사했어요');
+}
+function copyRosterSummary() {
+  var lines = ['학생 요약 (' + rosterToday() + ')'];
+  Object.keys(students).forEach(function(id) {
+    var st = students[id]; if (!st || !st.name) return;
+    var r = roster[id] || {}, s = Roster.summary(r), p = r.profile || {};
+    lines.push('- ' + st.name + (p.grade ? ' (' + p.grade + ')' : '') + ': 마지막 수업 ' + (s.lastLesson ? s.lastLesson.date + ' ' + s.lastLesson.label : '없음') +
+      ' · 남은 ' + s.left + '회' + (s.state === 'due' ? ' · 수업료 받을 차례' : '') +
+      (s.lastLesson && s.lastLesson.next ? ' · 다음 시험 ' + s.lastLesson.next : ''));
+  });
+  rosterCopy(lines.join('\n'), '✓ 전체 요약을 복사했어요');
+}
+function downloadIncomeCsv() {
+  var year = new Date().getFullYear(), names = {};
+  Object.keys(students).forEach(function(id){ if (students[id]) names[id] = students[id].name; });
+  var inc = Roster.yearIncome(roster, names, year);
+  var blob = new Blob([Roster.incomeCsv(inc)], { type: 'text/csv;charset=utf-8' });
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '수업료_' + year + '.csv';
+  document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  document.getElementById('ry-msg').textContent = year + '년 ' + inc.rows.length + '건 · 합계 ' + inc.total.toLocaleString() + '원';
+}
+
 async function saveMemo() {
   if (!selectedStuId) return;
   var memo = document.getElementById('detail-memo').value;
@@ -3709,6 +3980,7 @@ async function saveMemo() {
     await DB.saveMemo(selectedStuId, memo);
     // students 캐시 업데이트 → 학생 목록에 메모 즉시 반영
     if (students[selectedStuId]) students[selectedStuId].memo = memo;
+    roster[selectedStuId] = Object.assign(roster[selectedStuId] || {}, { memo: memo });
     renderStudents();
     var saved = document.getElementById('memo-saved');
     if (saved) {
@@ -3748,11 +4020,9 @@ async function generateExamPaper(direction) {
     var words = window[setInfo.varName];
     if (!words) {
       // 단어 파일 동적 로드
-      var sc = document.createElement('script');
-      sc.src = 'data/words/' + setInfo.file;
-      sc.onload = function() { _buildExamPaper(direction, setInfo, week); };
-      sc.onerror = function() { alert('단어 파일 로드 실패: ' + setInfo.file); };
-      document.head.appendChild(sc);
+      Words.load(setInfo.id, setInfo.file, setInfo.varName)
+        .then(function() { _buildExamPaper(direction, setInfo, week); })
+        .catch(function() { alert('단어 파일 로드 실패: ' + setInfo.file); });
     } else {
       _buildExamPaper(direction, setInfo, week);
     }
@@ -3884,9 +4154,8 @@ function _loadExamSet(setId) {
     var info = (window.WORD_CATALOG || []).find(function(s){ return s.id === setId; });
     if (!info) return rej(new Error('단어장을 찾지 못했어요'));
     if (window[info.varName]) return res(info);
-    var sc = document.createElement('script'); sc.src = 'data/words/' + info.file;
-    sc.onload = function() { res(info); }; sc.onerror = function() { rej(new Error('단어 파일을 불러오지 못했어요')); };
-    document.head.appendChild(sc);
+    Words.load(info.id, info.file, info.varName).then(function() { res(info); })
+      .catch(function() { rej(new Error('단어 파일을 불러오지 못했어요')); });
   });
 }
 // 시험지 HTML → PDF(base64). 시험지 스타일이 그대로 적용되게 숨은 iframe 안에서 변환
