@@ -17,7 +17,8 @@
   async function headers(json) {
     var h = {};
     if (json) h['Content-Type'] = 'application/json';
-    var tok = window.DB && DB.idToken ? await DB.idToken() : null;
+    // db.js가 const DB로 선언해 window.DB에는 없음 → typeof로 확인 (window.DB로 보면 토큰을 영영 안 보냄)
+    var tok = (typeof DB !== 'undefined' && DB.idToken) ? await DB.idToken() : null;
     if (tok) h.Authorization = 'Bearer ' + tok;
     return h;
   }

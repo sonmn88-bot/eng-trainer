@@ -557,7 +557,8 @@ async function lockedWeeksSuite() {
     await p.route(/^https:\/\/words\.test\//, (r) => {
       if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: H });
       const u = new URL(r.request().url());
-      if (guest) return r.fulfill({ status: 401, contentType: 'application/json', headers: H, body: '{"error":"login"}' });
+      // 진짜 서버처럼: 로그인 토큰이 없으면 401
+      if (guest || !/^Bearer \S{20,}/.test(r.request().headers()['authorization'] || '')) return r.fulfill({ status: 401, contentType: 'application/json', headers: H, body: '{"error":"login"}' });
       if (u.pathname === '/words') return r.fulfill({ contentType: 'application/json', headers: H, body: JSON.stringify({ set: 'core', upTo: 2, words }) });
       if (u.pathname === '/state') return r.fulfill({ contentType: 'application/json', headers: H, body: JSON.stringify(ST) });
       return r.fulfill({ status: 404, headers: H, body: '{}' });
