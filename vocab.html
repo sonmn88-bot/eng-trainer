@@ -1606,7 +1606,7 @@ function backToSet() {
   // 음성 복습 중이면 정지
   if (window._audioReviewPlaying) {
     window._audioReviewPlaying = false;
-    window.speechSynthesis.cancel();
+    Utils.stop();
   }
   showView('set');
   document.getElementById('back-btn').textContent = '← 목록';
@@ -3737,7 +3737,7 @@ function showResult(score, total, skipSave) {
 function toggleAudioReview() {
   if (window._audioReviewPlaying) {
     // 정지
-    window.speechSynthesis.cancel();
+    Utils.stop();
     window._audioReviewPlaying = false;
     document.getElementById('audio-review-btn').textContent = '🔊 음성으로 복습';
     document.getElementById('audio-review-status').textContent = '';
@@ -3775,6 +3775,7 @@ function playAudioReview(words, idx) {
         playAudioReview(words, idx + 1);
       }, 1200);
     };
+    u.onerror = u.onend; // 읽기가 끊겨도 다음 단어로
     window.speechSynthesis.speak(u);
   }, 1500); // 영어 발음 후 1.5초 뒤 뜻
 }
@@ -3845,14 +3846,7 @@ function listenRenderOpts() {
 
 function listenVoice(lang) {
   var voices = window.speechSynthesis.getVoices() || [];
-  if (lang === 'en') {
-    var pref = ['Google US English','Samantha','Alex','Karen','Daniel'];
-    for (var i = 0; i < pref.length; i++) {
-      var v = voices.find(function(x){ return x.name.indexOf(pref[i]) >= 0; });
-      if (v) return v;
-    }
-    return voices.find(function(x){ return x.lang === 'en-US'; }) || voices.find(function(x){ return /^en/.test(x.lang); }) || null;
-  }
+  if (lang === 'en') return Utils.pickVoice();
   return voices.find(function(x){ return x.lang === 'ko-KR'; }) || voices.find(function(x){ return /^ko/.test(x.lang); }) || null;
 }
 
@@ -3877,7 +3871,7 @@ function listenSay(text, lang, gen, next) {
   var v = listenVoice(lang); if (v) u.voice = v;
   u.onend = finish;
   u.onerror = finish;
-  window.speechSynthesis.speak(u);
+  Utils.say(u);
   // onend가 안 오는 경우 대비: 글자 수 기준 예상 시간 + 여유
   var est = (lang === 'en' ? 900 : 1200) + text.length * (lang === 'en' ? 110 : 220) / listen.rate;
   listen.timer = setTimeout(finish, est + 2500);
@@ -3925,7 +3919,7 @@ function listenWake(on) {
 
 function listenPlay() {
   listen.gen++;
-  window.speechSynthesis.cancel();
+  Utils.stop();
   listen.playing = true;
   listenWake(true);
   listenRun();
@@ -3934,7 +3928,7 @@ function listenPlay() {
 function listenPause() {
   listen.gen++;
   clearTimeout(listen.timer);
-  if (window.speechSynthesis) window.speechSynthesis.cancel();
+  if (window.speechSynthesis) Utils.stop();
   listen.playing = false;
   listenWake(false);
   if (document.getElementById('view-listen').style.display !== 'none') listenRender(true);
