@@ -19,3 +19,7 @@ data/words/ebs-examples-*.js
 data/words/mnemonics.js
 data/words/confuse-pairs.js
 data/words/phrases.js
+
+# 비밀값 파일
+.env
+.env.*
