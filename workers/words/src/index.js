@@ -13,7 +13,7 @@
 
 const JWKS_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 export const RULES = {
-  secPerQ: 6, graceSec: 90,
+  secPerQ: 9, graceSec: 90,
   full: { maxWrong: 5, coolMin: 180, perDay: 2 },
   wrong: { coolMin: 0, perDay: 50 },
   cum: { n: 50, pass: 45, coolMin: 60, perDay: 3 },

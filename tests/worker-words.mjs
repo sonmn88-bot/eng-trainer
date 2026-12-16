@@ -92,11 +92,12 @@ ok(r.j.fullLast === null && r.j.cumLast === null, '처음엔 최근 점수 없�
 const s0 = await call('POST', '/start', 'U1', { set: 'core', kind: 'full' });
 ok(s0.j.items.length === 150 && s0.j.items.every((it) => it.opts.length === 4 && !('a' in it) && !('ko' in it)), '150문항 4지선다, 정답 안 보냄');
 ok(s0.j.items.every((it) => it.opts.every((o) => /^뜻1_/.test(o))), '보기는 열린 주차 뜻에서만');
+ok(s0.j.secPerQ === 9 && Math.abs(s0.j.expires - (Date.now() / 1000 + shift) - (150 * 9 + 90)) < 5, '한 문제 9초 · 제출 기한 = 150×9+90초');
 ok((await call('POST', '/start', 'U1', { set: 'core', kind: 'cum' })).status === 409, '지금 단계가 아닌 시험 거부');
 ok((await call('POST', '/start', 'U1', { set: 'core', kind: 'xx' })).status === 400, '없는 시험 종류 거부');
 ok((await call('POST', '/submit', 'U2', { id: s0.j.id, answers: [] })).status === 404, '다른 학생 시험지 제출 거부');
 // 시간 넘겨 제출하면 0점
-shift += 150 * 6 + 200;
+shift += 150 * 9 + 200;
 r = await call('POST', '/submit', 'U1', { id: s0.j.id, answers: s0.j.items.map((it) => it.opts.indexOf(KO[it.en])) });
 ok(r.j.late && r.j.correct === 0 && !r.j.passed, '제한 시간 넘기면 0점');
 ok((await call('POST', '/submit', 'U1', { id: s0.j.id, answers: [] })).status === 409, '같은 시험지 두 번 제출 거부');

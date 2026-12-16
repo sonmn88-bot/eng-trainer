@@ -550,13 +550,13 @@ async function lockedWeeksSuite() {
   await reset({ settings: { appName: 'T' }, students: { stu_1: { id: 'stu_1', name: '가나다', password: 'abcd' } } });
   const H = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' };
   const words = []; for (let wk = 1; wk <= 2; wk++) for (let i = 0; i < 150; i++) words.push(['w' + wk + '_' + i, '뜻' + wk + '_' + i, 'Day ' + wk]);
-  const ST = { set: 'core', week: 2, weeks: 12, stage: 'cum', pending: 0, fullN: 150, maxWrong: 5, cumPass: 45, cumN: 50, secPerQ: 6, fails: 0, wait: null,
+  const ST = { set: 'core', week: 2, weeks: 12, stage: 'cum', pending: 0, fullN: 150, maxWrong: 5, cumPass: 45, cumN: 50, secPerQ: 9, fails: 0, wait: null,
     fullLast: { correct: 148, total: 150, passed: true }, cumLast: { correct: 41, total: 50, passed: false } };
   const OPEN = []; for (let i = 0; i < 120; i++) OPEN.push(['open' + i, '열림' + i, 'Day ' + String(1 + Math.floor(i / 60)).padStart(2, '0')]);
   const DATA = { mnemonics: { open0: '오픈 연상' }, examples: { open0: { en: 'Open zero.', ko: '열림 영.' } }, 'examples-extra': { open1: { en: 'Open one.', ko: '열림 일.' } },
     'ebs-examples-intro': {}, 'ebs-examples-basic': {}, 'confuse-pairs': [['affect', '영향', 'effect', '효과', '']] };
   // 워드마스터 등 다른 단어장도 같은 잠금: 학생·단어장마다 진도 따로 (여기선 1주차 = Day 01만 열림, 전체 30주)
-  const ST_WM = { set: 'wm-basic', week: 1, weeks: 30, stage: 'full', pending: 0, fullN: 40, maxWrong: 2, cumPass: 45, cumN: 50, secPerQ: 6, fails: 0, wait: null, fullLast: null, cumLast: null };
+  const ST_WM = { set: 'wm-basic', week: 1, weeks: 30, stage: 'full', pending: 0, fullN: 40, maxWrong: 2, cumPass: 45, cumN: 50, secPerQ: 9, fails: 0, wait: null, fullLast: null, cumLast: null };
   const dataAuth = [];
   const mock = async (p, guest) => {
     await p.context().addInitScript(() => { window.WORDS_API_OVERRIDE = 'https://words.test'; });
@@ -620,6 +620,24 @@ async function lockedWeeksSuite() {
   await p.goto(BASE + '/gate.html?stu=stu_1&name=' + encodeURIComponent('가나다') + '&set=wm-basic'); await p.waitForTimeout(2000);
   const gt = await p.evaluate(() => ({ step: document.getElementById('rv-step').textContent, cnt: document.getElementById('rv-count').textContent, t: document.getElementById('rv-card').innerText }));
   ok(/WM 고등 Basic/.test(gt.step) && /2주차 열기/.test(gt.step) && gt.cnt === '40문항' && /1주차 전체 시험/.test(gt.t) && /2개까지/.test(gt.t), '해금 시험 화면: 워드마스터 1주차 40문항 ' + JSON.stringify(gt));
+  // 문항당 9초: 안내 문구, 타이머 막대, 6초 지나도 그대로 → 9초 지나면 다음 문제 (휴대폰·아이패드 폭)
+  ok(/한 문제 9초/.test(gt.t), '시험 안내에 한 문제 9초');
+  await p.route(/^https:\/\/words\.test\/start/, (r) => r.request().method() === 'OPTIONS' ? r.fulfill({ status: 204, headers: H }) : r.fulfill({ contentType: 'application/json', headers: H,
+    body: JSON.stringify({ id: 'x', kind: 'full', week: 1, secPerQ: 9, items: [0, 1].map((i) => ({ i, en: 'accommodate' + i, opts: ['수용하다', '축적하다', '동반하다', '성취하다'] })) }) }));
+  const vp = p.viewportSize();
+  await p.evaluate(() => begin()); await p.waitForTimeout(300);
+  const t0 = Date.now() - 300;
+  const bar = () => p.evaluate(() => { const i = document.getElementById('gt-bar'), b = i.parentElement.getBoundingClientRect(); return { tr: i.style.transition, left: i.getBoundingClientRect().width / b.width, x: b.left, r: b.right, vw: innerWidth, n: document.getElementById('rv-count').textContent }; });
+  for (const [tag, w, h, at] of [['phone', 390, 844, 3000], ['ipad', 820, 1180, 6600]]) {
+    await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(Math.max(0, t0 + at - Date.now()));
+    const b = await bar();
+    ok(/width 9s linear/.test(b.tr) && b.n === '1 / 2' && b.x >= 0 && b.r <= b.vw && Math.abs(b.left - (1 - (Date.now() - t0) / 9000)) < 0.12, tag + ' 타이머 막대 ' + at / 1000 + '초 시점 ' + JSON.stringify(b));
+    if (process.env.SHOT_DIR) await p.screenshot({ path: path.join(process.env.SHOT_DIR, 'gate-timer-' + tag + '.png') });
+  }
+  await p.waitForTimeout(Math.max(0, t0 + 9600 - Date.now()));
+  ok((await bar()).n === '2 / 2', '9초가 지나면 다음 문제로');
+  await p.evaluate(() => { clearTimeout(G.timer); G.test = null; });
+  if (vp) await p.setViewportSize(vp);
   await p.goto(BASE + '/vocab.html?stu=stu_1&name=' + encodeURIComponent('가나다')); await p.waitForTimeout(1500);
   await p.evaluate(() => window.loadExtras()); await p.waitForTimeout(300);
   ok(await p.evaluate(() => window.MNEMONICS.open0 === '오픈 연상' && window.EXAMPLES.open0.ko === '열림 영.' && window.EXAMPLES.open1.en === 'Open one.' && window.CONFUSE_PAIRS.length === 1), '예문·연상법·혼동 단어쌍을 서버에서 받아 합침');
