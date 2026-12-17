@@ -313,7 +313,10 @@ body:has(#view-main[style*="block"]) .hero { padding: 3.25rem 0 1.25rem !importa
                onkeydown="if(event.key==='Enter')doStuLogin()">
       </div>
       <div id="stu-pw2-wrap" style="display:none;margin-top:.5rem">
-        <div class="callout-text" style="margin:0 0 .5rem">처음이에요. 쓸 비밀번호를 만들어 주세요 (4자 이상)</div>
+        <div class="callout-text" style="margin:0 0 .5rem">처음이에요. 선생님께 받은 입장 코드를 넣고, 쓸 비밀번호를 만들어 주세요 (4자 이상)</div>
+        <input type="text" id="stu-code-input" placeholder="입장 코드 (8자리)" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="12"
+               style="margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.08em"
+               onkeydown="if(event.key==='Enter')document.getElementById('stu-pw2-input').focus()">
         <input type="password" id="stu-pw2-input" placeholder="비밀번호 한 번 더" autocomplete="new-password"
                onkeydown="if(event.key==='Enter')doStuLogin()">
       </div>
@@ -1213,22 +1216,27 @@ async function doStuLogin() {
       if (pw !== entry.legacyPw) { _stuErr('비밀번호가 틀렸습니다.'); pwEl.value = ''; pwEl.focus(); return; }
       await DB.studentCreate(entry, nameVal, pw, remember);
     } else {
-      // 첫 입장: 비밀번호 만들기
-      if (pw2Wrap.style.display === 'none') { pw2Wrap.style.display = 'block'; pw2El.focus(); return; }
+      // 첫 입장: 선생님이 준 입장 코드 + 비밀번호 만들기
+      var codeEl = document.getElementById('stu-code-input');
+      if (pw2Wrap.style.display === 'none') { pw2Wrap.style.display = 'block'; codeEl.focus(); return; }
+      var inviteCode = DB.normCode(codeEl.value);
+      if (inviteCode.length < 8) { _stuErr('선생님께 받은 입장 코드 8자리를 넣어 주세요.'); codeEl.focus(); return; }
       if (pw.length < 4) { _stuErr('비밀번호는 4자 이상이어야 해요.'); return; }
       if (pw !== pw2El.value) { _stuErr('두 비밀번호가 달라요.'); pw2El.value = ''; pw2El.focus(); return; }
-      await DB.studentCreate(entry, nameVal, pw, remember);
+      await DB.studentCreate(entry, nameVal, pw, remember, inviteCode);
     }
   } catch (e) {
     var code = e && e.code || '';
     if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') _stuErr('비밀번호가 틀렸습니다.');
     else if (code === 'auth/too-many-requests') _stuErr('시도가 너무 많아요. 잠시 후 다시 해 주세요.');
+    else if (code === 'app/bad-invite') { _stuErr('입장 코드가 맞지 않아요. 선생님께 받은 코드를 다시 확인해 주세요.'); var ce = document.getElementById('stu-code-input'); if (ce) { ce.value = ''; ce.focus(); } return; }
     else if (code === 'auth/email-already-in-use') _stuErr('이미 비밀번호가 만들어진 학생이에요. 비밀번호를 잊었으면 선생님에게 초기화를 요청하세요.');
     else _stuErr('입장 오류: ' + (code || e.message));
     pwEl.value = ''; pwEl.focus();
     return;
   }
   pwEl.value = ''; pw2El.value = ''; pw2Wrap.style.display = 'none';
+  var ceDone = document.getElementById('stu-code-input'); if (ceDone) ceDone.value = '';
   enterAsStudent(entry.id, nameVal);
 }
 

@@ -888,6 +888,26 @@ details[open] > .t-summary::after { transform: rotate(-135deg); margin-bottom: -
 <script src="shared/words.js"></script>
 <script src="shared/srs.js"></script>
 <script>
+// 학생이 직접 쓸 수 있는 기록(시험 결과·프로필·스티커·내 단어 등)은 선생님 화면에서 읽을 때
+// 태그·따옴표 글자를 비슷한 전각 문자로 바꿔서 받음 → 어디에 그려도 코드로 실행되지 않음 (저장된 원본은 그대로)
+(function () {
+  var MAP = { '<': '＜', '>': '＞', '"': '＂', "'": '＇', '`': '｀' };
+  function clean(v, d) {
+    if (typeof v === 'string') return v.replace(/[<>"'`]/g, function (c) { return MAP[c]; });
+    if (!v || typeof v !== 'object' || d > 8) return v;
+    if (Array.isArray(v)) return v.map(function (x) { return clean(x, d + 1); });
+    var o = {};
+    Object.keys(v).forEach(function (k) { o[clean(k, d + 1)] = clean(v[k], d + 1); });
+    return o;
+  }
+  ['getResults', 'getWeakWords', 'getAllWeakWords', 'getProfile', 'getProfileStats', 'getSticker', 'getStickers',
+   'getMyWords', 'getBookmarks', 'getFolders', 'getSrs', 'getListeningProgress', 'getBadges', 'getBadgeProgress',
+   'getGold', 'getCorrectWords', 'getDailyFreeItems'].forEach(function (n) {
+    var f = DB[n];
+    if (typeof f !== 'function') return;
+    DB[n] = function () { return Promise.resolve(f.apply(DB, arguments)).then(function (r) { return clean(r, 0); }); };
+  });
+})();
 // -- State --
 let students = {};
 let roster = {}; // roster/{id}: 관리자 전용 학생 기록 (메모·수업일·수업료)
@@ -1146,7 +1166,7 @@ function renderStudents() {
   var cwSel = document.getElementById('clear-weak-target');
   if (cwSel) {
     cwSel.innerHTML = '<option value="">대상 선택…</option><option value="all">전체 학생 초기화</option>' +
-      arr.map(function(s){ return '<option value="' + s.id + '">' + s.name + '</option>'; }).join('');
+      arr.map(function(s){ return '<option value="' + escHtml(s.id) + '">' + escHtml(s.name) + '</option>'; }).join('');
   }
   if (!arr.length) { list.innerHTML = '<div class="empty">학생이 없습니다</div>'; return; }
   list.innerHTML = arr.map(function(s) {
@@ -1458,15 +1478,20 @@ async function addStudent() {
   const inp = document.getElementById('new-stu-name');
   const err = document.getElementById('stu-err');
   const name = inp.value.trim();
+  err.style.color = '';
   if (!name) { err.textContent = '이름을 입력하세요'; return; }
   if (Object.values(students).some(s => s.name === name)) { err.textContent = '이미 등록된 이름입니다'; return; }
   err.textContent = '';
   try {
     const id = await DB.createStudent(name);
     await DB.registerLogin(id, name);
+    const code = await DB.issueInvite(id);
     students[id] = { id, name, createdAt: new Date().toISOString() };
     inp.value = '';
     renderStudents();
+    err.style.color = 'var(--grn,#4caf50)';
+    err.textContent = '✓ ' + name + ' 등록 · 첫 입장 코드 ' + code + ' (학생에게 알려 주세요. 학생 상세에서도 볼 수 있어요)';
+    setTimeout(function(){ if (err.textContent.indexOf(code) >= 0) { err.textContent = ''; err.style.color = ''; } }, 15000);
   } catch(e) { err.textContent = 'Firebase 연결 오류: ' + e.message; }
 }
 
@@ -1548,7 +1573,7 @@ async function showStuDetail(stuId) {
       document.getElementById('detail-weak').innerHTML =
         '<p class="sec-title mb-25">취약 단어 TOP10</p>' +
         weak.slice().sort(function(a, b) { return (b.wrong || 0) - (a.wrong || 0); }).slice(0,10).map(function(w) {
-          return '<div class="weak-row"><span class="weak-w">' + w.word + '</span>' +
+          return '<div class="weak-row"><span class="weak-w">' + escHtml(w.word) + '</span>' +
             '<span class="weak-n">' + w.wrong + '회 틀림</span></div>';
         }).join('');
     }
@@ -1566,8 +1591,7 @@ async function showStuDetail(stuId) {
     var memoEl = document.getElementById('detail-memo');
     if (memoEl) memoEl.value = memo || '';
     // 로그인 상태 표시 (비밀번호는 Firebase가 암호화해 보관, 선생님도 볼 수 없음)
-    var pwEl = document.getElementById('detail-pw');
-    if (pwEl) pwEl.textContent = s.uid ? '비밀번호 설정됨' : '첫 입장 때 설정 예정';
+    showLoginState(stuId, s);
   } catch(e) {}
 
   // 마지막 메시지 불러오기
@@ -1845,8 +1869,8 @@ async function openExportPanel() {
       var wrongStr = w.wrong > 0 ? '<span class="c-red">' + w.wrong + '회</span>' : '-';
       return '<tr>' +
         '<td class="muted-sm">' + (i+1) + '</td>' +
-        '<td style="font-family:var(--font-display);font-style:italic;font-weight:500">' + w.word + '</td>' +
-        '<td style="color:var(--txt2)">' + (w.ko||'-') + '</td>' +
+        '<td style="font-family:var(--font-display);font-style:italic;font-weight:500">' + escHtml(w.word) + '</td>' +
+        '<td style="color:var(--txt2)">' + escHtml(w.ko||'-') + '</td>' +
         '<td>' + tag + '</td>' +
         '<td style="text-align:center">' + wrongStr + '</td>' +
         '</tr>';
@@ -1882,7 +1906,7 @@ function printExamSheet() {
         : 'border-bottom:1px solid #aaa;min-width:120px;display:inline-block;width:110px;';
       return '<tr style="' + (i%2===1?'background:#f7f7f7':'') + '">' +
         '<td style="padding:3px 4px;font-size:10px;color:#999;text-align:right;width:20px;border-right:1px solid #eee">' + (startNum+i) + '</td>' +
-        '<td style="padding:3px 6px;font-size:13px;font-weight:600;font-family:Georgia,serif;white-space:nowrap">' + w.word + mark + '</td>' +
+        '<td style="padding:3px 6px;font-size:13px;font-weight:600;font-family:Georgia,serif;white-space:nowrap">' + escHtml(w.word) + mark + '</td>' +
         '<td style="padding:3px 6px;' + ansStyle + '">' + ans + '</td>' +
       '</tr>';
     }).join('');
@@ -2086,7 +2110,7 @@ async function renderWeakWordAnalysis() {
       var medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i+1) + '.';
       html += '<div class="mb-25">' +
         '<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:2px">' +
-          '<span>' + medal + ' <b>' + w.word + '</b> <span class="c-txt3">' + w.ko + '</span></span>' +
+          '<span>' + medal + ' <b>' + escHtml(w.word) + '</b> <span class="c-txt3">' + escHtml(w.ko) + '</span></span>' +
           '<span style="color:var(--red,#ef4444)">' + w.wrong + '회 오답 · ' + w.stuCount + '명</span>' +
         '</div>' +
         '<div style="background:var(--sur2);border-radius:99px;height:5px;overflow:hidden">' +
@@ -2216,7 +2240,7 @@ async function loadPointsRank() {
       var pct = Math.round(d.xp / maxXP * 100);
       return '<div class="mb-2">' +
         '<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:2px">' +
-          '<span>' + (medals[i]||' '+(i+1)+'.') + ' <b>' + d.name + '</b>' +
+          '<span>' + (medals[i]||' '+(i+1)+'.') + ' <b>' + escHtml(d.name) + '</b>' +
           ' <span class="muted-xs">Lv.' + d.lv + '</span></span>' +
           '<span class="c-gold">' + d.pts.toLocaleString() + 'P</span>' +
         '</div>' +
@@ -2274,7 +2298,7 @@ async function loadStudyTimeRank() {
       var timeStr = hrs > 0 ? hrs+'시간 '+mins+'분' : mins+'분';
       return '<div class="mb-2">' +
         '<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:2px">' +
-          '<span>' + (medals[i]||'  '+(i+1)+'.') + ' <b>' + d.name + '</b></span>' +
+          '<span>' + (medals[i]||'  '+(i+1)+'.') + ' <b>' + escHtml(d.name) + '</b></span>' +
           '<span class="c-gold">' + timeStr + ' · ' + d.count + '회</span>' +
         '</div>' +
         '<div style="background:var(--sur2);border-radius:99px;height:5px;overflow:hidden">' +
@@ -2297,7 +2321,7 @@ async function loadMVP() {
   el.innerHTML = mvpData.slice(0,3).map(function(d,i) {
     return '<div style="display:flex;align-items:center;gap:8px;padding:4px 0">' +
       '<span style="font-size:18px">' + (medals[i]||'') + '</span>' +
-      '<span class="fw-6">' + d.name + '</span>' +
+      '<span class="fw-6">' + escHtml(d.name) + '</span>' +
       '<span class="muted-sm">' + d.count + '회 · ' + d.total + '개 정답</span>' +
     '</div>';
   }).join('');
@@ -2456,7 +2480,7 @@ async function generateGrowthReport() {
     // 리포트 HTML 생성
     var dateStr = now.toLocaleDateString('ko', {year:'numeric',month:'long',day:'numeric'});
     var html = '<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8">' +
-      '<title>학습 성장 리포트 - ' + stu.name + '</title>' +
+      '<title>학습 성장 리포트 - ' + escHtml(stu.name) + '</title>' +
       '<style>' +
         'body{font-family:"Malgun Gothic",sans-serif;max-width:680px;margin:0 auto;padding:24px;background:#0C0C0E;color:#F0EDE8;}' +
         '.card{background:#1E1E24;border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:1.25rem;margin-bottom:1rem;}' +
@@ -2474,7 +2498,7 @@ async function generateGrowthReport() {
       '</style></head><body>' +
 
       '<h1>📊 학습 성장 리포트</h1>' +
-      '<div class="sub">' + stu.name + ' · ' + dateStr + ' · 가입 후 ' + daysSince + '일째</div>' +
+      '<div class="sub">' + escHtml(stu.name) + ' · ' + dateStr + ' · 가입 후 ' + daysSince + '일째</div>' +
       '<button onclick="window.print()" style="display:block;margin:0 auto 1.5rem;padding:8px 24px;background:#C9A961;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:14px">🖨️ 인쇄 / PDF 저장</button>' +
 
       // 레벨 & XP
@@ -2532,7 +2556,7 @@ async function generateGrowthReport() {
       // 취약 단어 TOP5
       (stillWeak > 0 ? '<div class="card"><h3>⚠️ 현재 취약 단어 TOP5</h3>' +
         (weak||[]).filter(function(w){return (w.streak||0)<5;}).sort(function(a,b){return (b.wrong||0)-(a.wrong||0);}).slice(0,5).map(function(w,i) {
-          return '<div class="row"><span>' + (i+1) + '. <b>' + w.word + '</b> <span class="txt3">' + (w.ko||'') + '</span></span>' +
+          return '<div class="row"><span>' + (i+1) + '. <b>' + escHtml(w.word) + '</b> <span class="txt3">' + escHtml(w.ko||'') + '</span></span>' +
             '<span class="red">' + (w.wrong||0) + '회 오답</span></div>';
         }).join('') + '</div>' : '') +
 
@@ -2682,7 +2706,7 @@ async function loadStudentDetail() {
     var lastColor = daysSinceLast === 0 ? 'var(--grn,#4caf50)' : daysSinceLast <= 3 ? 'var(--gold)' : 'var(--red,#e53935)';
 
     var html = '<div class="mb-4">' +
-      '<div style="font-size:15px;font-weight:700;margin-bottom:.625rem">' + stu.name + ' 학생</div>' +
+      '<div style="font-size:15px;font-weight:700;margin-bottom:.625rem">' + escHtml(stu.name) + ' 학생</div>' +
 
       // 핵심 지표 4개
       '<div class="metrics mb-35">' +
@@ -2756,7 +2780,7 @@ async function loadStudentDetail() {
             '<span style="font-size:11px;min-width:32px;text-align:right;color:var(--txt2)">' + classAvg + '%</span>' +
           '</div>' +
           '<div style="display:flex;align-items:center;gap:10px">' +
-            '<span style="font-size:11px;min-width:60px;color:var(--gold)">' + stu.name + '</span>' +
+            '<span style="font-size:11px;min-width:60px;color:var(--gold)">' + escHtml(stu.name) + '</span>' +
             '<div style="flex:1;height:8px;background:var(--sur3);border-radius:4px;overflow:hidden">' +
               '<div style="width:' + avg + '%;height:100%;background:var(--gold);border-radius:4px"></div>' +
             '</div>' +
@@ -2775,8 +2799,8 @@ async function loadStudentDetail() {
           var streakDots = '';
           for (var i=0;i<5;i++) streakDots += '<span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:' + (i<(w.streak||0)?'var(--gold)':'var(--sur3)') + ';margin-right:2px"></span>';
           return '<div style="display:flex;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--bdr);font-size:12px">' +
-            '<div><span style="font-style:italic;font-weight:600">' + w.word + '</span>' +
-            '<span style="color:var(--txt3);margin-left:6px;font-size:11px">' + (w.ko||'') + '</span></div>' +
+            '<div><span style="font-style:italic;font-weight:600">' + escHtml(w.word) + '</span>' +
+            '<span style="color:var(--txt3);margin-left:6px;font-size:11px">' + escHtml(w.ko||'') + '</span></div>' +
             '<div class="row-center">' +
             streakDots +
             '<span style="color:var(--red,#e53935);font-size:11px">' + w.wrong + '회 틀림</span></div></div>';
@@ -2872,7 +2896,7 @@ async function loadWeeklyReports() {
 
       html += '<div style="padding:.875rem 0;border-bottom:1px solid var(--bdr)">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem">' +
-          '<span style="font-size:14px;font-weight:600">' + stu.name + '</span>' +
+          '<span style="font-size:14px;font-weight:600">' + escHtml(stu.name) + '</span>' +
           '<div style="display:flex;gap:4px">' +
             (totalQ ? '<span class="badge b-gold">' + totalQ + '회</span>' : '<span class="badge" style="background:var(--sur3);color:var(--txt3)">미학습</span>') +
             '<span style="font-size:11px;color:' + lastColor + ';align-self:center;margin-left:4px">' + (daysAgo===0?'오늘':daysAgo+'일전') + '</span>' +
@@ -2961,8 +2985,8 @@ async function loadWeakWordMatrix() {
       var stuCount = Object.keys(w.students).length;
       html += '<tr style="background:' + (rowIdx%2===0?'var(--sur2)':'transparent') + '">' +
         '<td style="padding:5px 8px;border-bottom:1px solid var(--bdr)">' +
-          '<b>' + w.word + '</b>' +
-          '<div class="muted-2xs">' + w.ko + '</div>' +
+          '<b>' + escHtml(w.word) + '</b>' +
+          '<div class="muted-2xs">' + escHtml(w.ko) + '</div>' +
         '</td>';
       stuNames.forEach(function(n) {
         var wrongCnt = w.students[n] || 0;
@@ -3005,7 +3029,7 @@ async function loadListeningProgressReport() {
 
     for (var i = 0; i < stuList.length; i++) {
       var stu = stuList[i];
-      html += '<tr><td style="padding:4px 6px;font-weight:600;border-bottom:1px solid var(--bdr)">' + stu.name + '</td>';
+      html += '<tr><td style="padding:4px 6px;font-weight:600;border-bottom:1px solid var(--bdr)">' + escHtml(stu.name) + '</td>';
       for (var j = 0; j < catalog.length; j++) {
         var s = catalog[j];
         try {
@@ -3078,7 +3102,7 @@ async function loadExamRangeProgress() {
 
         html += '<div class="mb-25">' +
           '<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px">' +
-            '<span class="fw-6">' + stu.name + '</span>' +
+            '<span class="fw-6">' + escHtml(stu.name) + '</span>' +
             '<span style="color:' + barColor + '">' + studiedWords.size + '/' + weekWords.length + ' (' + pct + '%)</span>' +
           '</div>' +
           '<div style="background:var(--sur2);border-radius:99px;height:6px;overflow:hidden">' +
@@ -3117,8 +3141,8 @@ async function loadClassWeakWords() {
     return '<div style="padding:.5rem 0;border-bottom:1px solid var(--bdr)">' +
       '<div style="display:flex;align-items:center;gap:8px;margin-bottom:3px">' +
         '<span style="font-size:11px;color:var(--txt3);min-width:16px">' + (i+1) + '</span>' +
-        '<span style="font-weight:600;font-style:italic">' + w.word + '</span>' +
-        '<span style="font-size:11px;color:var(--txt3);flex:1">' + w.ko + '</span>' +
+        '<span style="font-weight:600;font-style:italic">' + escHtml(w.word) + '</span>' +
+        '<span style="font-size:11px;color:var(--txt3);flex:1">' + escHtml(w.ko) + '</span>' +
         '<span class="badge b-red">' + w.count + '/' + stuList.length + '명</span>' +
       '</div>' +
       '<div style="height:4px;background:var(--sur3);border-radius:2px;overflow:hidden;margin-left:24px">' +
@@ -3213,10 +3237,10 @@ function toggleMemoOverview() {
     el.innerHTML = arr.map(function(s) {
       return '<div style="padding:.5rem 0;border-bottom:1px solid var(--bdr)">' +
         '<div style="display:flex;align-items:center;gap:8px;margin-bottom:3px">' +
-          '<span style="font-size:13px;font-weight:600">' + s.name + '</span>' +
+          '<span style="font-size:13px;font-weight:600">' + escHtml(s.name) + '</span>' +
           '<button class="btn btn-ghost btn-sm" style="font-size:11px;padding:2px 8px" onclick="showStuDetail(\'' + s.id + '\')">' + '수정' + '</button>' +
         '</div>' +
-        '<div style="font-size:12px;color:var(--txt2);line-height:1.5">' + s.memo + '</div>' +
+        '<div style="font-size:12px;color:var(--txt2);line-height:1.5">' + escHtml(s.memo) + '</div>' +
       '</div>';
     }).join('');
   }
@@ -3715,8 +3739,8 @@ async function loadProgress() {
     var weakHtml = topWeak.length ? topWeak.map(function(w, i) {
       return '<div style="display:flex;align-items:center;gap:8px;padding:.5rem 0;border-bottom:1px solid var(--bdr)">' +
         '<span style="font-size:11px;color:var(--txt3);min-width:18px">' + (i+1) + '</span>' +
-        '<span style="font-weight:600;min-width:100px">' + w.word + '</span>' +
-        '<span style="color:var(--txt3);font-size:12px;flex:1">' + (w.ko||'') + '</span>' +
+        '<span style="font-weight:600;min-width:100px">' + escHtml(w.word) + '</span>' +
+        '<span style="color:var(--txt3);font-size:12px;flex:1">' + escHtml(w.ko||'') + '</span>' +
         '<span style="font-size:11px;color:var(--red,#e53935)">' + w.count + '명 취약</span>' +
       '</div>';
     }).join('') : '<div style="color:var(--txt3);font-size:13px">취약단어 데이터가 없습니다.</div>';
@@ -3770,16 +3794,47 @@ async function exportAllExcel() {
 // ── 학생 메모 ─────────────────────────────────
 
 
-async function resetStudentPassword() {
-  if (!selectedStuId) return;
-  if (!confirm('비밀번호를 초기화할까요? 학생이 다음에 들어올 때 새 비밀번호를 만들어요.')) return;
+// 학생 로그인 상태 + 첫 입장용 1회용 코드 (계정이 아직 없을 때만 보임. 학생은 이름+코드+새 비밀번호로 처음 입장)
+async function showLoginState(stuId, s, code) {
+  var pwEl = document.getElementById('detail-pw');
+  if (!pwEl) return;
+  if (s && s.uid) { pwEl.textContent = '비밀번호 설정됨'; return; }
+  if (code === undefined) { try { code = await DB.getInvite(stuId); } catch (e) { code = ''; } }
+  if (selectedStuId !== stuId) return;
+  pwEl.textContent = '';
+  var t = document.createElement('div');
+  t.textContent = '첫 입장 전 · 입장 코드 ';
+  var b = document.createElement('b');
+  b.style.cssText = 'font-size:15px;letter-spacing:.08em;color:var(--txt)';
+  b.textContent = code || '없음';
+  t.appendChild(b);
+  var btn = document.createElement('button');
+  btn.className = 'btn btn-sm';
+  btn.style.marginLeft = '8px';
+  btn.textContent = code ? '새 코드' : '코드 만들기';
+  btn.onclick = function () { newInviteCode(stuId); };
+  t.appendChild(btn);
+  pwEl.appendChild(t);
+}
+async function newInviteCode(stuId) {
   var msgEl = document.getElementById('detail-pw-msg');
   try {
-    await DB.resetStudentLogin(selectedStuId);
-    if (students[selectedStuId]) { delete students[selectedStuId].uid; delete students[selectedStuId].password; }
-    var pwEl = document.getElementById('detail-pw');
-    if (pwEl) pwEl.textContent = '첫 입장 때 설정 예정';
-    if (msgEl) { msgEl.textContent = '✓ 초기화했습니다'; setTimeout(function(){ msgEl.textContent=''; }, 2500); }
+    var code = await DB.issueInvite(stuId);
+    await showLoginState(stuId, students[stuId], code);
+    if (msgEl) { msgEl.textContent = '✓ 새 코드를 만들었어요. 예전 코드는 이제 안 돼요'; setTimeout(function(){ msgEl.textContent=''; }, 3000); }
+  } catch (e) { if (msgEl) msgEl.textContent = '오류: ' + (e.code || e.message); }
+}
+
+async function resetStudentPassword() {
+  if (!selectedStuId) return;
+  if (!confirm('비밀번호를 초기화할까요? 학생이 다음에 들어올 때 새 입장 코드로 새 비밀번호를 만들어요.')) return;
+  var msgEl = document.getElementById('detail-pw-msg');
+  var stuId = selectedStuId;
+  try {
+    var code = await DB.resetStudentLogin(stuId);
+    if (students[stuId]) { delete students[stuId].uid; delete students[stuId].password; }
+    await showLoginState(stuId, students[stuId], code);
+    if (msgEl) { msgEl.textContent = '✓ 초기화했어요. 입장 코드를 학생에게 알려 주세요'; setTimeout(function(){ msgEl.textContent=''; }, 4000); }
   } catch(e) { if (msgEl) msgEl.textContent = '오류: ' + (e.code || e.message); }
 }
 

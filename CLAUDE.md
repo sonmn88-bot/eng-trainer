@@ -9,6 +9,9 @@
 - Firebase Auth(이메일/비밀번호). 학생: 이름 → `loginIndex/{이름키}` → 내부 이메일 `{학생ID}[.v버전]@students.eng-trainer.app`. 선생님: `teacher@eng-trainer.app`, 관리자는 `admins/{uid}: true`
 - DB 규칙 `database.rules.json`: 학생은 `students/{id}/uid`가 자기 uid인 데이터만, 관리자는 전체. 공개 읽기는 `loginIndex/{이름키}` 한 건 조회만(로그인 전 이름→학생ID 찾기). `settings` 등 나머지는 로그인 필요(2026-12). 로그인 전 화면은 `getSettings`가 기본값을 주고 `showMain`에서 다시 읽음
 - 규칙 배포: `npx firebase-tools deploy --only database --project eng-trainer-65cac` (규칙 바꾸면 에뮬레이터로 먼저 검증)
+- 첫 입장(계정 없음·비번 초기화)은 선생님이 만든 1회용 입장 코드 필요: `invites/{id}`(관리자만) ↔ 학생이 `students/{id}/uid`와 `claims/{id}`={uid,code}를 한 번에 써야 규칙 통과, 이메일도 정확히 일치해야 함 (2026-12). 규칙과 화면은 같이 배포할 것(따로 올리면 첫 입장 깨짐)
+- `students/{id}`는 관리자만 쓰기. 학생은 학습 칸(lastSeen·sessionToken·lastActive·studyTime·streak·weakWords·correctWords·srs·srsDay·srsInit, 첫 입장 때 password 지우기·같은 loginKey)만. 새 학생 쓰기 칸을 만들면 규칙에 그 칸을 추가
+- 선생님 화면은 학생이 쓸 수 있는 글자를 그릴 때 `escHtml`로 감싸고, 결과·프로필 등은 teacher.html 맨 앞 래퍼가 태그·따옴표를 전각으로 바꿔 받음. 검사: `tests/rules-students.js`
 - 비밀번호는 DB에 저장하지 않음. 학생 비번 초기화는 `DB.resetStudentLogin` (다음 입장 때 학생이 새로 만듦)
 - 새 학생 데이터 경로를 만들면 `database.rules.json`에 `$sid` 소유자 규칙을 꼭 추가 (안 하면 관리자만 접근 가능)
 

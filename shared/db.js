@@ -85,13 +85,15 @@ const DB = {
     await _authMod.signInWithEmailAndPassword(_auth, _stuEmail(entry.id, entry.ver), _fbPw(pw));
   },
   // 첫 입장(계정 없음): 학생이 비밀번호를 만들고 계정 생성 + 연결
-  async studentCreate(entry, name, pw, remember) {
-    const { db, ref, set, update } = await initDB();
+  // code: 선생님이 준 1회용 입장 코드 (규칙이 invites/{id}와 맞는지 확인. 이름만 알아서는 계정을 가져갈 수 없게)
+  async studentCreate(entry, name, pw, remember, code) {
+    const { db, ref, get, set, update } = await initDB();
     await this._setPersistence(remember);
     const email = _stuEmail(entry.id, entry.ver);
-    let cred;
+    let cred, fresh = false;
     try {
       cred = await _authMod.createUserWithEmailAndPassword(_auth, email, _fbPw(pw));
+      fresh = true;
     } catch (e) {
       // 지난번 입장이 계정만 만들고 연결 전에 끊긴 경우: 같은 비번이면 로그인해서 연결을 마저 한다
       if (e.code !== 'auth/email-already-in-use') throw e;
@@ -99,8 +101,19 @@ const DB = {
     }
     const uid = cred.user.uid;
     // 순서 중요: 규칙이 앞 단계 결과를 확인함 (uid → uids → loginKey → loginIndex)
-    try { await set(ref(db, `students/${entry.id}/uid`), uid); }
-    catch (e) { if (!/permission/i.test(e.message)) throw e; } // 이미 이 계정으로 연결돼 있으면 거부됨 → 다음 단계에서 확인
+    const claim = { [`students/${entry.id}/uid`]: uid, [`claims/${entry.id}`]: { uid, code: this.normCode(code) } };
+    try { await update(ref(db), claim); }
+    catch (e) {
+      if (!/permission/i.test(e.message)) throw e;
+      // 이미 이 계정으로 연결돼 있으면(지난 입장이 중간에 끊김) 그대로 진행. 아니면 입장 코드가 틀린 것
+      let linked = null;
+      try { linked = (await get(ref(db, `students/${entry.id}/uid`))).val(); } catch (e2) {}
+      if (linked !== uid) {
+        if (fresh) { try { await cred.user.delete(); } catch (e3) {} } // 방금 만든 계정은 지워서 다시 시도할 수 있게
+        else { try { await _authMod.signOut(_auth); } catch (e3) {} }
+        const err = new Error('입장 코드가 맞지 않아요'); err.code = 'app/bad-invite'; throw err;
+      }
+    }
     await set(ref(db, `uids/${uid}`), { id: entry.id, name });
     await update(ref(db, `students/${entry.id}`), { password: null, loginKey: this.loginKey(name) });
     await set(ref(db, `loginIndex/${this.loginKey(name)}`), { id: entry.id, ready: true, ver: entry.ver || 0 });
@@ -164,7 +177,29 @@ const DB = {
     if (stu.uid) updates[`uids/${stu.uid}`] = { id, name };
     await update(ref(db), updates);
   },
-  // (관리자) 학생 로그인 초기화: 다음 입장 때 학생이 새 비밀번호를 만든다
+  // 1회용 입장 코드: 헷갈리는 글자(0·O·1·I·L) 뺀 31자 중 8자 (248 이상은 버려 고르게 뽑음)
+  _newCode() {
+    const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    let out = '';
+    while (out.length < 8) {
+      const b = new Uint8Array(16); crypto.getRandomValues(b);
+      for (const x of b) if (x < 248 && out.length < 8) out += A[x % 31];
+    }
+    return out;
+  },
+  normCode(c) { return String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); },
+  // (관리자) 첫 입장용 코드 새로 만들기. 예전 코드는 바로 무효
+  async issueInvite(id) {
+    const { db, ref, update } = await initDB();
+    const code = this._newCode();
+    await update(ref(db), { [`invites/${id}`]: code, [`claims/${id}`]: null });
+    return code;
+  },
+  async getInvite(id) {
+    const { db, ref, get } = await initDB();
+    return (await get(ref(db, `invites/${id}`))).val() || '';
+  },
+  // (관리자) 학생 로그인 초기화: 다음 입장 때 학생이 새 비밀번호를 만든다. 새 입장 코드를 돌려줌
   async resetStudentLogin(id) {
     const { db, ref, get, update } = await initDB();
     const stu = (await get(ref(db, `students/${id}`))).val() || {};
@@ -177,7 +212,11 @@ const DB = {
     updates[`students/${id}/uid`] = null;
     updates[`students/${id}/password`] = null;
     if (stu.uid) updates[`uids/${stu.uid}`] = null;
+    const code = this._newCode();
+    updates[`invites/${id}`] = code;
+    updates[`claims/${id}`] = null;
     await update(ref(db), updates);
+    return code;
   },
   // (관리자) 기존 학생 전체를 로그인 계정으로 전환. 이미 전환된 학생은 건너뜀. 다시 실행해도 안전
   async migrateAllToAuth(onProgress) {
@@ -261,8 +300,8 @@ const DB = {
   async saveStudent(id, data) {
     const { db, ref, update, set } = await initDB();
     if (data === null) {
-      // 삭제
-      await set(ref(db, `students/${id}`), null);
+      // 삭제 (입장 코드도 같이)
+      await update(ref(db), { [`students/${id}`]: null, [`invites/${id}`]: null, [`claims/${id}`]: null });
     } else {
       await update(ref(db, `students/${id}`), data);
     }

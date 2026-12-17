@@ -56,4 +56,4 @@ SRV=$!
 trap 'kill $SRV 2>/dev/null || true; [ -n "$WORDS_TMP" ] && rm -f $WORDS_TMP' EXIT
 export BASE_URL="http://localhost:$PORT"
 
-npx -y firebase-tools@13.29.1 emulators:exec --only auth,database --project eng-trainer-65cac "node tests/rules-roster.js && node tests/e2e.js"
+npx -y firebase-tools@13.29.1 emulators:exec --only auth,database --project eng-trainer-65cac "node tests/rules-roster.js && node tests/rules-students.js && node tests/e2e.js"

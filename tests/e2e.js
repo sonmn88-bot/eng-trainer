@@ -44,11 +44,11 @@ async function page() {
   p.on('dialog', (d) => d.accept());
   return p;
 }
-async function studentLogin(p, name, pw, pw2) {
+async function studentLogin(p, name, pw, pw2, code) {
   await p.goto(BASE + '/index.html'); await p.waitForTimeout(1500);
   await p.fill('#stu-input', name); await p.fill('#stu-pw-input', pw);
   await p.evaluate(() => doStuLogin()); await p.waitForTimeout(1500);
-  if (pw2) { await p.fill('#stu-pw2-input', pw2); await p.evaluate(() => doStuLogin()); }
+  if (pw2) { if (code) await p.fill('#stu-code-input', code); await p.fill('#stu-pw2-input', pw2); await p.evaluate(() => doStuLogin()); }
   await p.waitForTimeout(2500);
   return p.isVisible('#view-main');
 }
@@ -113,9 +113,20 @@ async function securitySuite() {
   await b.goto(BASE + '/index.html'); await b.waitForTimeout(1500);
   await b.fill('#stu-input', '라마바'); await b.fill('#stu-pw-input', '1111');
   await b.evaluate(() => doStuLogin()); await b.waitForTimeout(1500);
-  ok(await b.isVisible('#stu-pw2-wrap'), '비번 없던 학생 첫 입장 → 확인칸 표시');
-  await b.fill('#stu-pw2-input', '1111'); await b.evaluate(() => doStuLogin()); await b.waitForTimeout(2500);
-  ok(await b.isVisible('#view-main'), '비번 만들고 입장');
+  ok(await b.isVisible('#stu-pw2-wrap') && await b.isVisible('#stu-code-input'), '비번 없던 학생 첫 입장 → 입장 코드·확인칸 표시');
+  await b.fill('#stu-pw2-input', '1111'); await b.evaluate(() => doStuLogin()); await b.waitForTimeout(1500);
+  ok(/입장 코드/.test(await b.textContent('#stu-err')) && !(await b.isVisible('#view-main')), '입장 코드 없이는 첫 입장 안 됨');
+  // 선생님이 입장 코드를 만들어 줌 (관리자만)
+  const tc = await page();
+  ok(await teacherToDashboard(tc, 'tpw1234'), '선생님 로그인(입장 코드 발급용)');
+  const code2 = await tc.evaluate(() => DB.issueInvite('stu_2'));
+  ok(/^[A-HJ-KMNP-Z2-9]{8}$/.test(code2), '입장 코드 8자리, 헷갈리는 글자 없음 (' + code2 + ')');
+  ok(await a.evaluate(async () => { try { await DB.getInvite('stu_2'); return false; } catch (e) { return /permission/i.test(e.message); } }), '학생은 다른 학생 입장 코드 못 읽음');
+  await b.fill('#stu-code-input', 'ABCDEFGH'); await b.fill('#stu-pw2-input', '1111'); await b.evaluate(() => doStuLogin()); await b.waitForTimeout(2500);
+  ok(/입장 코드가 맞지 않/.test(await b.textContent('#stu-err')) && !(await b.isVisible('#view-main')), '틀린 입장 코드 → 거부');
+  ok((await b.evaluate(() => DB.currentUid())) == null, '틀린 코드면 방금 만든 계정은 지워지고 로그아웃');
+  await b.fill('#stu-code-input', code2.toLowerCase()); await b.fill('#stu-pw-input', '1111'); await b.fill('#stu-pw2-input', '1111'); await b.evaluate(() => doStuLogin()); await b.waitForTimeout(2500);
+  ok(await b.isVisible('#view-main'), '맞는 입장 코드(소문자도 됨) + 비번 만들고 입장');
   ok(!(await studentLogin(await page(), '라마바', '2222')), '계정 생긴 뒤엔 다른 비번으로 못 들어감');
   const x = await page();
   await studentLogin(x, '없는학생', '1');
@@ -123,15 +134,47 @@ async function securitySuite() {
   const t2 = await page();
   ok(await teacherToDashboard(t2, 'tpw1234'), '엄격 규칙에서 선생님 로그인');
   ok(await t2.evaluate(async () => Object.keys(await DB.getStudents()).length === 3), '선생님 학생 전체 읽기');
-  await t2.evaluate(() => DB.resetStudentLogin('stu_2'));
-  ok(await studentLogin(await page(), '라마바', '5555', '5555'), '비번 초기화 후 학생이 새로 만들고 입장');
+  const code3 = await t2.evaluate(() => DB.resetStudentLogin('stu_2'));
+  ok(!(await studentLogin(await page(), '라마바', '5555', '5555', code2)), '비번 초기화하면 예전 입장 코드는 무효');
+  ok(await studentLogin(await page(), '라마바', '5555', '5555', code3), '비번 초기화 후 새 입장 코드로 학생이 새로 만들고 입장');
   // ── 코드 리뷰에서 찾은 문제들 (재발 방지) ──
-  const newId = await t2.evaluate(async () => { const id = await DB.createStudent('차카타'); await DB.registerLogin(id, '차카타'); return id; });
+  const [newId, code4] = await t2.evaluate(async () => { const id = await DB.createStudent('차카타'); await DB.registerLogin(id, '차카타'); return [id, await DB.issueInvite(id)]; });
   ok(await a.evaluate(async (id) => { try { const { db, ref, set } = await initDB(); await set(ref(db, 'students/' + id + '/uid'), await DB.currentUid()); return false; } catch (e) { return true; } }, newId),
     '다른 학생(아직 첫 입장 전) 계정에 내 uid를 붙여 가로채기 차단');
-  await fetch(`${AUTHU}/identitytoolkit.googleapis.com/v1/accounts:signUp?key=fake`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: newId + '@students.eng-trainer.app', password: 'etrn::7777', returnSecureToken: true }) });
-  ok(await studentLogin(await page(), '차카타', '7777', '7777'), '첫 입장이 계정만 만들고 끊겼어도 같은 비번으로 다시 하면 연결됨');
+  // 이름(=학생 ID)만 아는 사람이 다른 도메인 이메일이나 정확한 이메일로 계정을 만들어도, 입장 코드 없이는 연결 못 함
+  const signUp = async (email, pw) => (await (await fetch(`${AUTHU}/identitytoolkit.googleapis.com/v1/accounts:signUp?key=fake`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password: pw, returnSecureToken: true }) })).json());
+  const claimAs = async (tok, uid, code) => (await fetch(`${DBU}/.json?${NS}&auth=${tok}`, { method: 'PATCH',
+    body: JSON.stringify({ ['students/' + newId + '/uid']: uid, ['claims/' + newId]: { uid, code } }) })).status;
+  const evil = await signUp(newId + '@evil.example', 'x123456');
+  ok((await claimAs(evil.idToken, evil.localId, code4)) !== 200, '맞는 코드여도 다른 도메인 이메일로는 연결 차단');
+  const evil2 = await signUp(newId + '.v9@students.eng-trainer.app', 'x123456');
+  ok((await claimAs(evil2.idToken, evil2.localId, 'ZZZZZZZZ')) !== 200, '학생 이메일 모양이어도 틀린 코드면 연결 차단');
+  ok((await claimAs(evil2.idToken, evil2.localId, undefined)) !== 200, '코드 없이 연결 차단');
+  await signUp(newId + '@students.eng-trainer.app', 'etrn::7777');
+  ok(await studentLogin(await page(), '차카타', '7777', '7777', code4), '첫 입장이 계정만 만들고 끊겼어도 같은 비번+코드로 다시 하면 연결됨');
+  // 학생 기록 쓰기 제한: 이름·메모 등은 선생님만, 학생은 학습 기록 칸만
+  const own = async (fn) => a.evaluate(fn);
+  ok(await own(async () => { try { await DB.saveStudent('stu_1', { name: '<img src=x onerror=alert(1)>' }); return false; } catch (e) { return /permission/i.test(e.message); } }), '학생이 자기 이름을 바꾸는 쓰기 차단');
+  ok(await own(async () => { try { await DB.saveStudent('stu_1', { memo: '<b>x</b>' }); return false; } catch (e) { return /permission/i.test(e.message); } }), '학생이 자기 메모 칸 쓰기 차단');
+  ok(await own(async () => { try { const { db, ref, set } = await initDB(); await set(ref(db, 'students/stu_1'), { id: 'stu_1' }); return false; } catch (e) { return /permission/i.test(e.message); } }), '학생이 자기 기록 통째 덮어쓰기 차단');
+  ok(await own(async () => { try { await DB.saveStudent('stu_1', { lastSeen: '<img src=x onerror=alert(1)>' }); return false; } catch (e) { return /permission/i.test(e.message); } }), '마지막 접속 칸에 날짜 아닌 글 차단');
+  ok(await own(async () => { try { await DB.saveStudent('stu_1', { lastSeen: new Date().toISOString(), sessionToken: Date.now() + '_ab12cd' }); await DB.addStudyTime('stu_1', 3); await DB.updateStreak('stu_1');
+    await DB.updateWeakWord('stu_1', 'abandon', '버리다', false); await DB.markCorrect('stu_1', 'abandon'); await DB.saveSrs('stu_1', { abandon: { s: 2, d: 1 } }); await DB.saveSrsDay('stu_1', { day: 1, newDone: 0 }); await DB.markSrsInit('stu_1'); await DB.clearAllWeakWords('stu_1'); return true; } catch (e) { return e.message; } }) === true,
+    '학생 학습 기록(접속·학습시간·연속·약점·맞힌 단어·복습) 쓰기는 그대로 됨');
+  // 선생님 화면: 학생이 쓸 수 있는 칸에 코드가 들어가도 실행되지 않음
+  const X = '<img src=x onerror="window.__xss=(window.__xss||0)+1">';
+  await rest('students/stu_3/weakWords/x1', { owner: true, method: 'PUT', body: JSON.stringify({ word: X, ko: X, wrong: 3, right: 0, streak: 0, lastStudied: Date.now() }) });
+  await rest('results/stu_3/rx', { owner: true, method: 'PUT', body: JSON.stringify({ setId: X, mode: X, score: 10, total: 20, words: [X], date: new Date().toISOString() }) });
+  await rest('profiles/stu_3', { owner: true, method: 'PUT', body: JSON.stringify({ nickname: X, avatar: X, title: X }) });
+  await rest('myWords/stu_3/w1', { owner: true, method: 'PUT', body: JSON.stringify({ word: X, ko: X }) });
+  const tx = await page();
+  ok(await teacherToDashboard(tx, 'tpw1234'), '선생님 화면 다시 열기(코드 주입 검사)');
+  await tx.waitForTimeout(2500);
+  await tx.evaluate(() => { try { showStuDetail('stu_3'); } catch (e) {} });
+  await tx.waitForTimeout(3000);
+  for (const tab of ['students', 'analysis', 'exam', 'settings']) { await tx.evaluate((t) => { try { switchT(t); } catch (e) {} }, tab); await tx.waitForTimeout(1500); }
+  ok(!(await tx.evaluate(() => window.__xss)), '학생 기록에 넣은 코드가 선생님 화면에서 실행 안 됨');
   await t2.evaluate(() => DB.migrateAllToAuth());
   const li = await getJ('loginIndex/' + encodeURIComponent(encodeURIComponent('라마바'))); // DB 키 자체가 URI 인코딩이라 REST 경로는 한 번 더
   ok(li && li.ver === 1 && li.ready === true, '보안 전환을 다시 실행해도 초기화된 학생 버전 유지 (ver ' + (li && li.ver) + ')');
