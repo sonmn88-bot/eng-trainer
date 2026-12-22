@@ -163,6 +163,8 @@ div.todo-row { cursor: default; }
   background: var(--gold-bg) !important;
 }
 @keyframes confetti-fall{0%{transform:translateY(0) rotate(0deg);opacity:1}80%{opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+.app-ver { text-align: center; font-family: var(--font-mono); font-size: 11px; color: var(--txt3); padding: 16px 0 8px; font-variant-numeric: tabular-nums; }
+.app-ver:empty { display: none; }
 </style>
 <style>
 .module-grid {
@@ -553,6 +555,7 @@ div.todo-row { cursor: default; }
 
 
 
+    <div class="app-ver" id="app-ver" aria-label="앱 버전"></div>
     <nav class="tabbar" id="tabbar" aria-label="메뉴">
       <button type="button" class="tab on" onclick="window.scrollTo({top:0,behavior:'smooth'})"><i data-icon="house"></i>홈</button>
       <button type="button" class="tab" onclick="goTab('vocab')"><i data-icon="book-open"></i>단어</button>
@@ -3702,5 +3705,6 @@ init();
 </div>
 <button class="rotate-btn" onclick="Utils.toggleLandscape()" title="가로 화면 전환">🔄</button>
 <script>if (window.Utils && Utils.applyLandscapePref) Utils.applyLandscapePref();</script>
+<script>(function(){var el=document.getElementById('app-ver');if(el&&window.APP_VERSION)el.textContent='v'+window.APP_VERSION;})();</script>
 </body>
 </html>

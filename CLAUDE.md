@@ -15,6 +15,8 @@
 - 비밀번호는 DB에 저장하지 않음. 학생 비번 초기화는 `DB.resetStudentLogin` (다음 입장 때 학생이 새로 만듦)
 - 새 학생 데이터 경로를 만들면 `database.rules.json`에 `$sid` 소유자 규칙을 꼭 추가 (안 하면 관리자만 접근 가능)
 
+- 앱 버전: `shared/utils.js` 맨 위 `window.APP_VERSION`. main에 배포할 때마다 올릴 것(기능 추가 = 가운데 자리, 고침만 = 끝자리). 학생 홈 맨 아래(`#app-ver`)·선생님 설정에 표시
+
 ## 파일 구조
 - `index.html` 메인·로그인, `vocab.html` 단어 학습, `teacher.html` 선생님 대시보드, `listening.html` 듣기
 - `shared/` 공통: `db.js`(Firebase), `utils.js`, `theme.css`

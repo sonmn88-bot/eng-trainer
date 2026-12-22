@@ -785,7 +785,7 @@ details[open] > .t-summary::after { transform: rotate(-135deg); margin-bottom: -
     <div class="row-between">
       <div>
         <div style="font-size:12px;font-weight:600;color:var(--txt)">English Trainer</div>
-        <div style="font-size:11px;color:var(--txt3);margin-top:2px">v2.5.0 · 2026년 5월 업데이트</div>
+        <div id="t-app-ver" style="font-size:11px;color:var(--txt3);margin-top:2px"></div>
       </div>
       <div style="text-align:right">
         <div class="muted-xs">총 기능</div>
@@ -890,6 +890,7 @@ details[open] > .t-summary::after { transform: rotate(-135deg); margin-bottom: -
 </script>
 <script src="data/_index.js"></script>
 <script src="shared/utils.js"></script>
+<script>document.addEventListener('DOMContentLoaded',function(){var el=document.getElementById('t-app-ver');if(el)el.textContent='v'+(window.APP_VERSION||'');});</script>
 <script src="shared/db.js"></script>
 <script src="shared/roster.js"></script>
 <script src="shared/words.js"></script>
