@@ -353,6 +353,85 @@ const Utils = {
       document.querySelectorAll('.rotate-btn').forEach(function(b){ b.style.display = 'flex'; });
     }
   },
+
+  // 공용 토스트 (vocab·index·review 공통). opt: {action:'버튼 글', onAction:fn, ms:3000}
+  // 한 번에 하나만, 화면 아래 가운데, 줄바꿈 허용(max-width 90%), 스크린리더에 읽힘(role=status)
+  toast(msg, opt) {
+    opt = opt || {};
+    var t = document.getElementById('app-toast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'app-toast';
+      t.className = 'app-toast';
+      t.setAttribute('role', 'status');
+      t.setAttribute('aria-live', 'polite');
+      document.body.appendChild(t);
+    }
+    t.innerHTML = '';
+    var span = document.createElement('span');
+    span.className = 'app-toast-msg';
+    span.textContent = msg;
+    t.appendChild(span);
+    if (opt.action && typeof opt.onAction === 'function') {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'app-toast-act';
+      b.textContent = opt.action;
+      b.onclick = function () { Utils.hideToast(); opt.onAction(); };
+      t.appendChild(b);
+    }
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(Utils.hideToast, opt.ms || (opt.action ? 4000 : 3000));
+  },
+  hideToast() {
+    var t = document.getElementById('app-toast');
+    if (t) { clearTimeout(t._timer); t.classList.remove('show'); }
+  },
+
+  // 화면 안 확인 시트 (브라우저 confirm 대신). opt: {title, body, ok:'확인 글', cancel:'취소 글', danger:true}
+  // → Promise<boolean> (확인 = true, 취소·바깥 탭·Esc = false)
+  ask(opt) {
+    opt = opt || {};
+    return new Promise(function (resolve) {
+      var old = document.getElementById('ask-sheet');
+      if (old && old._done) old._done(false);
+      var bg = document.createElement('div');
+      bg.className = 'sheet-bg ask-bg open';
+      var sh = document.createElement('div');
+      sh.className = 'sheet ask-sheet';
+      sh.id = 'ask-sheet';
+      sh.setAttribute('role', 'alertdialog');
+      sh.setAttribute('aria-modal', 'true');
+      sh.setAttribute('aria-labelledby', 'ask-title');
+      var t = document.createElement('div'); t.className = 'ask-title'; t.id = 'ask-title'; t.textContent = opt.title || '';
+      sh.appendChild(t);
+      if (opt.body) { var b = document.createElement('div'); b.className = 'ask-body'; b.textContent = opt.body; sh.appendChild(b); }
+      var row = document.createElement('div'); row.className = 'ask-row';
+      var no = document.createElement('button'); no.type = 'button'; no.className = 'btn ask-no'; no.textContent = opt.cancel || '취소';
+      var yes = document.createElement('button'); yes.type = 'button'; yes.className = 'btn ask-yes ' + (opt.danger ? 'btn-danger' : 'btn-gold'); yes.textContent = opt.ok || '확인';
+      row.appendChild(no); row.appendChild(yes); sh.appendChild(row);
+      var prevFocus = document.activeElement;
+      function done(v) {
+        if (sh._closed) return; sh._closed = true;
+        document.removeEventListener('keydown', onKey, true);
+        sh.classList.remove('open'); bg.classList.remove('open');
+        setTimeout(function () { bg.remove(); sh.remove(); }, 200);
+        try { if (prevFocus && prevFocus.focus) prevFocus.focus(); } catch (e) {}
+        resolve(v);
+      }
+      function onKey(e) { if (e.key === 'Escape') { e.preventDefault(); done(false); } }
+      sh._done = done;
+      no.onclick = function () { done(false); };
+      yes.onclick = function () { done(true); };
+      bg.onclick = function () { done(false); };
+      document.addEventListener('keydown', onKey, true);
+      document.body.appendChild(bg); document.body.appendChild(sh);
+      void sh.offsetWidth;
+      sh.classList.add('open');
+      (opt.danger ? no : yes).focus(); // 지우기 같은 위험한 확인은 '취소'에 먼저 초점
+    });
+  },
 };
 
 // 발음 미리 깨우기: 인터넷 음성은 첫 발음이 0.6~1.5초 늦다. 첫 클릭 때 소리 없이 한 번 읽어 두면 0.3초 안팎.
@@ -372,4 +451,16 @@ if (typeof document !== 'undefined' && window.speechSynthesis) {
     synth.speak(u);
   };
   document.addEventListener('click', warm);
+}
+
+// 누르는 div(role="button")도 키보드 Enter·Space로 눌리게 (onkeydown을 따로 단 요소는 그쪽이 처리)
+if (typeof document !== 'undefined') {
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var el = e.target;
+    if (!el || !el.getAttribute || el.getAttribute('role') !== 'button') return;
+    if (/^(BUTTON|A|INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.hasAttribute('onkeydown')) return;
+    e.preventDefault();
+    el.click();
+  });
 }

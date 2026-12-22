@@ -34,3 +34,8 @@ lightning:duotone
 arrows-left-right:duotone
 books:duotone
 music-notes
+check
+minus
+caret-left
+caret-down
+spinner-gap

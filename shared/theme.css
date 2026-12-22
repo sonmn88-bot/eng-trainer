@@ -523,7 +523,7 @@ select option { background: var(--sur); }
 .flashcard { perspective: 1200px; margin: 1rem 0; cursor: pointer; }
 .fc-inner {
   position: relative;
-  transition: transform .5s cubic-bezier(.4,0,.2,1);
+  transition: transform .25s cubic-bezier(.2,.8,.2,1);
   transform-style: preserve-3d;
   min-height: 220px;
 }
@@ -635,7 +635,7 @@ select option { background: var(--sur); }
   font-weight: 500;
   transition: all .15s;
 }
-.tts-btn:hover { border-color: var(--gold-bdr); color: var(--gold); }
+@media (hover: hover) { .tts-btn:hover { border-color: var(--gold-bdr); color: var(--gold); } } /* 터치 기기에서 누른 뒤 초록이 남아 '켜짐'처럼 보이던 문제 */
 
 /* ── Mode Grid (단어 학습 모드 선택) ── */
 .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1rem; }
@@ -1046,13 +1046,13 @@ button, .btn, [role="button"] { min-height: 44px; }
 .today-hero { background: var(--sur); border: 1px solid var(--bdr); border-radius: var(--rx); padding: 1.25rem; margin-bottom: 1rem; }
 .th-title { font-size: 22px; font-weight: 900; line-height: 1.3; margin: 0 0 .25rem; }
 .th-sub { font-size: 14px; color: var(--txt2); line-height: 1.6; margin: 0 0 1rem; }
-.th-go { width: 100%; min-height: 56px; border: 0; border-radius: 16px; background: var(--gold); color: var(--on-gold); font: inherit; font-size: 17px; font-weight: 900; cursor: pointer; }
+.th-go { width: 100%; min-height: 56px; border: 0; border-radius: var(--rs); background: var(--gold); color: var(--on-gold); font: inherit; font-size: 17px; font-weight: 900; cursor: pointer; }
 .th-go:disabled { opacity: .4; }
 .home-fold { margin: 1rem 0; }
 .home-fold > summary { cursor: pointer; padding: .75rem 0; font-size: 14px; font-weight: 700; color: var(--txt2); list-style: none; min-height: 44px; }
 .home-fold > summary::-webkit-details-marker { display: none; }
-.home-fold > summary::after { content: ' ▾'; }
-.home-fold[open] > summary::after { content: ' ▴'; }
+.home-fold > summary::after { content: none; } /* ▾ 글자 대신 summary 안의 caret-down 아이콘(.fold-caret) */
+.home-fold[open] > summary::after { content: none; }
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; background: var(--bg); border-top: 1px solid var(--bdr2); padding-bottom: env(safe-area-inset-bottom, 0px); z-index: 900; }
 .tabbar .tab { flex: 1; min-height: 56px; background: none; border: 0; color: var(--txt2); font: inherit; font-size: 12px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; }
 .tabbar .tab.on { color: var(--gold); }
@@ -1068,24 +1068,24 @@ button, .btn, [role="button"] { min-height: 44px; }
 /* ── 학습 화면 리뉴얼 (플래시/퀴즈/4지선다) ── */
 .prog-track { height: 6px; border-radius: 3px; }
 .prog-fill { background: var(--gold); border-radius: 3px; }
-.fc-front, .fc-back { border-radius: 22px; min-height: 280px; }
+.fc-front, .fc-back { border-radius: var(--r); min-height: 280px; }
 .fc-en { font-size: clamp(30px, 8vw, 44px); font-weight: 800; }
 .fc-hint { color: var(--txt3); font-size: 13px; margin-top: .75rem; }
 .fc-ko { font-size: clamp(20px, 5.5vw, 26px); font-weight: 800; }
-.quiz-input { font-size: 20px !important; min-height: 58px; border-radius: 16px; border: 2px solid var(--bdr2); }
+.quiz-input { font-size: 20px !important; min-height: 58px; border-radius: var(--rs); border: 2px solid var(--bdr2); }
 .quiz-input:focus { border-color: var(--gold); outline: none; }
-#btn-sub, #btn-nxt { min-width: 60%; min-height: 56px; font-size: 17px; font-weight: 900; border-radius: 16px; }
-.feedback { border-radius: 16px; font-size: 16px; font-weight: 700; }
-.fb-ok::before { content: '✓ '; font-weight: 900; }
-.fb-fail::before { content: '✕ '; font-weight: 900; }
-#self-eval-row .ev { min-height: 56px; font-size: 15px; font-weight: 800; border-radius: 16px; border: 0; }
+#btn-sub, #btn-nxt { min-width: 60%; min-height: 56px; font-size: 17px; font-weight: 900; border-radius: var(--rs); }
+.feedback { border-radius: var(--r); font-size: 16px; font-weight: 700; }
+.fb-ok::before { content: none; } /* 글자 ✓ 대신 Phosphor 아이콘(.fb-ico)을 JS가 앞에 넣음 */
+.fb-fail::before { content: none; }
+#self-eval-row .ev { min-height: 56px; font-size: 15px; font-weight: 800; border-radius: var(--rs); border: 0; }
 #self-eval-row .ev-no { background: var(--red-bg); color: var(--red); }
 #self-eval-row .ev-blur { background: var(--amb-bg); color: var(--amb); }
 #self-eval-row .ev-yes { background: var(--gold); color: var(--on-gold); }
 #choice-options { grid-template-columns: 1fr !important; gap: 10px !important; }
-#choice-options .choice-opt { min-height: 56px; font-size: 16px !important; padding: .75rem 1rem !important; border-radius: 16px !important; }
+#choice-options .choice-opt { min-height: 56px; font-size: 16px !important; padding: .75rem 1rem !important; border-radius: var(--rs) !important; }
 @media (min-width: 768px) { #choice-options { grid-template-columns: 1fr 1fr !important; } }
-#view-flash .tts-btn { min-height: 48px; min-width: 52px; border-radius: 14px; }
+#view-flash .tts-btn { min-height: 48px; min-width: 52px; border-radius: var(--rs); }
 .fc-inner { min-height: 280px; }
 #self-eval-row .ev { flex: 1 1 0; min-width: 0; width: auto; padding: 0 .25rem; }
 
@@ -1372,3 +1372,62 @@ input, select, textarea { border-radius: var(--rs); }
 .gov-dot.up { background: var(--gold); }
 .gov-dot.alert { background: var(--red); }
 .gov-more { margin-left: auto; font-weight: 700; color: var(--gold); }
+
+/* ── UI 다듬기 (2026-12-22): 공용 토스트·확인 시트·누름 느낌·빈 상태·불러오기 ── */
+/* 공용 토스트 (Utils.toast): 화면 폭 90% 안에서 줄바꿈, 3초, 버튼 하나까지 */
+.app-toast { position: fixed; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 8px);
+  display: flex; align-items: center; gap: 12px; width: max-content; max-width: 90%; box-sizing: border-box; padding: 8px 8px 8px 16px; min-height: 48px;
+  background: var(--txt); color: var(--bg); border-radius: var(--rs); font-size: 14px; font-weight: 600; line-height: 1.45;
+  word-break: keep-all; overflow-wrap: anywhere; z-index: 10050; opacity: 0; pointer-events: none;
+  transition: opacity .18s cubic-bezier(.2,.8,.2,1), transform .18s cubic-bezier(.2,.8,.2,1); }
+.app-toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.app-toast-msg { flex: 1; min-width: 0; padding-right: 8px; }
+.app-toast-act { flex-shrink: 0; min-height: 44px; padding: 0 10px; background: none; border: 0; border-radius: var(--rs); color: inherit;
+  font: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+/* 확인 시트 (Utils.ask, 브라우저 confirm 대신) */
+.sheet { border-radius: var(--rx) var(--rx) 0 0; }
+.ask-bg { z-index: 10040; }
+.ask-sheet { z-index: 10041; }
+.ask-title { font-size: 17px; font-weight: 800; line-height: 1.45; word-break: keep-all; padding: 8px 4px 0; }
+.ask-body { font-size: 14px; color: var(--txt2); line-height: 1.6; margin-top: 4px; padding: 0 4px; word-break: keep-all; }
+.ask-row { display: flex; gap: 8px; margin-top: 20px; }
+.ask-row .btn { flex: 1; min-height: 48px; font-size: 15px; }
+/* 누름 느낌: 누르는 것은 모두 살짝 줄어듦 (transform만) */
+.th-go, .rv-opt, .rv-tts, .tts-btn, .mode-sel-btn, .range-btn, .week-card, #review-banner, .fp-row, .sheet-item, .catalog-card,
+.flip-set-btn, .tap-card, .ask-row .btn, .app-toast-act, .flash-resume .btn { transition: transform .1s cubic-bezier(.2,.8,.2,1); }
+.th-go:not(:disabled):active, .rv-opt:not(:disabled):active, .rv-tts:active, .tts-btn:not(:disabled):active, .mode-sel-btn:active, .range-btn:active,
+.week-card:active, #review-banner:active, .fp-row:active, .sheet-item:active, .catalog-card:active, .flip-set-btn:active, .tap-card:active,
+.ask-row .btn:active, .app-toast-act:active, .flash-resume .btn:active { transform: scale(.98); }
+@media (prefers-reduced-motion: reduce) {
+  .th-go:active, .rv-opt:active, .rv-tts:active, .tts-btn:active, .mode-sel-btn:active, .range-btn:active, .week-card:active, #review-banner:active,
+  .fp-row:active, .sheet-item:active, .catalog-card:active, .flip-set-btn:active, .tap-card:active, .ask-row .btn:active, .app-toast-act:active,
+  .flash-resume .btn:active, .icon-btn:active, .gov-cell:active { transform: none; }
+  .fc-inner { transition: none; }
+  .app-toast, .app-toast.show { transform: translate(-50%, 0); }
+}
+/* 아이콘 + 글 (Phosphor 20px, 글자색, 6px 간격) */
+.feedback .fb-ico { width: 20px; height: 20px; margin-right: 6px; vertical-align: -4px; }
+.choice-opt .fb-ico { width: 20px; height: 20px; margin-right: 6px; vertical-align: -4px; }
+.ico-inline { width: 16px; height: 16px; vertical-align: -3px; }
+.fold-caret { width: 16px; height: 16px; margin-left: 4px; vertical-align: -3px; transition: transform .18s cubic-bezier(.2,.8,.2,1); }
+.home-fold[open] .fold-caret { transform: rotate(180deg); }
+/* 플래시카드 이어하기 줄 */
+.flash-resume { align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 8px 8px 8px 12px; margin-bottom: 8px; background: var(--sur2); border-radius: var(--r); }
+.flash-resume-t { font-size: 14px; font-weight: 600; color: var(--txt2); }
+.flash-resume-btns { display: flex; gap: 8px; margin-left: auto; }
+.flash-resume-btns .btn { min-height: 44px; padding: 0 14px; font-size: 14px; }
+/* 단어장 불러오기: 화면을 막지 않는 자리표시 줄 / 실패 안내 */
+.set-loading { padding: 4px 0 16px; }
+.set-loading-msg { font-size: 13px; color: var(--txt2); margin-bottom: 12px; }
+.set-loading .skel { background: var(--sur2); }
+.skel-row { height: 52px; border-radius: var(--r); margin-bottom: 8px; }
+.skel-row.short { width: 60%; }
+#view-set.is-loading > :not(#set-header):not(#vocab-loading),
+#view-set.load-failed > :not(#set-header):not(#set-load-err) { display: none !important; }
+.set-load-err { background: var(--sur); border: 1px solid var(--bdr); border-radius: var(--r); padding: 24px 16px; text-align: center; margin: 8px 0 16px; }
+.set-load-err .btn { min-width: 160px; min-height: 48px; }
+/* 빈 상태·오류 안내 (그 자리에 두 줄 + 필요하면 버튼) */
+.empty-state { padding: 20px 8px; text-align: center; }
+.sle-title, .empty-state .es-title { font-size: 15px; font-weight: 800; color: var(--txt); margin: 0 0 4px; line-height: 1.45; word-break: keep-all; }
+.sle-sub, .empty-state .es-sub { font-size: 13px; color: var(--txt2); margin: 0 0 16px; line-height: 1.6; word-break: keep-all; }
+.empty-state .es-sub:last-child { margin-bottom: 0; }
