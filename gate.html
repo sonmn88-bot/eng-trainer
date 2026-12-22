@@ -43,6 +43,9 @@
 .gt-wrong { margin-top: 12px; max-height: 50vh; overflow: auto; border-top: 1px solid var(--bdr); }
 .gt-wrong div { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--bdr); font-size: 15px; }
 .gt-wrong b { min-width: 40%; }
+.rv-opt.chosen { background: var(--gold-bg); border-color: var(--gold); color: var(--gold); }
+.rv-err { margin-top: 12px; font-size: 14px; font-weight: 600; color: var(--red); line-height: 1.5; }
+.rv-go + .rv-go { margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -52,7 +55,7 @@
     <div class="logo-mark"><i data-icon="lock-simple-duotone"></i></div>
     <div><div class="logo-text-main">단어 해금 시험</div><div class="logo-text-sub">Unlock</div></div>
   </div>
-  <button class="btn btn-ghost" id="gt-home" onclick="goHome()">← 홈</button>
+  <button class="btn btn-ghost" id="gt-home" onclick="goHome()"><i data-icon="arrow-left" class="ico"></i>홈</button>
 </div>
 
 <div id="rv-loading" class="empty py-2">불러오는 중…</div>
@@ -75,7 +78,12 @@ var STU_NAME = params.get('name') || sessionStorage.getItem('stuName') || '';
 var SET = /^[a-z0-9_-]{1,20}$/.test(params.get('set') || '') ? params.get('set') : 'core';
 var SET_INFO = (window.WORD_CATALOG || []).find(function (c) { return c.id === SET; }) || { name: '수능 핵심 필수' };
 var SET_NAME = SET_INFO.name;
-var G = { st: null, test: null, idx: 0, answers: [], timer: null, busy: false };
+var G = { st: null, test: null, idx: 0, answers: [], timer: null, busy: false, readyAt: 0, picking: false };
+// 제출 못 한 답안 (새로고침·인터넷 끊김에도 잃지 않게). 서버는 같은 시험지를 한 번만 받으므로 '아직 안 받은' 경우에만 다시 제출됨
+var PEND_KEY = 'gate_pending_' + STU_ID + '_' + SET;
+function savePending(t, answers) { try { sessionStorage.setItem(PEND_KEY, JSON.stringify({ id: t.id, answers: answers, at: Date.now(), expires: t.expires || 0 })); } catch (e) {} }
+function loadPending() { try { var p = JSON.parse(sessionStorage.getItem(PEND_KEY) || 'null'); return p && p.id && Array.isArray(p.answers) && Date.now() - p.at < 3600000 ? p : null; } catch (e) { return null; } }
+function clearPending() { try { sessionStorage.removeItem(PEND_KEY); } catch (e) {} }
 
 function goHome() {
   if (G.test && !confirm('시험 중이에요. 나가면 지금까지 푼 것으로 채점돼요. 나갈까요?')) return;
@@ -109,6 +117,8 @@ async function init() {
   if (!Words.enabled()) { show('', '', '<div class="rv-title">해금 시험은 곧 열려요</div><div class="rv-hint">선생님이 준비를 마치면 여기서 다음 주차를 열 수 있어요.</div><button class="btn btn-gold rv-go" onclick="goHome()">홈으로</button>'); return; }
   try {
     G.st = await Words.state(SET);
+    var pend = loadPending();
+    if (pend) { submitFail(pend); return; } // 지난번에 제출 못 한 답안이 남아 있으면 먼저 다시 제출
     home();
   } catch (e) {
     DB.logError('해금 시험 상태', e);
@@ -142,7 +152,11 @@ async function begin() {
     question();
   } catch (e) {
     if (e.status === 429 || e.status === 409) { G.st = await Words.state(SET); home(); }
-    else { DB.logError('해금 시험 시작', e); alert('시험을 시작하지 못했어요. 다시 눌러 주세요'); }
+    else {
+      DB.logError('해금 시험 시작', e);
+      home(); // 팝업 대신 화면 안에 안내 (시작 버튼은 그대로 다시 누를 수 있음)
+      document.getElementById('rv-card').insertAdjacentHTML('beforeend', '<p class="rv-err" role="alert">시험을 시작하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.</p>');
+    }
   } finally { G.busy = false; }
 }
 
@@ -152,29 +166,75 @@ function question() {
   show(G.st.week + '주차 ' + (t.kind === 'cum' ? '누적 복습' : t.kind === 'wrong' ? '틀린 단어' : '전체 시험'), (G.idx + 1) + ' / ' + t.items.length,
     '<div class="rv-word-row"><div class="rv-word">' + esc(it.en) + '</div></div>' +
     '<div class="gt-timer"><i id="gt-bar"></i></div>' +
-    '<div class="rv-opts">' + it.opts.map(function (o, i) { return '<button class="btn rv-opt" onclick="pick(' + i + ')">' + esc(o) + '</button>'; }).join('') + '</div>',
+    '<div class="rv-opts">' + it.opts.map(function (o, i) { return '<button class="btn rv-opt" onclick="pick(' + i + ', this)">' + esc(o) + '</button>'; }).join('') + '</div>',
     Math.round(G.idx / t.items.length * 100));
+  // 새 문제가 같은 자리에 바로 나오므로, 빠른 두 번 탭이 다음 문제를 찍지 않게 잠깐(0.25초) 탭을 무시
+  G.readyAt = Date.now() + 250;
+  G.picking = false;
   var bar = document.getElementById('gt-bar');
   void bar.offsetWidth; // 꽉 찬 상태를 먼저 그려야 줄어드는 게 보임
   bar.style.setProperty('transition', 'width ' + t.secPerQ + 's linear', 'important'); // '동작 줄이기' 설정에도 남은 시간은 보여야 함
   bar.style.width = '0%';
   G.timer = setTimeout(function () { pick(-1); }, t.secPerQ * 1000);
 }
-function pick(i) {
-  if (!G.test) return;
+function pick(i, btn) {
+  if (!G.test || G.picking) return;
+  if (i >= 0 && Date.now() < G.readyAt) return; // 방금 나온 문제: 두 번 탭 무시 (시간 초과 -1은 그대로)
   clearTimeout(G.timer);
+  G.picking = true;
   G.answers[G.idx] = i;
-  G.idx++;
-  if (G.idx < G.test.items.length) question(); else finish();
+  savePending(G.test, G.answers);
+  var go = function () {
+    G.idx++;
+    if (G.idx < G.test.items.length) question(); else finish();
+  };
+  if (btn && i >= 0) {
+    // 고른 보기를 잠깐 표시하고 넘어감 (눌렸다는 확인)
+    btn.classList.add('chosen');
+    document.querySelectorAll('#rv-card .rv-opt').forEach(function (b) { b.disabled = true; });
+    setTimeout(function () { if (G.test) go(); }, 80);
+  } else go();
 }
 
 async function finish() {
   clearTimeout(G.timer);
   var t = G.test; G.test = null; window.onbeforeunload = null;
+  var pend = { id: t.id, answers: G.answers.slice(), at: Date.now(), expires: t.expires || 0 };
+  savePending(t, pend.answers);
   show('채점 중', '', '<div class="rv-title">채점 중…</div>', 100);
+  await sendAnswers(pend);
+}
+// 제출 실패 화면: 답안은 그대로 두고 [다시 제출] (제출 중에는 버튼 잠금)
+function submitFail(pend, note) {
+  G.pend = pend;
+  show('제출 대기', '', '<div class="rv-title">제출하지 못했어요</div><div class="rv-hint">' + (note || '푼 답은 그대로 남아 있어요. 인터넷 연결을 확인하고 다시 제출해 주세요.') + '</div>' +
+    '<button class="btn btn-gold rv-go" id="gt-resubmit" onclick="resubmit()">다시 제출</button>' +
+    '<button class="btn rv-go" onclick="dropPending()">제출하지 않고 처음으로</button>', 100);
+}
+async function resubmit() {
+  var b = document.getElementById('gt-resubmit');
+  if (!G.pend || (b && b.disabled)) return;
+  if (b) { b.disabled = true; b.textContent = '제출 중…'; }
+  await sendAnswers(G.pend);
+}
+function dropPending() { clearPending(); G.pend = null; if (G.st) home(); else location.reload(); }
+async function sendAnswers(pend) {
   var r;
-  try { r = await Words.submit(t.id, G.answers); }
-  catch (e) { DB.logError('해금 시험 제출', e); show('', '', '<div class="rv-title">제출하지 못했어요</div><div class="rv-hint">인터넷 연결을 확인해 주세요.</div><button class="btn btn-gold rv-go" onclick="location.reload()">처음으로</button>'); return; }
+  try { r = await Words.submit(pend.id, pend.answers); }
+  catch (e) {
+    // 409 = 서버가 이미 받은 시험지(앞의 제출이 도착했는데 답만 못 받음), 404 = 없는 시험지 → 다시 보내도 안 받으므로 상태만 새로 읽음
+    if (e && (e.status === 409 || e.status === 404)) {
+      clearPending(); G.pend = null;
+      G.st = await Words.state(SET).catch(function () { return G.st; });
+      if (G.st) home();
+      document.getElementById('rv-card').insertAdjacentHTML('afterbegin', '<p class="rv-err" role="status" style="color:var(--txt2);margin:0 0 12px">' + (e.status === 409 ? '이 시험은 이미 제출됐어요. 결과가 진도에 반영됐어요.' : '이 시험지는 더 이상 제출할 수 없어요.') + '</p>');
+      return;
+    }
+    DB.logError('해금 시험 제출', e);
+    submitFail(pend);
+    return;
+  }
+  clearPending(); G.pend = null;
   G.st = await Words.state(SET).catch(function () { return G.st; });
   var msg;
   if (r.unlocked) msg = '<div class="rv-title">' + esc(SET_NAME) + ' ' + r.nowWeek + '주차가 열렸어요!</div><div class="rv-hint">' + (SET === 'core' ? '단어장과 N회독 복습에 ' + r.nowWeek + '주차 단어가 들어갔어요.' : '단어장에서 ' + r.nowWeek + '주차 단어를 볼 수 있어요.') + '</div>';
