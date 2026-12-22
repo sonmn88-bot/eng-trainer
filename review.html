@@ -43,7 +43,7 @@
     <div class="logo-mark"><i data-icon="arrows-clockwise"></i></div>
     <div><div class="logo-text-main">N회독 노선</div><div class="logo-text-sub">Review</div></div>
   </div>
-  <button class="btn btn-ghost" onclick="goHome()">← 홈</button>
+  <button class="btn btn-ghost" onclick="goHome()"><i data-icon="arrow-left" class="ico"></i>홈</button>
 </div>
 
 <div id="rv-loading" class="empty py-2">불러오는 중…</div>
@@ -88,7 +88,17 @@ async function init() {
     start();
   } catch (e) {
     DB.logError('복습 시작', e);
-    document.getElementById('rv-loading').textContent = '불러오지 못했어요. 인터넷 연결을 확인하고 다시 들어와 주세요';
+    // 안내 + [다시 시도] (예전엔 글자만 남아 페이지를 다시 열어야 했음)
+    var ld = document.getElementById('rv-loading');
+    ld.className = 'empty-state';
+    ld.setAttribute('role', 'alert');
+    ld.innerHTML = '<p class="es-title">복습을 불러오지 못했어요</p><p class="es-sub">인터넷 연결을 확인하고 다시 눌러 주세요</p>' +
+      '<button type="button" class="btn btn-gold rv-go" id="rv-retry">다시 시도</button>';
+    document.getElementById('rv-retry').onclick = function () {
+      this.disabled = true;
+      ld.className = 'empty py-2'; ld.removeAttribute('role'); ld.textContent = '불러오는 중…';
+      init();
+    };
   }
 }
 

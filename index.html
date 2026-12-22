@@ -379,8 +379,8 @@ div.todo-row { cursor: default; }
     <div style="display:flex;justify-content:flex-end;margin-bottom:.5rem" id="top-quick-menu">
       <button id="btn-back-teacher" onclick="backToTeacher()" style="display:none;
         background:var(--gold-bg);border:1px solid var(--gold-bdr);border-radius:99px;padding:4px 12px;
-        font-size:11px;color:var(--gold);cursor:pointer;margin-right:6px">
-        ← 선생님 모드
+        font-size:11px;color:var(--gold);cursor:pointer;margin-right:6px;align-items:center;gap:4px">
+        <i data-icon="arrow-left" class="ico"></i>선생님 모드
       </button>
     </div>
     <!-- 홈 맨 위 한 줄: D-day·목표 등급 / 골드·연속 출석 (제목·명언·인사는 로그인 후 숨김) -->
@@ -445,7 +445,7 @@ div.todo-row { cursor: default; }
     </section>
 
 
-    <details class="home-fold" id="home-profile"><summary>미션 · 주간 목표 · 내 프로필</summary>
+    <details class="home-fold" id="home-profile"><summary>미션 · 주간 목표 · 내 프로필<i data-icon="caret-down" class="ico fold-caret"></i></summary>
     <!-- 오늘의 미션 -->
     <div id="daily-mission-card" style="display:none;background:var(--sur);border:1px solid var(--bdr);border-radius:var(--rx);padding:.875rem 1rem;margin-bottom:1rem">
       <div class="row-between mb-25">
@@ -559,7 +559,7 @@ div.todo-row { cursor: default; }
     <nav class="tabbar" id="tabbar" aria-label="메뉴">
       <button type="button" class="tab on" onclick="window.scrollTo({top:0,behavior:'smooth'})"><i data-icon="house"></i>홈</button>
       <button type="button" class="tab" onclick="goTab('vocab')"><i data-icon="book-open"></i>단어</button>
-      <button type="button" class="tab" onclick="goTab('mywords')"><i data-icon="star"></i>내 단어</button>
+      <button type="button" class="tab" onclick="goTab('mywords')"><i data-icon="note-pencil"></i>내 단어</button>
       <button type="button" class="tab" onclick="toggleMore(true)"><i data-icon="dots-three"></i>더보기</button>
     </nav>
     <div class="sheet-bg" id="more-bg" onclick="toggleMore(false)"></div>
@@ -586,7 +586,7 @@ div.todo-row { cursor: default; }
       <div style="font-size:12px;color:var(--red);min-height:18px;margin-bottom:10px" id="pw-err"></div>
       <div class="row-gap8">
         <button class="btn btn-full" onclick="showHome()">취소</button>
-        <button class="btn btn-gold btn-full" onclick="doLogin()">입장 →</button>
+        <button class="btn btn-gold btn-full" onclick="doLogin()">입장</button>
       </div>
       <p style="font-size:11px;color:var(--txt3);margin-top:1rem">초기 비밀번호: 1234</p>
     </div>
@@ -628,7 +628,7 @@ div.todo-row { cursor: default; }
     </div>
     <div class="row-gap8">
       <button id="ob-skip-btn" class="btn btn-ghost btn-full" onclick="closeOnboarding()" style="font-size:12px">건너뛰기</button>
-      <button id="ob-next-btn" class="btn btn-gold btn-full" onclick="nextOnboardSlide()">다음 →</button>
+      <button id="ob-next-btn" class="btn btn-gold btn-full" onclick="nextOnboardSlide()">다음<i data-icon="caret-right" class="ico"></i></button>
     </div>
   </div>
 </div>
@@ -638,7 +638,7 @@ div.todo-row { cursor: default; }
   <div style="background:var(--sur);border-radius:20px;width:100%;max-width:340px;max-height:80vh;overflow-y:auto">
     <div style="display:flex;align-items:center;justify-content:space-between;padding:1rem 1.25rem .75rem;border-bottom:1px solid var(--bdr);position:sticky;top:0;background:var(--sur);z-index:1;border-radius:20px 20px 0 0">
       <div style="font-size:15px;font-weight:700" id="help-title">도움말</div>
-      <button onclick="document.getElementById('help-popup').style.display='none'" style="background:none;border:none;font-size:22px;color:var(--txt3);cursor:pointer;padding:0">×</button>
+      <button type="button" onclick="document.getElementById('help-popup').style.display='none'" class="icon-btn" aria-label="닫기" title="닫기"><i data-icon="x"></i></button>
     </div>
     <div id="help-content" style="padding:1rem 1.25rem 1.5rem"></div>
   </div>
@@ -649,7 +649,7 @@ div.todo-row { cursor: default; }
   <div style="background:var(--sur);border-radius:20px;width:100%;max-width:480px;margin:auto;overflow:hidden">
     <!-- 헤더 -->
     <div style="background:var(--gold-bg);padding:1.25rem 1.25rem .875rem;border-bottom:1px solid var(--bdr);position:relative">
-      <button onclick="document.getElementById('status-popup').style.display='none'" style="position:absolute;top:12px;right:12px;background:none;border:none;font-size:22px;color:var(--txt3);cursor:pointer">×</button>
+      <button type="button" onclick="document.getElementById('status-popup').style.display='none'" class="icon-btn" style="position:absolute;top:4px;right:4px" aria-label="닫기" title="닫기"><i data-icon="x"></i></button>
       <div style="display:flex;align-items:center;gap:12px">
         <div id="status-avatar" style="width:56px;height:56px;border-radius:50%;background:var(--sur2);display:flex;align-items:center;justify-content:center;font-size:28px;border:2px solid var(--gold-bdr)">🐱</div>
         <div>
@@ -693,7 +693,7 @@ div.todo-row { cursor: default; }
   <div style="background:var(--sur);border-radius:20px;width:100%;max-width:320px;padding:1.5rem">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem">
       <div class="u9535b">🔑 비밀번호 설정</div>
-      <button onclick="closePwSetting()" class="udb2ef">×</button>
+      <button onclick="closePwSetting()" class="udb2ef icon-btn" aria-label="닫기" title="닫기"><i data-icon="x"></i></button>
     </div>
     <div style="font-size:12px;color:var(--txt2);margin-bottom:1rem;line-height:1.6">
       비밀번호는 본인만 알 수 있어요. 잊으면 선생님이 초기화할 수 있어요.
@@ -768,7 +768,7 @@ div.todo-row { cursor: default; }
         <div style="font-size:16px;font-weight:700">🏆 배지 도감</div>
         <div id="badge-docs-count" class="muted-md"></div>
       </div>
-      <button onclick="closeBadgeDocs()" class="udb2ef">×</button>
+      <button onclick="closeBadgeDocs()" class="udb2ef icon-btn" aria-label="닫기" title="닫기"><i data-icon="x"></i></button>
     </div>
     <!-- 카테고리 탭 -->
     <div style="display:flex;gap:4px;margin-bottom:1rem;overflow-x:auto;padding-bottom:4px">
@@ -802,7 +802,7 @@ div.todo-row { cursor: default; }
   <div style="background:var(--sur);border-radius:20px 20px 0 0;padding:1.25rem;width:100%;max-width:480px">
     <div class="row-between mb-4">
       <div class="u9535b">프로필 편집</div>
-      <button onclick="closeProfileEdit()" class="udb2ef">×</button>
+      <button onclick="closeProfileEdit()" class="udb2ef icon-btn" aria-label="닫기" title="닫기"><i data-icon="x"></i></button>
     </div>
     <!-- 동물 선택 -->
     <div class="uc5544">프로필 아이콘</div>
@@ -832,7 +832,7 @@ div.todo-row { cursor: default; }
         <div class="u258ae">지난 주 학습 요약</div>
         <div style="font-size:17px;font-weight:700;color:var(--txt)">📊 주간 리포트</div>
       </div>
-      <button onclick="closeWeeklyReport()" style="background:none;border:none;color:var(--txt3);font-size:20px;cursor:pointer">×</button>
+      <button type="button" onclick="closeWeeklyReport()" class="icon-btn" aria-label="닫기" title="닫기"><i data-icon="x"></i></button>
     </div>
     <div id="weekly-report-content"></div>
     <button class="btn btn-gold btn-full mt-4" onclick="closeWeeklyReport()">이번 주도 화이팅! 💪</button>
@@ -2726,7 +2726,7 @@ var HELP_CONTENTS = {
       { icon:'🔀', title:'4지선다', body:'4개 보기 중 정답을 선택하는 가벼운 퀴즈. 헷갈리는 단어들로 보기가 구성돼요.' },
       { icon:'📝', title:'빈칸 채우기', body:'예문에서 단어가 빠진 자리를 채워요. 문맥으로 단어를 익히는 최고의 방법!' },
       { icon:'🔥', title:'취약단어 훈련', body:'틀린 단어만 모아서 집중 연습. 5회 연속 맞히면 졸업!' },
-      { icon:'📌', title:'북마크', body:'퀴즈 중 ☆ 버튼으로 단어 저장. 폴더에 분류해서 관리할 수 있어요.' },
+      { icon:'🔖', title:'북마크', body:'학습 중 책갈피 버튼으로 단어 저장. 폴더에 분류해서 관리할 수 있어요.' },
       { icon:'💡', title:'힌트', body:'15초 동안 답 못 하면 자동 힌트! 힌트 버튼을 눌러도 돼요.' },
       { icon:'🎴', title:'카드 연습', body:'카드 뒤집기 방식으로 빠르게 단어 훑어보기. Set1~Set5로 나뉘어요.' },
     ]
@@ -2823,9 +2823,9 @@ async function renderTodayHero() {
   if (!items.length) {
     var had = false; try { had = localStorage.getItem(hadKey) === '1'; } catch (e) {}
     if (had) {
-      sub.textContent = '모두 외웠어요 · 단어장에서 새로 ★ 표시해 보세요';
+      sub.textContent = '모두 외웠어요 · 단어장에서 새로 북마크해 보세요';
     } else {
-      sub.textContent = '단어 학습 중 ★를 누르면 여기서 매일 복습해요';
+      sub.textContent = '단어 학습 중 책갈피를 누르면 여기서 매일 복습해요';
     }
     if (num) num.textContent = '';
     btn.onclick = function(){ goTab('vocab'); };
@@ -3308,7 +3308,7 @@ async function openGoldShop() {
     var _hdr = document.createElement('div');
     _hdr.style.cssText = 'display:flex;justify-content:flex-end;padding:.75rem 1rem .25rem';
     var _x = document.createElement('button');
-    _x.textContent = '×'; _x.style.cssText = 'background:none;border:none;font-size:22px;color:var(--txt3);cursor:pointer';
+    _x.type = 'button'; _x.className = 'icon-btn'; _x.setAttribute('aria-label', '닫기'); _x.title = '닫기'; _x.innerHTML = Icon('x');
     _x.onclick = function(){ var p=document.getElementById('gold-shop-popup'); if(p) p.remove(); };
     _hdr.appendChild(_x);
     var _gc = document.createElement('div'); _gc.id = 'gold-shop-content';
@@ -3460,7 +3460,7 @@ function quickGoTeacher() {
     '<div id="quick-teacher-err" style="font-size:12px;color:var(--red);min-height:16px;margin-bottom:.5rem"></div>' +
     '<div style="display:flex;gap:8px;margin-top:.5rem">' +
       '<button class="btn btn-full" id="quick-teacher-cancel">취소</button>' +
-      '<button class="btn btn-gold btn-full" id="quick-teacher-ok">입장 →</button>' +
+      '<button class="btn btn-gold btn-full" id="quick-teacher-ok">입장</button>' +
     '</div>';
   var pw = document.createElement('input');
   pw.type = 'password'; pw.id = 'quick-teacher-pw'; pw.placeholder = '비밀번호';
@@ -3618,13 +3618,8 @@ function logout() {
 }
 
 function showToast(msg) { showToastGlobal(msg); }
-function showToastGlobal(msg) {
-  var el = document.createElement('div');
-  el.textContent = msg;
-  el.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.85);color:#fff;padding:.625rem 1.25rem;border-radius:99px;font-size:13px;z-index:99999;white-space:nowrap';
-  document.body.appendChild(el);
-  setTimeout(function(){ el.remove(); }, 3000);
-}
+// 알림은 공용 Utils.toast 하나로 (vocab·review와 같은 모양: 3초, 줄바꿈, 화면 폭 90% 안)
+function showToastGlobal(msg, opt) { Utils.toast(msg, opt); }
 
 // ── Teacher Login ──────────────────────────────
 function goTeacher() {
