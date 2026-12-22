@@ -637,7 +637,8 @@ async function lockedWeeksSuite() {
     await p.screenshot({ path: path.join(process.env.SHOT_DIR, 'home-' + tag + '.png'), fullPage: true });
   }
   await p.evaluate(() => document.querySelectorAll('#set-prog-list .sp-row')[1].click()); await p.waitForURL(/vocab\.html.*rec=wm-basic/); await p.waitForTimeout(500);
-  ok(/recWeek=1/.test(p.url()), '내 단어장 줄 누르면 그 단어장 주차 화면으로');
+  await p.waitForSelector('#wk-1.sel', { timeout: 8000 }).catch(() => {});
+  ok(/recWeek=1/.test(p.url()) && await p.isVisible('#week-grid #wk-1.sel'), '내 단어장 줄 누르면 그 단어장 주차 화면이 열리고 그 주차 선택');
   await p.goto(BASE + '/vocab.html?stu=stu_1&name=' + encodeURIComponent('가나다')); await p.waitForTimeout(1500);
   await p.evaluate(() => selectSet('core')); await p.waitForTimeout(1500);
   await p.click('#rb-week'); await p.waitForTimeout(500);

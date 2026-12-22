@@ -22,8 +22,6 @@
 .dday-row { align-items: center !important; gap: 8px !important; height: 44px; padding: 0 20px !important; margin-top: 1.25rem !important; }
 #dday-detail { font-size: 13px !important; font-weight: 500; color: var(--txt2) !important; }
 #dday-count { font-family: var(--font-body) !important; font-size: 20px !important; font-weight: 800 !important; letter-spacing: -.01em !important; }
-#dday-goal-wrap { margin-top: .75rem !important; }
-#dday-goal-select { width: auto !important; min-height: 40px !important; padding: 0 16px !important; border-radius: 99px !important; text-align: center; }
 body:has(#view-main[style*="block"]) .hero-mark,
 body:has(#view-main[style*="block"]) .hero-quote { display: none; }
 /* 로그인 후: 제목·명언·D-day 큰 영역 대신 맨 위 한 줄(.home-top). 인사말도 숨김 */
@@ -40,9 +38,11 @@ body:has(#view-main[style*="block"]) .hero, #greeting { display: none !important
 .todo-list:not(:has(.todo-row[style*="block"])) { display: none; }
 #srs-card[style*="block"]:has(+ .todo-list .todo-row[style*="block"]) { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 #srs-card[style*="block"] + .todo-list { border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
-#srs-card:not([style*="block"]) + .todo-list { border-top: 0; }
-.todo-row, .sp-row { width: 100%; background: none; border: 0; border-top: 1px solid var(--bdr); padding: 0; font: inherit; color: var(--txt); text-align: left; cursor: pointer; }
+.todo-row, .sp-row { width: 100%; background: none; border: 0; border-top: 1px solid var(--bdr); border-radius: 0; padding: 0; font: inherit; color: var(--txt); text-align: left; cursor: pointer; }
 div.todo-row { cursor: default; }
+/* 보이는 첫 줄에는 선을 긋지 않음(카드·위 카드 테두리와 겹쳐 두 줄이 됨) */
+.todo-row { border-top: 0; }
+.todo-row[style*="block"] ~ .todo-row { border-top: 1px solid var(--bdr); }
 .tr-in, .sp-row { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 0; }
 .todo-row:active .tr-in, .sp-row:active { opacity: .7; }
 .tr-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -122,10 +122,6 @@ div.todo-row { cursor: default; }
 #notice-banner { padding: 0 !important; border-radius: var(--r) !important; margin-bottom: 12px !important; }
 #notice-banner .callout-ico { background: var(--sur2); }
 #notice-banner .callout { padding: 12px 4px 12px 16px; }
-#review-alert { padding: 0 !important; border-radius: var(--r) !important; margin-bottom: 12px !important; }
-#review-alert .callout { padding: 12px 12px 12px 16px; }
-#review-alert .callout-ico { background: var(--amb-bg); }
-#review-alert .callout-title { color: var(--gold); }
 #weak-alert { padding: 0 !important; border-radius: var(--r) !important; margin-bottom: 12px !important; }
 #weak-alert .callout { padding: 12px 16px; }
 #weak-alert .callout-ico { background: var(--gold-bg); }

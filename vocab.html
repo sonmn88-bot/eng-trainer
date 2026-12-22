@@ -46,7 +46,7 @@
 .week-card-lock span { display: block; }
 .week-card.locked.next .week-card-lock { color: var(--gold); }
 /* 잠긴 주차는 다음 한 장 + 나머지 한 줄 (줄 전체 폭) */
-.week-card.lk-next, .week-card.lk-rest { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; text-align: left; min-height: 56px; padding: 10px 16px; }
+.week-card.lk-next, .week-card.lk-rest { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; text-align: left; min-height: 56px; padding: 10px 16px !important; }
 .week-card.lk-next { border-style: solid; }
 .week-card.lk-next .week-card-num { flex-shrink: 0; }
 .week-card.lk-next .week-card-lock { flex: 1; margin: 0; font-size: 12px; }
@@ -2264,16 +2264,7 @@ function togglePinSet(setId) {
     showToast('📌 상단에 고정됨');
   }
   localStorage.setItem('pinned_sets_' + STU_ID, JSON.stringify(pinnedSets));
-  initLibrary().then(function() {
-  if (REC_SET) {
-    setTimeout(function() {
-      selectSet(REC_SET).then(function() {
-        // 주차 버튼도 선택 상태로 보여주고 해당 주차 선택
-        if (REC_WEEK > 0) setTimeout(function() { selectRange('week'); selectWeek(REC_WEEK); }, 400);
-      });
-    }, 300);
-  }
-}); // 다시 렌더
+  initLibrary(); // 다시 렌더
 }
 
 function showVocabHelp() {
@@ -4107,7 +4098,15 @@ async function requestAIFeedback() {
     btn.disabled = false;
   }
 }
-initLibrary().then(function(){ if (params.get('go') === 'mywords') { selectSet('personal').then(function(){ setTimeout(function(){ selectRange('mywords'); }, 200); }); } });
+initLibrary().then(function(){
+  if (params.get('go') === 'mywords') { selectSet('personal').then(function(){ setTimeout(function(){ selectRange('mywords'); }, 200); }); }
+  // 홈의 '내 단어장'·'이번 주 시험 범위'·'선생님 추천' 링크: 그 단어장의 주차 화면을 바로 염
+  else if (REC_SET) {
+    selectSet(REC_SET).then(function(){
+      if (REC_WEEK > 0) setTimeout(function(){ selectRange('week'); if (window._weekWords && window._weekWords[REC_WEEK]) selectWeek(REC_WEEK); }, 400);
+    });
+  }
+});
 
 // URL에 ?mode=review 있으면 바로 해당 단어들로 퀴즈 시작
 (async function() {

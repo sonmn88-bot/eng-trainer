@@ -3914,7 +3914,8 @@ async function renderGateOverview(arr) {
     }).join('') + '</tr>';
   }).join('');
   box.innerHTML = '<table><thead>' + head + '</thead><tbody>' + rows + '</tbody></table>' +
-    '<div class="gov-legend"><span><i class="gov-dot up"></i>2주차 이상</span><span><i class="gov-dot none"></i>아직 안 열어 봄</span><span><i class="gov-dot alert"></i>연속 불합격</span></div>';
+    '<div class="gov-legend"><span><i class="gov-dot up"></i>2주차 이상</span><span><i class="gov-dot none"></i>아직 안 열어 봄</span><span><i class="gov-dot alert"></i>연속 불합격</span><span class="gov-more" hidden>옆으로 밀면 더 보여요 →</span></div>';
+  box.querySelector('.gov-more').hidden = box.scrollWidth <= box.clientWidth;
 }
 async function gateOpenFrom(sid, setId) {
   gateSet = setId;
