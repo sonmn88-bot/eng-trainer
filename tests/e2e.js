@@ -727,6 +727,23 @@ async function gateTeacherSuite() {
     return r.fulfill({ status: 404, headers: H, body: '{}' });
   });
   ok(await teacherToDashboard(t, 'tpw1234'), '선생님 화면');
+  // 학생 목록 아래 학생 × 단어장 진도 표
+  await t.waitForTimeout(2000);
+  const ov = await t.evaluate(() => ({
+    head: [...document.querySelectorAll('#gate-ov thead th')].map((th) => th.innerText.trim()),
+    rows: [...document.querySelectorAll('#gate-ov tbody tr')].map((tr) => ({ name: tr.querySelector('th').innerText.trim(), cells: [...tr.querySelectorAll('td')].map((td) => ({ t: td.innerText.replace(/\s+/g, ''), c: td.className })) })),
+  }));
+  const ovA = ov.rows.find((r) => r.name === '가나다'), ovB = ov.rows.find((r) => r.name === '라마바');
+  ok(ov.head.length === 9 && ov.rows.length === 3 && ovA && ovA.cells.length === 8 && ovA.cells[0].t === '2/12' && ovA.cells[0].c === 'up' &&
+    /^3\/30!$/.test(ovA.cells[1].t) && ovA.cells[1].c === 'alert' && ovA.cells[7].t === '1/8' && ovA.cells[7].c === 'none' && ovB.cells.every((c) => c.c === 'none'),
+    '학생별 단어장 진도 표 ' + JSON.stringify(ov));
+  if (process.env.SHOT_DIR) for (const [tag, w] of [['phone', 390], ['ipad', 820]]) {
+    await t.setViewportSize({ width: w, height: 900 }); await t.waitForTimeout(300);
+    await t.locator('#gate-ov-card').screenshot({ path: path.join(process.env.SHOT_DIR, 'gate-overview-' + tag + '.png') });
+  }
+  await t.evaluate(() => document.querySelectorAll('#gate-ov tbody tr')[0].querySelectorAll('td .gov-cell')[1].click()); await t.waitForTimeout(2500);
+  ok(/WM 고등 Basic 3주차까지 열림/.test(await t.evaluate(() => document.getElementById('gate-info').innerText)), '표 칸 누르면 그 학생·단어장 조정 화면');
+  await t.evaluate(() => gatePick('core'));
   await t.evaluate(() => showStuDetail('stu_1')); await t.waitForTimeout(2500);
   let rows = await t.evaluate(() => [...document.querySelectorAll('#gate-sets .gate-set')].map((b) => ({ t: b.innerText.replace(/\s+/g, ' ').trim(), on: b.classList.contains('on') })));
   ok(rows.length === 8 && rows.find((r) => /수능 핵심 필수/.test(r.t)).on && rows.some((r) => /수능 핵심 필수 2 \/ 12주/.test(r.t)) && rows.some((r) => /WM 고등 Basic 3 \/ 30주/.test(r.t)) && rows.some((r) => /EBS 중학 실력 1 \/ 8주/.test(r.t)),
@@ -736,6 +753,7 @@ async function gateTeacherSuite() {
   await t.evaluate(() => gateMove(1)); await t.waitForTimeout(1500);
   ok(posts.length === 1 && posts[0].set === 'wm-basic' && posts[0].unlocked === 4 && posts[0].sid === 'stu_1', '고른 단어장만 다음 주차 열기 ' + JSON.stringify(posts));
   ok(/WM 고등 Basic 4 \/ 30주/.test(await t.evaluate(() => document.getElementById('gate-sets').innerText.replace(/\s+/g, ' '))) && AT.core === 2, '열고 나면 목록 갱신, 다른 단어장 진도 그대로');
+  ok(await t.evaluate(() => document.querySelectorAll('#gate-ov tbody tr')[0].querySelectorAll('td')[1].innerText.replace(/\s+/g, '').startsWith('4/30')), '열고 나면 진도 표도 갱신');
   if (process.env.SHOT_DIR) for (const [tag, w] of [['phone', 390], ['ipad', 820]]) { // 배치 확인용 캡처 (선택)
     await t.setViewportSize({ width: w, height: 900 }); await t.waitForTimeout(400);
     await t.locator('#gate-box').screenshot({ path: SHOT_DIR_JOIN(tag) });

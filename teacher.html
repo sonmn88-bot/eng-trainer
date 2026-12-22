@@ -195,6 +195,13 @@ details[open] > .t-summary::after { transform: rotate(-135deg); margin-bottom: -
     <div id="stu-list"><div class="empty">학생이 없습니다</div></div>
   </div>
 
+  <!-- 단어장 진도 한눈에 (단어 잠금 서버가 켜졌을 때만) -->
+  <div class="card card-sm" id="gate-ov-card" style="display:none">
+    <div class="list-head"><p class="sec-title m-0">단어장 진도</p>
+      <span class="list-head-r">열린 주차 / 전체 · 칸을 누르면 조정</span></div>
+    <div id="gate-ov" class="gate-ov"><div class="empty py-2">불러오는 중…</div></div>
+  </div>
+
   <div class="card card-sm">
     <details open>
       <summary class="t-summary">모의시험 결과</summary>
@@ -1221,6 +1228,7 @@ function renderStudents() {
   loadStuLevelBadges(arr);
   loadStuCollectionBadges(arr);
   loadMockOverview(arr);
+  renderGateOverview(arr).catch(function(e){ DB.logError('단어장 진도 현황', e); });
 }
 
 // ── 분석 차트 ──────────────────────────────────────
@@ -3878,6 +3886,42 @@ function gateDraw(stuId) {
   document.getElementById('gate-maxwrong').value = g && g.maxWrong != null ? g.maxWrong : '';
   document.getElementById('gate-cumpass').value = g && g.cumPass != null ? g.cumPass : '';
 }
+// 학생 목록 아래 표: 학생 × 잠금 단어장, 칸 = 열린 주차 / 전체. 칸을 누르면 그 학생·단어장 조정 화면으로
+var GATE_SHORT = { core: '수능 핵심', 'wm-basic': 'WM 기본', 'wm-hyper': 'WM Hyper', 'wm-suneung': 'WM 수능', 'wm-edu': '교육부', 'ebs-intro': 'EBS 입문', 'ebs-basic': 'EBS 기본', 'ebs-adv': 'EBS 실력' };
+async function renderGateOverview(arr) {
+  var card = document.getElementById('gate-ov-card');
+  if (!card) return;
+  if (!window.Words || !Words.enabled() || !arr.length) { card.style.display = 'none'; return; }
+  card.style.display = 'block';
+  var sets = gateSetList();
+  var res = await Promise.all(sets.map(function(c){ return Words.adminGates(c.id).catch(function(){ return null; }); }));
+  sets.forEach(function(c, i){ if (res[i]) gateAll[c.id] = res[i]; });
+  var box = document.getElementById('gate-ov');
+  if (!res.some(Boolean)) { box.innerHTML = '<div class="empty py-2">진도를 불러오지 못했어요</div>'; return; }
+  var head = '<tr><th scope="col">학생</th>' + sets.map(function(c){
+    return '<th scope="col" title="' + escHtml(c.name) + '">' + escHtml(GATE_SHORT[c.id] || c.name) + '</th>';
+  }).join('') + '</tr>';
+  var rows = arr.map(function(s) {
+    return '<tr><th scope="row">' + escHtml(s.name) + '</th>' + sets.map(function(c, i){
+      var d = res[i], tot = d ? d.weeks : (c.weeks || '?');
+      if (!d) return '<td class="none"><span class="gov-cell">?</span></td>';
+      var g = (d.gates || []).find(function(x){ return x.sid === s.id; });
+      var wk = g ? g.week : 1;
+      var cls = !g ? 'none' : g.alert ? 'alert' : g.stage === 'complete' ? 'done' : wk > 1 ? 'up' : '';
+      var tip = escHtml(s.name + ' · ' + c.name + ' · ' + (g ? wk + '주차까지 열림 · ' + (GATE_STAGE[g.stage] || g.stage) + (g.alert ? ' · ' + g.fails + '번 연속 불합격' : '') : '아직 안 열어 봄'));
+      return '<td class="' + cls + '"><button type="button" class="gov-cell" title="' + tip + '" aria-label="' + tip + '" onclick="gateOpenFrom(\'' + escHtml(s.id) + '\',\'' + c.id + '\')">' +
+        '<b>' + wk + '</b><small>/' + tot + '</small>' + (g && g.alert ? '<i>!</i>' : '') + '</button></td>';
+    }).join('') + '</tr>';
+  }).join('');
+  box.innerHTML = '<table><thead>' + head + '</thead><tbody>' + rows + '</tbody></table>' +
+    '<div class="gov-legend"><span><i class="gov-dot up"></i>2주차 이상</span><span><i class="gov-dot none"></i>아직 안 열어 봄</span><span><i class="gov-dot alert"></i>연속 불합격</span></div>';
+}
+async function gateOpenFrom(sid, setId) {
+  gateSet = setId;
+  await showStuDetail(sid);
+  var b = document.getElementById('gate-box');
+  if (b) setTimeout(function(){ b.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
+}
 async function gateMove(d) {
   if (!selectedStuId || !gateCache) return;
   var g = (gateCache.gates || []).find(function(x){ return x.sid === selectedStuId; });
@@ -3889,6 +3933,7 @@ async function gateMove(d) {
   try { await Words.adminGate({ sid: selectedStuId, set: gateSet, unlocked: to, clearFails: d > 0 }); msg.textContent = '✓ ' + to + '주차로 바꿨어요'; }
   catch(e) { msg.textContent = '바꾸지 못했어요: ' + e.message; }
   renderGatePanel(selectedStuId).catch(function(){});
+  renderGateOverview(Object.values(students).filter(function(x){ return x && x.name; })).catch(function(){});
 }
 async function gateSaveRule() {
   if (!selectedStuId) return;
@@ -3898,6 +3943,7 @@ async function gateSaveRule() {
     msg.textContent = '✓ 이 학생 기준을 저장했어요 (빈칸은 기본값)';
   } catch(e) { msg.textContent = '저장하지 못했어요: ' + e.message; }
   renderGatePanel(selectedStuId).catch(function(){});
+  renderGateOverview(Object.values(students).filter(function(x){ return x && x.name; })).catch(function(){});
 }
 
 // ── 학생 관리 (roster) ─────────────────────────────
