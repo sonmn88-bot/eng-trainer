@@ -29,8 +29,17 @@
     if (tok) h.Authorization = 'Bearer ' + tok;
     return h;
   }
-  async function call(method, path, body) {
-    var r = await fetch(API + path, { method: method, headers: await headers(!!body), body: body ? JSON.stringify(body) : undefined });
+  async function call(method, path, body, ms) {
+    // ms: 그 시간 안에 답이 없으면 끊고 오류(err.timeout) — 단어장 불러오기가 끝없이 도는 것 방지
+    var ctl = (ms && typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var tm = ctl ? setTimeout(function () { ctl.abort(); }, ms) : null;
+    var r;
+    try {
+      r = await fetch(API + path, { method: method, headers: await headers(!!body), body: body ? JSON.stringify(body) : undefined, signal: ctl ? ctl.signal : undefined });
+    } catch (e) {
+      if (e && e.name === 'AbortError') { var te = new Error('timeout'); te.timeout = true; throw te; }
+      throw e;
+    } finally { if (tm) clearTimeout(tm); }
     var j = null; try { j = await r.json(); } catch (e) {}
     if (!r.ok) { var err = new Error((j && j.error) || ('HTTP ' + r.status)); err.status = r.status; err.data = j; throw err; }
     return j;
@@ -48,7 +57,7 @@
       if (loading[setId]) return loading[setId];
       loading[setId] = (async function () {
         if (API && (LOCKED[setId] || SERVER[setId])) {
-          var j = await call('GET', '/words?set=' + encodeURIComponent(setId));
+          var j = await call('GET', '/words?set=' + encodeURIComponent(setId), null, 15000);
           info[setId] = { upTo: j.upTo, weeks: j.weeks };
           window[cfg.varName] = j.words;
         } else {
