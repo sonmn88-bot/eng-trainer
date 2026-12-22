@@ -28,7 +28,7 @@ body:has(#view-main[style*="block"]) .hero-mark,
 body:has(#view-main[style*="block"]) .hero-quote { display: none; }
 /* 로그인 후: 제목·명언·D-day 큰 영역 대신 맨 위 한 줄(.home-top). 인사말도 숨김 */
 body:has(#view-main[style*="block"]) .hero, #greeting { display: none !important; }
-.home-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; margin: 0 52px 12px 0; }
+.home-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; margin: 0 52px 12px 0; }
 .ht-left, .ht-right { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .ht-dday { font-family: var(--font-mono); font-size: 20px; font-weight: 800; color: var(--gold); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ht-dday:empty { display: none; }
@@ -392,9 +392,9 @@ div.todo-row { cursor: default; }
         <div id="dday-goal-wrap" style="display:none">
           <select id="dday-goal-select" aria-label="목표 등급" onchange="saveDdayGoal()">
             <option value="">목표 등급</option>
-            <option value="1">1등급 (90점+)</option>
-            <option value="2">2등급 (80점+)</option>
-            <option value="3">3등급 (70점+)</option>
+            <option value="1">목표 1등급</option>
+            <option value="2">목표 2등급</option>
+            <option value="3">목표 3등급</option>
           </select>
         </div>
       </div>
