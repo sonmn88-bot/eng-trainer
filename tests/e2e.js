@@ -831,6 +831,129 @@ async function rosterSuite() {
   ok(!t._errs.length, '선생님 화면 오류 없음 ' + t._errs.join('|'));
 }
 
+// UI 다듬기 (2026-12-22): 채점 한 번만·카드 넘김·북마크 즉시 표시·단어장 불러오기 실패·해금 시험 제출 실패
+async function uiPolishSuite() {
+  console.log('\n## UI 다듬기 (채점·카드·북마크·불러오기·해금 시험)');
+  const p = await studentVocab({ settings: { appName: 'T' }, students: { stu_1: { id: 'stu_1', name: '가나다', password: 'abcd' } } });
+  await p.goto(BASE + '/vocab.html?stu=stu_1&name=x'); await p.waitForTimeout(2000);
+  // 1) 타이핑 퀴즈: 채점 뒤 Enter는 다시 채점하지 않고 다음 문제로
+  await p.evaluate(() => {
+    currentMode = 'quiz'; Object.assign(quiz, { words: [['alpha', '첫째'], ['beta', '둘째'], ['gamma', '셋째']], idx: 0, correct: 0, wrong: 0, results: [], history: [], weakStreakMap: {}, wrongCountMap: {} });
+    showView('quiz'); renderQuiz();
+  });
+  await p.fill('#quiz-ans', '첫째'); await p.press('#quiz-ans', 'Enter'); await p.waitForTimeout(300);
+  const q1 = await p.evaluate(() => ({ c: quiz.correct, n: quiz.results.length, ro: document.getElementById('quiz-ans').readOnly, idx: quiz.idx }));
+  await p.evaluate(() => submitAns()); await p.waitForTimeout(200); // 확인 버튼을 한 번 더 눌러도
+  await p.press('#quiz-ans', 'Enter'); await p.waitForTimeout(300);
+  const q2 = await p.evaluate(() => ({ c: quiz.correct, n: quiz.results.length, ro: document.getElementById('quiz-ans').readOnly, idx: quiz.idx, v: document.getElementById('quiz-ans').value }));
+  ok(q1.c === 1 && q1.n === 1 && q1.ro && q1.idx === 0, '타이핑 퀴즈 채점 뒤 입력칸 잠김 ' + JSON.stringify(q1));
+  ok(q2.c === 1 && q2.n === 1 && q2.idx === 1 && !q2.ro && q2.v === '', '채점 뒤 Enter = 다음 문제 (두 번 채점 안 됨) ' + JSON.stringify(q2));
+  // 빈칸 채우기도 같음
+  await p.evaluate(() => {
+    window.EXAMPLES = window.EXAMPLES || {}; EXAMPLES.alpha = { en: 'The alpha test.', ko: '알파 시험.' }; EXAMPLES.beta = { en: 'A beta day.', ko: '베타 날.' };
+    Object.assign(blank, { words: [['alpha', '첫째'], ['beta', '둘째']], idx: 0, correct: 0, wrong: 0, results: [] });
+    showView('blank'); renderBlank();
+  });
+  await p.fill('#blank-ans', 'alpha'); await p.press('#blank-ans', 'Enter'); await p.waitForTimeout(300);
+  await p.evaluate(() => submitBlank()); await p.waitForTimeout(200);
+  await p.press('#blank-ans', 'Enter'); await p.waitForTimeout(300);
+  const b1 = await p.evaluate(() => ({ c: blank.correct, n: blank.results.length, idx: blank.idx, ro: document.getElementById('blank-ans').readOnly }));
+  ok(b1.c === 1 && b1.n === 1 && b1.idx === 1 && !b1.ro, '빈칸 채우기도 한 번만 채점 + Enter로 다음 ' + JSON.stringify(b1));
+  // 2) 플래시카드: 뒤집은 채로 다음 카드 → 앞면으로 바로 돌아옴(다음 단어 뜻이 안 보임), 평가 버튼 숨김, 뒤집기 0.25초
+  await p.evaluate(() => { flash.words = [['alpha', '첫째'], ['beta', '둘째'], ['gamma', '셋째']]; flash.idx = 0; showView('flash'); renderFlash(); });
+  await p.waitForTimeout(400);
+  await p.evaluate(() => flipCard()); await p.waitForTimeout(400);
+  const f0 = await p.evaluate(() => ({ ev: getComputedStyle(document.getElementById('self-eval-row')).display, dur: getComputedStyle(document.getElementById('fc-inner')).transitionDuration }));
+  const f1 = await p.evaluate(() => new Promise((res) => { flashNext(); requestAnimationFrame(() => {
+    const inner = document.getElementById('fc-inner'), t = getComputedStyle(inner).transform;
+    res({ flipped: inner.classList.contains('flipped'), t, ev: getComputedStyle(document.getElementById('self-eval-row')).display, ko: document.getElementById('fc-ko').textContent }); }); }));
+  ok(f0.ev === 'flex' && f0.dur === '0.25s', '뒤집으면 평가 버튼 보임 + 뒤집기 0.25초 ' + JSON.stringify(f0));
+  ok(!f1.flipped && (f1.t === 'none' || /^matrix\(1, 0, 0, 1, 0, 0\)$/.test(f1.t) || /^matrix3d\(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1\)$/.test(f1.t)) && f1.ev === 'none' && f1.ko === '둘째',
+    '다음 카드는 돌아가는 애니메이션 없이 바로 앞면 + 평가 버튼 숨김 ' + JSON.stringify(f1));
+  // 3) 북마크: 누르자마자 모양 바뀜, 폴더 창 자동으로 안 뜸, 알림에 '폴더에 넣기', 저장 중 두 번 탭 무시, 실패하면 되돌림
+  await p.evaluate(() => ensureBookmarks());
+  const bm1 = await p.evaluate(() => { document.getElementById('flash-bm-btn').click(); return document.getElementById('flash-bm-btn').getAttribute('aria-pressed'); });
+  await p.waitForTimeout(1500);
+  const bmDb = Object.values((await getJ('bookmarks/stu_1')) || {}).map((x) => x.word);
+  const bm2 = await p.evaluate(() => ({ fp: getComputedStyle(document.getElementById('folder-picker')).display, toast: document.getElementById('app-toast').innerText, role: document.getElementById('app-toast').getAttribute('role') }));
+  ok(bm1 === 'true' && bmDb.includes('beta'), '북마크 누르자마자 켜짐 표시 + 저장 (' + bmDb.join(',') + ')');
+  ok(bm2.fp === 'none' && /북마크했어요/.test(bm2.toast) && /폴더에 넣기/.test(bm2.toast) && bm2.role === 'status', '폴더 창 자동으로 안 뜨고 알림에 "폴더에 넣기" ' + JSON.stringify(bm2));
+  await p.evaluate(() => { const b = document.getElementById('flash-bm-btn'); b.click(); b.click(); b.click(); });
+  await p.waitForTimeout(1500);
+  const bm3 = await p.evaluate(() => ({ on: isBookmarked('beta'), pr: document.getElementById('flash-bm-btn').getAttribute('aria-pressed'), toast: document.getElementById('app-toast').innerText }));
+  const bmDb2 = Object.values((await getJ('bookmarks/stu_1')) || {}).map((x) => x.word);
+  ok(!bm3.on && bm3.pr === 'false' && !bmDb2.includes('beta') && /북마크를 뺐어요/.test(bm3.toast) && /되돌리기/.test(bm3.toast), '저장 중 여러 번 탭 = 한 번만 (해제) + "되돌리기" ' + JSON.stringify(bm3));
+  await p.evaluate(() => document.querySelector('#app-toast .app-toast-act').click()); await p.waitForTimeout(1500);
+  ok(Object.values((await getJ('bookmarks/stu_1')) || {}).some((x) => x.word === 'beta'), '"되돌리기"로 다시 북마크');
+  const bm4 = await p.evaluate(async () => {
+    const orig = DB.unbookmarkEverywhere; DB.unbookmarkEverywhere = () => Promise.reject(new Error('offline'));
+    const b = document.getElementById('flash-bm-btn'); b.click(); const mid = b.getAttribute('aria-pressed');
+    await new Promise((r) => setTimeout(r, 800)); DB.unbookmarkEverywhere = orig;
+    return { mid, end: b.getAttribute('aria-pressed'), toast: document.getElementById('app-toast').innerText };
+  });
+  ok(bm4.mid === 'false' && bm4.end === 'true' && /빼지 못했어요/.test(bm4.toast), '저장 실패하면 원래 모양으로 되돌리고 알림 ' + JSON.stringify(bm4));
+  // 7) 그만두기·이어하기는 브라우저 확인창 대신 화면 안
+  let dialogs = 0; p.on('dialog', () => dialogs++);
+  await p.evaluate(() => { showView('quiz'); renderQuiz(); askQuitQuiz(); }); await p.waitForTimeout(300);
+  ok(await p.isVisible('#ask-sheet') && /그만할까요/.test(await p.textContent('#ask-sheet')) && dialogs === 0, '퀴즈 그만두기 = 화면 안 확인 시트');
+  await p.click('#ask-sheet .ask-no'); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => document.getElementById('view-quiz').style.display === 'block'), '"계속 풀기"면 퀴즈 그대로');
+  ok(await p.evaluate(() => getComputedStyle(document.getElementById('vocab-teacher-btn')).display === 'none'), '학생에게는 선생님 모드 아이콘 숨김');
+  ok(!p._errs.length, 'UI 다듬기(학습 화면) 오류 없음 ' + p._errs.join('|'));
+
+  // 5) 단어장 불러오기 실패: 화면을 막는 로딩이 남지 않고, 안내 + 다시 시도
+  const H = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' };
+  const words = []; for (let i = 0; i < 20; i++) words.push(['w' + i, '뜻' + i, 'Day 1']);
+  let failWords = true, submits = [], failSubmit = true, failStart = true;
+  const g = await page();
+  await g.context().addInitScript(() => { window.WORDS_API_OVERRIDE = 'https://words.test'; });
+  await g.route(/^https:\/\/words\.test\//, (r) => {
+    if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: H });
+    const u = new URL(r.request().url());
+    if (u.pathname === '/words') return failWords ? r.fulfill({ status: 500, headers: H, contentType: 'application/json', body: '{"error":"x"}' })
+      : r.fulfill({ contentType: 'application/json', headers: H, body: JSON.stringify({ set: 'core', upTo: 1, weeks: 12, words }) });
+    if (u.pathname === '/state') return r.fulfill({ contentType: 'application/json', headers: H, body: JSON.stringify({ set: 'core', week: 1, weeks: 12, stage: 'full', pending: 0, fullN: 2, maxWrong: 1, cumPass: 45, cumN: 50, secPerQ: 9, fails: 0, wait: null }) });
+    if (u.pathname === '/start') {
+      if (failStart) { failStart = false; return r.fulfill({ status: 500, headers: H, contentType: 'application/json', body: '{"error":"x"}' }); }
+      return r.fulfill({ contentType: 'application/json', headers: H, body: JSON.stringify({ id: 't1', kind: 'full', week: 1, secPerQ: 9, items: [0, 1].map((i) => ({ i, en: 'word' + i, opts: ['가', '나', '다', '라'] })) }) });
+    }
+    if (u.pathname === '/submit') {
+      submits.push(JSON.parse(r.request().postData() || '{}'));
+      if (failSubmit) { failSubmit = false; return r.abort(); }
+      return r.fulfill({ contentType: 'application/json', headers: H, body: JSON.stringify({ kind: 'full', week: 1, total: 2, correct: 1, passed: true, late: false, unlocked: false, nowWeek: 1, stage: 'wrong', pending: 1, wrong: [['word1', '나']] }) });
+    }
+    return r.fulfill({ status: 404, headers: H, body: '{}' });
+  });
+  ok(await studentLogin(g, '가나다', 'abcd'), '학생 입장 (단어 서버 가짜)');
+  await g.goto(BASE + '/vocab.html?stu=stu_1&name=' + encodeURIComponent('가나다')); await g.waitForTimeout(1500);
+  await g.evaluate(() => selectSet('core')); await g.waitForTimeout(1500);
+  const l1 = await g.evaluate(() => ({ load: getComputedStyle(document.getElementById('vocab-loading')).display, err: getComputedStyle(document.getElementById('set-load-err')).display,
+    t: document.getElementById('set-load-err').innerText, range: getComputedStyle(document.getElementById('rb-all').closest('.card')).display }));
+  ok(l1.load === 'none' && l1.err === 'block' && /불러오지 못했어요/.test(l1.t) && /다시 시도/.test(l1.t) && l1.range === 'none', '단어장 불러오기 실패 → 로딩 사라지고 안내 + 다시 시도 ' + JSON.stringify(l1));
+  failWords = false;
+  await g.click('#set-load-retry'); await g.waitForTimeout(1500);
+  ok(await g.evaluate(() => allWords.length === 20 && getComputedStyle(document.getElementById('set-load-err')).display === 'none' && !document.getElementById('view-set').classList.contains('load-failed')), '"다시 시도"로 단어장 열림');
+
+  // 6) 해금 시험: 시작 실패는 화면 안 안내, 빠른 두 번 탭 무시, 제출 실패해도 답 유지 + 다시 제출
+  let gd = 0; g.on('dialog', () => gd++);
+  await g.goto(BASE + '/gate.html?stu=stu_1&name=' + encodeURIComponent('가나다') + '&set=core'); await g.waitForTimeout(2000);
+  await g.evaluate(() => begin()); await g.waitForTimeout(800);
+  ok(gd === 0 && /시작하지 못했어요/.test(await g.textContent('#rv-card')), '시험 시작 실패 = 팝업 대신 화면 안 안내');
+  const d1 = await g.evaluate(async () => { await begin(); const bs = document.querySelectorAll('#rv-card .rv-opt'); pick(2, bs[2]); return G.idx; }); // 방금 나온 문제: 무시
+  await g.waitForTimeout(350);
+  const d2 = await g.evaluate(() => new Promise((res) => { const bs = document.querySelectorAll('#rv-card .rv-opt'); pick(0, bs[0]); const chosen = bs[0].classList.contains('chosen'); pick(1, bs[1]);
+    setTimeout(() => res({ chosen, idx: G.idx, a0: G.answers[0] }), 200); }));
+  ok(d1 === 0 && d2.chosen && d2.idx === 1 && d2.a0 === 0, '새 문제 0.25초 동안 탭 무시 + 고른 보기 표시 + 두 번 탭은 한 번만 ' + JSON.stringify({ d1, d2 }));
+  await g.waitForTimeout(350);
+  await g.evaluate(() => { const bs = document.querySelectorAll('#rv-card .rv-opt'); pick(3, bs[3]); }); await g.waitForTimeout(1500);
+  const s1 = await g.evaluate(() => ({ t: document.getElementById('rv-card').innerText, btn: !!document.getElementById('gt-resubmit'), pend: JSON.parse(sessionStorage.getItem(PEND_KEY) || 'null') }));
+  ok(/제출하지 못했어요/.test(s1.t) && s1.btn && s1.pend && s1.pend.id === 't1' && s1.pend.answers.join() === '0,3', '제출 실패 → 답 보관 + "다시 제출" ' + JSON.stringify(s1.pend));
+  await g.click('#gt-resubmit'); await g.waitForTimeout(1500);
+  const s2 = await g.evaluate(() => ({ step: document.getElementById('rv-step').textContent, pend: sessionStorage.getItem(PEND_KEY) }));
+  ok(s2.step === '결과' && s2.pend === null && submits.length === 2 && submits[1].id === 't1' && submits[1].answers.join() === '0,3', '"다시 제출"로 같은 답 제출 → 결과 ' + JSON.stringify({ s2, n: submits.length }));
+  ok(!g._errs.length, 'UI 다듬기(불러오기·해금 시험) 오류 없음 ' + g._errs.join('|'));
+}
+
 (async () => {
   if (!SDK || !fs.existsSync(path.join(SDK, 'firebase-app.js'))) { console.error('FIREBASE_SDK_DIR 없음 (tests/run.sh로 실행하세요)'); process.exit(2); }
   browser = await chromium.launch();
@@ -848,6 +971,7 @@ async function rosterSuite() {
     await rosterSuite();
     await lockedWeeksSuite();
     await gateTeacherSuite();
+    await uiPolishSuite();
   } catch (e) {
     fail++; console.log('FAIL 실행 중 오류: ' + (e && e.stack || e));
   }
