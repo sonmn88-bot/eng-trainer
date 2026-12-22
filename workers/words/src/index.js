@@ -4,6 +4,7 @@
 //   GET  /words?set=wm-basic      다른 단어장도 같은 방식(GATED). 주차 = 단어장 원래 Day. 학생·단어장마다 진도 따로
 //                                  GATED에 없는 세트는 set_rows에서 로그인한 사람에게 전부
 //   GET  /data?name=examples      예문·연상법·혼동 단어쌍 (로그인 필요)
+//   GET  /progress                (학생) 단어장별 열린 주차·단계 — 기록 있는 단어장만, 새 기록은 안 만듦 (홈 '내 단어장')
 //   GET  /state?set=core          지금 주차·단계·다시 볼 수 있는 시각·이번 주차 최근 점수(fullLast·cumLast)
 //   POST /start {set, kind}        시험지(정답 없이). kind = full(이번 주 전체) | wrong(틀린 것만) | cum(누적 복습)
 //   POST /submit {id, answers}     서버 채점 → 결과·다음 단계
@@ -50,6 +51,7 @@ export default {
       if (!who) return out(json({ error: 'login' }, 401));
       if (route('GET', '/data')) return out(await getData(env, url.searchParams.get('name')));
       if (route('GET', '/state')) return out(await getState(env, who, set));
+      if (route('GET', '/progress')) return out(await getProgress(env, who));
       if (route('POST', '/start')) return out(await start(env, who, await body(req)));
       if (route('POST', '/submit')) return out(await submit(env, who, await body(req)));
       if (p.startsWith('/admin/')) {
@@ -193,6 +195,17 @@ async function getState(env, who, set) {
   });
 }
 // 이번 주차에서 가장 최근 본 시험 점수 (잠긴 주차 팝업의 진행 상황용)
+// 학생 홈 '내 단어장': 시작한 단어장(gate 기록 있음)만. 기록을 새로 만들지 않아 선생님 표의 '안 열어 봄'이 그대로 남음
+async function getProgress(env, who) {
+  if (!who.sid) return json({ sets: [] });
+  const { results: tops } = await env.DB.prepare('SELECT set_id, MAX(week) AS w FROM words GROUP BY set_id').all();
+  const top = {}; (tops || []).forEach((r) => { top[r.set_id] = r.w || 1; });
+  const { results: gates } = await env.DB.prepare('SELECT * FROM gate WHERE sid = ?').bind(who.sid).all();
+  return json({ sets: (gates || []).filter((g) => GATED.has(g.set_id)).map((g) => {
+    const t = top[g.set_id] || 1;
+    return { set: g.set_id, week: g.unlocked, weeks: t, stage: stageOf(g, t), pending: pendingOf(g).length };
+  }) });
+}
 async function lastScore(env, sid, set, kind, week) {
   const r = await env.DB.prepare('SELECT correct, total, passed FROM attempt WHERE sid = ? AND set_id = ? AND kind = ? AND week = ? ORDER BY at DESC, id DESC LIMIT 1').bind(sid, set, kind, week).first();
   return r ? { correct: r.correct, total: r.total, passed: !!r.passed } : null;

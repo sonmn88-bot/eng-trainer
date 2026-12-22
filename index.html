@@ -26,7 +26,44 @@
 #dday-goal-select { width: auto !important; min-height: 40px !important; padding: 0 16px !important; border-radius: 99px !important; text-align: center; }
 body:has(#view-main[style*="block"]) .hero-mark,
 body:has(#view-main[style*="block"]) .hero-quote { display: none; }
-body:has(#view-main[style*="block"]) .hero { padding: 3.25rem 0 1.25rem !important; }
+/* 로그인 후: 제목·명언·D-day 큰 영역 대신 맨 위 한 줄(.home-top). 인사말도 숨김 */
+body:has(#view-main[style*="block"]) .hero, #greeting { display: none !important; }
+.home-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; margin: 0 52px 12px 0; }
+.ht-left, .ht-right { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ht-dday { font-family: var(--font-mono); font-size: 20px; font-weight: 800; color: var(--gold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ht-dday:empty { display: none; }
+#dday-goal-select { min-height: 44px; padding: 0 12px; border: 1px solid var(--bdr); border-radius: var(--rs); background: var(--sur); color: var(--txt2); font: inherit; font-size: 13px; }
+.ht-streak { align-items: baseline; gap: 2px; white-space: nowrap; font-size: 13px; color: var(--txt2); }
+.ht-streak .streak-num { font-family: var(--font-mono); font-size: 16px; font-weight: 800; color: var(--txt); font-variant-numeric: tabular-nums; }
+/* 오늘 할 일: 노선 카드(주 버튼 하나) 아래에 붙은 한 줄 목록 */
+.todo-list { background: var(--sur); border: 1px solid var(--bdr); border-radius: var(--r); padding: 0 16px; margin-bottom: 16px; }
+.todo-list:not(:has(.todo-row[style*="block"])) { display: none; }
+#srs-card[style*="block"]:has(+ .todo-list .todo-row[style*="block"]) { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+#srs-card[style*="block"] + .todo-list { border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+#srs-card:not([style*="block"]) + .todo-list { border-top: 0; }
+.todo-row, .sp-row { width: 100%; background: none; border: 0; border-top: 1px solid var(--bdr); padding: 0; font: inherit; color: var(--txt); text-align: left; cursor: pointer; }
+div.todo-row { cursor: default; }
+.tr-in, .sp-row { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 0; }
+.todo-row:active .tr-in, .sp-row:active { opacity: .7; }
+.tr-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.tr-title { font-size: 14px; font-weight: 700; line-height: 1.4; word-break: keep-all; }
+.tr-sub { font-size: 12px; color: var(--txt2); line-height: 1.4; word-break: keep-all; }
+.tr-sub:empty { display: none; }
+.tr-num { flex-shrink: 0; font-size: 12px; color: var(--txt3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tr-num b { font-family: var(--font-mono); font-size: 15px; font-weight: 800; color: var(--txt); }
+.tr-num.done b { color: var(--gold); }
+.tr-tag { flex-shrink: 0; font-size: 11px; font-weight: 700; line-height: 1; padding: 4px 6px; border-radius: var(--r-chip); background: var(--due); color: #151515; white-space: nowrap; }
+.tr-tag.off { background: var(--sur2); color: var(--txt2); }
+.tr-caret { width: 16px; height: 16px; flex-shrink: 0; color: var(--txt3); }
+#week-progress .wp-bar { display: block; height: 4px; max-width: 180px; margin: 4px 0 2px; }
+#wp-fill { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--gold); transition: width .4s var(--ease); }
+#week-progress #wp-done { font-size: 15px; color: var(--txt); }
+/* 내 단어장: 시작한 단어장별 열린 주차 */
+.set-prog { margin-bottom: 16px; }
+.sp-head { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 8px; }
+.sp-list { background: var(--sur); border: 1px solid var(--bdr); border-radius: var(--r); padding: 0 16px; }
+.sp-row:first-child { border-top: 0; }
+.sp-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
 #view-login .card { padding: 1.25rem; }
 #view-login .inp-wrap { margin-bottom: 0; }
 #stu-err { margin: .5rem 0 0 !important; min-height: 0 !important; }
@@ -44,7 +81,7 @@ body:has(#view-main[style*="block"]) .hero { padding: 3.25rem 0 1.25rem !importa
 #gold-display { align-items: center; gap: 6px; height: 32px; padding: 0 12px 0 10px !important; line-height: 1; }
 #gold-display .gold-ico { width: 18px; height: 18px; color: var(--amb); display: block; }
 #gold-display .gold-num { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
-#gold-bar { position: absolute; top: 8px; left: 0; height: 44px; margin: 0 !important; z-index: 100; }
+#gold-bar { height: 44px; margin: 0 !important; }
 .greeting { margin: 0 0 1rem !important; font-size: 14px !important; line-height: 1.6; }
 .today-hero { border-radius: var(--r) !important; }
 .th-title { font-size: 20px !important; font-weight: 800 !important; }
@@ -61,7 +98,7 @@ body:has(#view-main[style*="block"]) .hero { padding: 3.25rem 0 1.25rem !importa
 .wp-sub { font-size: 13px; color: var(--txt2); line-height: 1.5; margin-bottom: 14px; }
 /* 주 버튼은 한 화면에 하나: 주간 카드가 있으면 '오늘의 단어' 버튼은 보조 버튼으로 */
 /* 주 버튼은 한 화면에 하나: 위 카드가 주 버튼을 가지면 아래 카드 버튼은 보조(옅은 면) */
-.th-go.sub, body:has(#week-progress[style*="block"]) #today-go { background: var(--sur3) !important; color: var(--txt) !important; border: 0 !important; font-weight: 700 !important; }
+.th-go.sub { background: var(--sur3) !important; color: var(--txt) !important; border: 0 !important; font-weight: 700 !important; }
 .th-go:disabled.done { opacity: 1; background: var(--sur2); color: var(--txt2); }
 #srs-card .wp-num b { font-size: 26px; }
 /* 홈 배경 개선 */
@@ -83,7 +120,7 @@ body:has(#view-main[style*="block"]) .hero { padding: 3.25rem 0 1.25rem !importa
 .streak-unit { font-size: 14px; font-weight: 600; color: var(--txt2); }
 .streak-bar .callout-ico { background: var(--amb-bg); }
 #notice-banner { padding: 0 !important; border-radius: var(--r) !important; margin-bottom: 12px !important; }
-#notice-banner .callout-ico { background: rgba(96,165,250,.14); }
+#notice-banner .callout-ico { background: var(--sur2); }
 #notice-banner .callout { padding: 12px 4px 12px 16px; }
 #review-alert { padding: 0 !important; border-radius: var(--r) !important; margin-bottom: 12px !important; }
 #review-alert .callout { padding: 12px 12px 12px 16px; }
@@ -286,16 +323,6 @@ body:has(#view-main[style*="block"]) .hero { padding: 3.25rem 0 1.25rem !importa
     <!-- D-day + 목표 -->
     <div id="dday-wrap">
       <div class="dday-row"><div id="dday-count"></div><div id="dday-detail"></div></div>
-      <!-- 목표 등급 설정 (로그인 후에만) -->
-      <div id="dday-goal-wrap" style="display:none;margin-top:.5rem">
-        <select id="dday-goal-select" onchange="saveDdayGoal()" style="background:var(--sur2);border:1px solid var(--bdr);border-radius:6px;padding:3px 8px;color:var(--txt);font-size:11px;text-align:center">
-          <option value="">목표 등급 설정</option>
-          <option value="1">1등급 (90점+)</option>
-          <option value="2">2등급 (80점+)</option>
-          <option value="3">3등급 (70점+)</option>
-        </select>
-        <div id="dday-words-needed" style="font-size:12px;color:var(--txt2);margin-top:10px;line-height:1.5"></div>
-      </div>
     </div>
   </div>
 
@@ -358,68 +385,29 @@ body:has(#view-main[style*="block"]) .hero { padding: 3.25rem 0 1.25rem !importa
         ← 선생님 모드
       </button>
     </div>
-    <!-- 골드 표시 -->
-    <div id="gold-bar" style="display:none;align-items:center;justify-content:flex-end;margin-bottom:.5rem">
-      <span id="gold-display" style="display:none;background:rgba(var(--acc-rgb),.1);border:1px solid rgba(var(--acc-rgb),.25);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700;color:var(--gold);cursor:pointer" onclick="openGoldShop()" title="골드 현황">💰 0</span>
-    </div>
-    <div id="streak-bar" class="streak-bar" style="display:none">
-      <span class="callout-ico">🔥</span>
-      <div class="callout-body">
-        <div class="streak-line"><span class="streak-num" id="streak-num">0</span><span class="streak-unit">일 연속 출석</span></div>
+    <!-- 홈 맨 위 한 줄: D-day·목표 등급 / 골드·연속 출석 (제목·명언·인사는 로그인 후 숨김) -->
+    <div class="home-top" id="home-top">
+      <div class="ht-left">
+        <b class="ht-dday" id="ht-dday"></b>
+        <div id="dday-goal-wrap" style="display:none">
+          <select id="dday-goal-select" aria-label="목표 등급" onchange="saveDdayGoal()">
+            <option value="">목표 등급</option>
+            <option value="1">1등급 (90점+)</option>
+            <option value="2">2등급 (80점+)</option>
+            <option value="3">3등급 (70점+)</option>
+          </select>
+        </div>
       </div>
-      <div style="text-align:right;line-height:1.5">
-        <div style="font-size:13px;color:var(--gold);font-weight:600" id="streak-msg"></div>
-        <div id="streak-max-msg" class="muted-xs"></div>
+      <div class="ht-right">
+        <div id="gold-bar" style="display:none;align-items:center;justify-content:flex-end;margin-bottom:.5rem">
+        <span id="gold-display" style="display:none;background:rgba(var(--acc-rgb),.1);border:1px solid rgba(var(--acc-rgb),.25);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700;color:var(--gold);cursor:pointer" onclick="openGoldShop()" title="골드 현황">💰 0</span>
+        </div>
+        <span id="streak-bar" class="ht-streak" style="display:none"><b class="streak-num" id="streak-num">0</b><span class="streak-unit">일 연속</span><span id="streak-msg" hidden></span><span id="streak-max-msg" hidden></span></span>
       </div>
     </div>
-
     <div class="greeting" id="greeting"></div>
-    <!-- N회독 노선: 오늘 할 일 (홈 첫 카드, 주 버튼) -->
-    <section class="wp-card" id="srs-card" style="display:none" aria-live="polite">
-      <div class="wp-head">
-        <div class="wkhead" style="margin:0;min-width:0">
-          <div class="wbadge" id="srs-badge">1</div>
-          <div class="wt"><span>N회독 노선 · 수능 핵심 필수</span><b class="wp-title" id="srs-title">오늘 할 일</b></div>
-        </div>
-        <div class="wp-num"><b id="srs-mastered">0</b><span class="wp-total" id="srs-total">/1800</span></div>
-      </div>
-      <div id="srs-route"></div>
-      <div class="wp-sub" id="srs-sub"></div>
-      <button class="th-go" id="srs-go" type="button">시작</button>
-    </section>
-    <!-- 단어 해금 시험 (단어 잠금 서버가 켜졌을 때만) -->
-    <section class="wp-card" id="gate-card" style="display:none" aria-live="polite">
-      <div class="wp-head">
-        <div class="wkhead" style="margin:0;min-width:0">
-          <div class="wbadge" id="gate-badge"></div>
-          <div class="wt"><span>다음 주차 열기</span><b class="wp-title" id="gate-title"></b></div>
-        </div>
-      </div>
-      <div class="wp-sub" id="gate-sub"></div>
-      <button class="th-go" id="gate-go" type="button">해금 시험 보기</button>
-    </section>
-    <!-- 이번 주 시험 범위 진도 -->
-    <section class="wp-card" id="week-progress" style="display:none" aria-live="polite">
-      <div class="wp-head">
-        <div class="wkhead" style="margin:0;min-width:0">
-          <div class="wbadge" id="wp-badge"></div>
-          <div class="wt"><span>이번 주 시험 범위</span><b class="wp-title" id="wp-title"></b></div>
-        </div>
-        <div class="wp-num"><span id="wp-done">0</span><span class="wp-total" id="wp-total">/0</span></div>
-      </div>
-      <div class="wp-bar"><div id="wp-fill"></div></div>
-      <div class="wp-sub" id="wp-sub"></div>
-      <button class="th-go" id="wp-go" type="button">이어서 학습</button>
-    </section>
-
-    <section class="today-hero" id="today-hero" aria-live="polite">
-      <h2 class="th-title">오늘의 단어</h2>
-      <p class="th-sub" id="today-sub">불러오는 중…</p>
-      <button class="th-go" id="today-go" type="button" disabled>시작하기</button>
-    </section>
-
     <!-- 선생님 공지 배너 -->
-    <div id="notice-banner" style="display:none;background:rgba(96,165,250,.08);border:1px solid rgba(96,165,250,.25);border-radius:var(--rs);padding:.75rem 1rem;margin-bottom:1rem">
+    <div id="notice-banner" style="display:none;background:var(--sur);border:1px solid var(--bdr);border-radius:var(--rs);padding:.75rem 1rem;margin-bottom:1rem">
       <div class="callout">
         <span class="callout-ico">📢</span>
         <div class="callout-body">
@@ -429,54 +417,37 @@ body:has(#view-main[style*="block"]) .hero { padding: 3.25rem 0 1.25rem !importa
         <button onclick="dismissNotice()" class="icon-btn callout-end" aria-label="공지 닫기"><i data-icon="x"></i></button>
       </div>
     </div>
-
-    <!-- 오늘의 복습 알림 배너 -->
-    <div id="review-alert" style="display:none;background:var(--gold-bg);border:1px solid var(--gold-bdr);border-radius:var(--rs);padding:.75rem 1rem;margin-bottom:1rem;cursor:pointer">
-      <div class="callout">
-        <span class="callout-ico" id="review-alert-ico">🔔</span>
-        <div class="callout-body">
-          <div class="callout-title" id="review-alert-title">오늘의 복습</div>
-          <div class="callout-text" id="review-alert-msg"></div>
+    <!-- N회독 노선: 오늘 할 일 (홈 첫 카드, 주 버튼) -->
+    <section class="wp-card" id="srs-card" style="display:none" aria-live="polite">
+      <div class="wp-head">
+        <div class="wkhead" style="margin:0;min-width:0">
+          <div class="wbadge" id="srs-badge">1</div>
+          <div class="wt"><span>오늘 할 일 · N회독 노선</span><b class="wp-title" id="srs-title">오늘 할 일</b></div>
         </div>
-        <i data-icon="caret-right" class="callout-end"></i>
+        <div class="wp-num"><b id="srs-mastered">0</b><span class="wp-total" id="srs-total">/1800</span></div>
       </div>
+      <div id="srs-route"></div>
+      <div class="wp-sub" id="srs-sub"></div>
+      <button class="th-go" id="srs-go" type="button">시작</button>
+    </section>
+    <!-- 오늘 할 일 아래 줄: 해금 시험·이번 주 범위·시험 일정·추천·복습 알림·북마크 복습 (한 줄씩, 초록 버튼은 위 노선 카드 하나) -->
+    <div class="todo-list" id="todo-list">
+      <button type="button" class="todo-row" id="gate-card" style="display:none"><span class="tr-in"><span class="tr-main"><b class="tr-title" id="gate-title"></b><span class="tr-sub" id="gate-sub"></span></span><span class="tr-tag" id="gate-tag">시험 차례</span><i data-icon="caret-right" class="tr-caret"></i></span></button>
+      <button type="button" class="todo-row" id="week-progress" style="display:none"><span class="tr-in"><span class="tr-main"><b class="tr-title" id="wp-title"></b><span class="wp-bar"><span id="wp-fill"></span></span><span class="tr-sub" id="wp-sub"></span></span><span class="tr-num"><b id="wp-done">0</b><span id="wp-total">/0</span></span><i data-icon="caret-right" class="tr-caret"></i></span></button>
+      <div class="todo-row" id="exam-schedule-banner" style="display:none"><span class="tr-in"><span class="tr-main"><b class="tr-title" id="exam-schedule-dday"></b><span class="tr-sub" id="exam-schedule-desc"></span></span></span></div>
+      <button type="button" class="todo-row" id="rec-set-banner" style="display:none" onclick="goToRecommendedSet()"><span class="tr-in"><span class="tr-main"><b class="tr-title" id="rec-set-title">이번 주 추천</b><span class="tr-sub" id="rec-set-desc"></span></span><i data-icon="caret-right" class="tr-caret"></i></span></button>
+      <button type="button" class="todo-row" id="review-alert" style="display:none"><span class="tr-in"><span id="review-alert-ico" hidden></span><span class="tr-main"><b class="tr-title" id="review-alert-title">오늘의 복습</b><span class="tr-sub" id="review-alert-msg"></span></span><i data-icon="caret-right" class="tr-caret"></i></span></button>
+      <button type="button" class="todo-row" id="today-hero" style="display:block"><span class="tr-in"><span class="tr-main"><b class="tr-title" id="today-title">북마크 복습</b><span class="tr-sub" id="today-sub">불러오는 중…</span></span><span class="tr-num" id="today-num"></span><i data-icon="caret-right" class="tr-caret"></i></span></button>
     </div>
 
-    <!-- 취약단어 긴급 알림 -->
-    <div id="weak-alert" style="display:none;background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.2);border-radius:var(--rs);padding:.625rem 1rem;margin-bottom:1rem">
-      <div class="callout">
-        <span class="callout-ico">⚡</span>
-        <div class="callout-body"><div class="callout-title" id="weak-alert-title"></div><div class="callout-text" id="weak-alert-msg"></div></div>
-      </div>
-    </div>
+    <!-- 내 단어장: 시작한 단어장별 열린 주차 (단어 잠금 서버 /progress) -->
+    <section class="set-prog" id="set-prog" style="display:none" aria-label="내 단어장 진도">
+      <div class="sp-head"><span class="sec-title m-0">내 단어장</span><span class="muted-xs">열린 주차 / 전체</span></div>
+      <div class="sp-list" id="set-prog-list"></div>
+    </section>
 
-    <!-- 주간 MVP 배너 -->
-    <div id="mvp-banner" style="display:none;background:var(--gold-bg);border:1px solid rgba(var(--acc-rgb),.25);border-radius:var(--rs);padding:.75rem 1rem;margin-bottom:.75rem;text-align:center">
-      <div style="font-size:11px;color:var(--txt3);letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px">이번 주 MVP 🏆</div>
-      <div style="font-size:15px;font-weight:700;color:var(--gold)" id="mvp-name"></div>
-    </div>
 
-    <!-- 추천 단어장 + 시험 일정 배너 -->
-    <div id="rec-set-banner" style="display:none;background:rgba(var(--acc-rgb),.08);border:1px solid rgba(var(--acc-rgb),.2);border-radius:var(--rs);padding:.75rem 1rem;margin-bottom:.75rem;cursor:pointer" onclick="goToRecommendedSet()">
-      <div class="row-center">
-        <span class="ubf83c">📌</span>
-        <div>
-          <div style="font-size:12px;font-weight:700;color:var(--gold)" id="rec-set-title">이번 주 추천</div>
-          <div style="font-size:11px;color:var(--txt2)" id="rec-set-desc"></div>
-        </div>
-        <span style="margin-left:auto;font-size:11px;color:var(--txt3)">바로가기 →</span>
-      </div>
-    </div>
-    <div id="exam-schedule-banner" style="display:none;background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.2);border-radius:var(--rs);padding:.75rem 1rem;margin-bottom:.75rem">
-      <div class="row-center">
-        <span class="ubf83c">📝</span>
-        <div>
-          <div style="font-size:12px;font-weight:700;color:var(--red,#f87171)" id="exam-schedule-dday"></div>
-          <div style="font-size:11px;color:var(--txt2)" id="exam-schedule-desc"></div>
-        </div>
-      </div>
-    </div>
-
+    <details class="home-fold" id="home-profile"><summary>미션 · 주간 목표 · 내 프로필</summary>
     <!-- 오늘의 미션 -->
     <div id="daily-mission-card" style="display:none;background:var(--sur);border:1px solid var(--bdr);border-radius:var(--rx);padding:.875rem 1rem;margin-bottom:1rem">
       <div class="row-between mb-25">
@@ -500,7 +471,19 @@ body:has(#view-main[style*="block"]) .hero { padding: 3.25rem 0 1.25rem !importa
       <div style="margin-top:.5rem;font-size:11px;color:var(--txt3)" id="weekly-goal-detail"></div>
     </div>
 
-    <details class="home-fold" id="home-profile"><summary>내 프로필 · 현황</summary>
+    <!-- 취약단어 긴급 알림 -->
+    <div id="weak-alert" style="display:none;background:var(--sur);border:1px solid var(--bdr);border-radius:var(--rs);padding:.625rem 1rem;margin-bottom:1rem">
+      <div class="callout">
+        <span class="callout-ico">⚡</span>
+        <div class="callout-body"><div class="callout-title" id="weak-alert-title"></div><div class="callout-text" id="weak-alert-msg"></div></div>
+      </div>
+    </div>
+    <!-- 주간 MVP 배너 -->
+    <div id="mvp-banner" style="display:none;background:var(--gold-bg);border:1px solid rgba(var(--acc-rgb),.25);border-radius:var(--rs);padding:.75rem 1rem;margin-bottom:.75rem;text-align:center">
+      <div style="font-size:11px;color:var(--txt3);letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px">이번 주 MVP 🏆</div>
+      <div style="font-size:15px;font-weight:700;color:var(--gold)" id="mvp-name"></div>
+    </div>
+    <div id="dday-words-needed" class="muted-sm" style="margin:0 0 12px;line-height:1.5"></div>
     <!-- 프로필 카드 -->
     <div id="profile-card" style="display:none;background:var(--sur);border-radius:16px;padding:1rem;margin-bottom:1rem;position:relative;overflow:hidden">
       <div id="profile-card-border" style="position:absolute;inset:0;border-radius:16px;pointer-events:none"></div>
@@ -1067,6 +1050,7 @@ async function init() {
       if (diff > 0) { ddayEl.textContent = 'D-' + diff; if(ddayDetail) ddayDetail.textContent = '수능까지'; }
       else if (diff === 0) { ddayEl.textContent = 'D-DAY!'; }
       else { ddayEl.textContent = '수능 완료 🎉'; }
+      var htd = document.getElementById('ht-dday'); if (htd) htd.textContent = diff >= 0 ? ddayEl.textContent : '';
       // D-100 특별 이벤트 체크
       checkD100Event(diff);
       // 학습 목표 달성 예측
@@ -1080,15 +1064,38 @@ async function renderGateCard() {
   if (!state.stuId || state.stuId === 'guest' || !window.Words || !Words.enabled()) return;
   var st = await Words.state('core');
   var card = document.getElementById('gate-card');
-  document.getElementById('gate-badge').textContent = st.week;
-  var title = document.getElementById('gate-title'), sub = document.getElementById('gate-sub'), go = document.getElementById('gate-go');
-  if (st.stage === 'complete') { title.textContent = '모든 주차를 열었어요'; sub.textContent = st.weeks + '주차까지 완료'; go.style.display = 'none'; }
-  else {
-    title.textContent = st.stage === 'cum' ? '누적 복습만 남았어요' : st.stage === 'wrong' ? '틀린 단어 ' + st.pending + '개만 다시' : st.week + '주차 전체 시험';
-    sub.textContent = (st.week + 1) + '주차 단어는 이 시험을 통과해야 보여요' + (st.wait && st.wait.nextAt ? ' · 다시 볼 수 있는 시각이 정해져 있어요' : '');
-  }
-  go.onclick = function() { location.href = 'gate.html?stu=' + encodeURIComponent(state.stuId) + '&name=' + encodeURIComponent(state.stuName); };
+  if (st.stage === 'complete') { card.style.display = 'none'; return; } // 다 열었으면 줄을 안 보임 (내 단어장 목록에 완료 표시)
+  document.getElementById('gate-title').textContent = (st.week + 1) + '주차 해금 시험';
+  document.getElementById('gate-sub').textContent = st.stage === 'cum' ? '누적 복습만 남았어요' : st.stage === 'wrong' ? '틀린 단어 ' + st.pending + '개만 다시' : st.week + '주차 전체 시험 차례';
+  document.getElementById('gate-tag').textContent = st.wait && st.wait.nextAt ? '쉬는 시간' : '시험 차례';
+  document.getElementById('gate-tag').classList.toggle('off', !!(st.wait && st.wait.nextAt));
+  card.onclick = function() { location.href = 'gate.html?stu=' + encodeURIComponent(state.stuId) + '&name=' + encodeURIComponent(state.stuName); };
   card.style.display = 'block';
+}
+
+// 내 단어장: 시작한 단어장마다 열린 주차 / 전체 (서버 /progress, 기록을 새로 만들지 않음). 누르면 그 단어장 주차 화면
+async function renderSetProgress() {
+  if (!state.stuId || state.stuId === 'guest' || !window.Words || !Words.enabled() || !Words.progress) return;
+  var box = document.getElementById('set-prog');
+  var r = await Words.progress();
+  var cat = window.WORD_CATALOG || [];
+  var rows = ((r && r.sets) || []).map(function(x) { return Object.assign({ c: cat.find(function(c) { return c.id === x.set; }) }, x); })
+    .filter(function(x) { return x.c; })
+    .sort(function(a, b) { return cat.indexOf(a.c) - cat.indexOf(b.c); });
+  if (!rows.length) { box.style.display = 'none'; return; }
+  var STAGE = { cum: '누적 복습 차례', complete: '모든 주차 열림' };
+  document.getElementById('set-prog-list').innerHTML = rows.map(function(x) {
+    var sub = x.stage === 'full' ? (x.week + 1) + '주차 열기 시험' : x.stage === 'wrong' ? '틀린 단어 ' + x.pending + '개 다시' : STAGE[x.stage] || '';
+    var done = x.stage === 'complete';
+    return '<button type="button" class="sp-row" onclick="goSetWeek(\'' + x.set + '\',' + x.week + ')">' +
+      '<span class="sp-dot" style="background:' + (x.c.color || 'var(--txt3)') + '"></span>' +
+      '<span class="tr-main"><b class="tr-title">' + String(x.c.name).replace(/[&<>"]/g, '') + '</b><span class="tr-sub">' + sub + '</span></span>' +
+      '<span class="tr-num' + (done ? ' done' : '') + '"><b>' + x.week + '</b>/' + x.weeks + '주</span>' + Icon('caret-right', 'tr-caret') + '</button>';
+  }).join('');
+  box.style.display = 'block';
+}
+function goSetWeek(setId, week) {
+  location.href = 'vocab.html?' + _stuQS() + '&rec=' + encodeURIComponent(setId) + '&recWeek=' + week;
 }
 
 // N회독 노선: 복습 먼저 → 새 단어 30개. 숙달 = 3단계 이상 (shared/srs.js)
@@ -1123,8 +1130,6 @@ async function renderSrsCard() {
     location.href = 'review.html?stu=' + encodeURIComponent(state.stuId) + '&name=' + encodeURIComponent(state.stuName);
   };
   document.getElementById('srs-card').style.display = 'block';
-  // 주 버튼은 이 카드 하나만
-  ['wp-go', 'today-go'].forEach(function(id) { var b = document.getElementById(id); if (b) b.classList.add('sub'); });
 }
 
 // 이번 주 시험 범위 단어 중 퀴즈에서 맞힌 개수
@@ -1138,16 +1143,13 @@ async function renderWeekProgress(examRange) {
   var correct = await DB.getCorrectWords(state.stuId);
   var done = list.filter(function(w) { return correct[DB._wordKey(w[0])]; }).length;
   var total = list.length;
-  document.getElementById('wp-title').textContent = (examRange.setName || setInfo.name) + ' ' + examRange.week + '주차';
-  document.getElementById('wp-badge').textContent = examRange.week;
+  document.getElementById('wp-title').textContent = '이번 주 시험 범위 · ' + (examRange.setName || setInfo.name) + ' ' + examRange.week + '주차';
   document.getElementById('wp-done').textContent = done;
   document.getElementById('wp-total').textContent = '/' + total;
   document.getElementById('wp-fill').style.width = Math.round(done / total * 100) + '%';
-  document.getElementById('wp-sub').textContent = done >= total ? '모두 맞혔어요. 틀리기 쉬운 단어를 한 번 더 봐요'
-    : '퀴즈에서 맞힌 단어 기준 · ' + (total - done) + '개 남음';
-  var go = document.getElementById('wp-go');
-  go.textContent = done >= total ? '복습하기' : (done > 0 ? '이어서 학습' : '학습 시작');
-  go.onclick = function() {
+  document.getElementById('wp-sub').textContent = done >= total ? '모두 맞혔어요 · 한 번 더 복습'
+    : '퀴즈에서 맞힌 단어 · ' + (total - done) + '개 남음';
+  document.getElementById('week-progress').onclick = function() {
     location.href = 'vocab.html?stu=' + state.stuId + '&name=' + encodeURIComponent(state.stuName) +
       '&rec=' + encodeURIComponent(examRange.setId) + '&recWeek=' + examRange.week;
   };
@@ -1352,6 +1354,7 @@ async function showMain() {
   // N회독 노선 (홈 첫 카드)
   try { await renderSrsCard(); } catch(e) { console.warn('노선 표시 실패', e); }
   renderGateCard().catch(function(e) { DB.logError('해금 카드', e); });
+  renderSetProgress().catch(function(e) { console.warn('내 단어장 진도', e); });
   // 이번 주 시험 범위 진도
   try {
     var examRange = await DB.getExamRange();
@@ -2100,8 +2103,8 @@ async function loadRecommendedSet() {
     var title = document.getElementById('rec-set-title');
     var desc = document.getElementById('rec-set-desc');
     if (!banner) return;
-    if (title) title.textContent = '📌 이번 주 추천: ' + rec.setName;
-    if (desc) desc.textContent = rec.weekNum + '주차 · 지금 바로 학습해보세요!';
+    if (title) title.textContent = '선생님 추천 · ' + rec.setName;
+    if (desc) desc.textContent = rec.weekNum + '주차';
     banner.style.display = 'block';
     // 링크 설정
     window._recSetId = rec.setId;
@@ -2127,7 +2130,7 @@ async function loadExamSchedule() {
     var n = new Date(); var t1 = new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime();
     var diff = Math.round((t0-t1)/86400000);
     if (diff < 0) return; // 지난 시험
-    var ddayStr = diff===0 ? '📝 오늘 시험!' : '📝 시험 D-' + diff;
+    var ddayStr = diff===0 ? '오늘 시험' : '시험 D-' + diff;
     if (ddayEl) ddayEl.textContent = ddayStr;
     if (descEl) descEl.textContent = sched.desc || sched.date;
     banner.style.display = 'block';
@@ -2811,7 +2814,7 @@ function toggleMore(on) {
   document.getElementById('more-bg').classList.toggle('open', !!on);
 }
 async function renderTodayHero() {
-  var sub = document.getElementById('today-sub'), btn = document.getElementById('today-go');
+  var sub = document.getElementById('today-sub'), btn = document.getElementById('today-hero'), num = document.getElementById('today-num');
   if (!sub || !btn) return;
   var items = [], hadKey = 'had_bm_' + state.stuId;
   try {
@@ -2821,13 +2824,12 @@ async function renderTodayHero() {
   if (!items.length) {
     var had = false; try { had = localStorage.getItem(hadKey) === '1'; } catch (e) {}
     if (had) {
-      sub.textContent = '북마크한 단어를 모두 외웠어요. 새로 외울 단어를 단어장에서 북마크해 보세요.';
-      btn.textContent = '새 단어 고르러 가기';
+      sub.textContent = '모두 외웠어요 · 단어장에서 새로 ★ 표시해 보세요';
     } else {
-      sub.textContent = '북마크한 단어가 아직 없어요. 단어 학습 중 ★를 눌러 모으면 여기서 매일 랜덤으로 복습해요.';
-      btn.textContent = '단어 학습 시작';
+      sub.textContent = '단어 학습 중 ★를 누르면 여기서 매일 복습해요';
     }
-    btn.disabled = false; btn.onclick = function(){ goTab('vocab'); };
+    if (num) num.textContent = '';
+    btn.onclick = function(){ goTab('vocab'); };
     return;
   }
   try { localStorage.setItem(hadKey, '1'); } catch (e) {}
@@ -2836,8 +2838,8 @@ async function renderTodayHero() {
   var pick = items.slice(0, oldN);                           // 오래된 것 절반
   var rest = items.slice(oldN).sort(function(){ return Math.random() - .5; }).slice(0, n - oldN); // 나머지는 랜덤
   pick = pick.concat(rest).map(function(x){ return x.w; });
-  sub.textContent = '북마크 ' + items.length + '개 중 ' + pick.length + '개를 뽑았어요. 오래 남아 있던 단어가 먼저 나와요.';
-  btn.textContent = '시작하기'; btn.disabled = false;
+  sub.textContent = '북마크 ' + items.length + '개 중 오래된 단어부터';
+  if (num) num.innerHTML = '<b>' + pick.length + '</b>개';
   btn.onclick = function(){ location.href = 'vocab.html?' + _stuQS() + '&mode=review&bm=1&words=' + encodeURIComponent(pick.join(',')); };
 }
 async function openStatus() {

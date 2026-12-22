@@ -45,6 +45,17 @@
 .week-card-lock { margin-top: 4px; font-size: 11px; font-weight: 600; line-height: 1.4; color: var(--txt3); word-break: keep-all; }
 .week-card-lock span { display: block; }
 .week-card.locked.next .week-card-lock { color: var(--gold); }
+/* 잠긴 주차는 다음 한 장 + 나머지 한 줄 (줄 전체 폭) */
+.week-card.lk-next, .week-card.lk-rest { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; text-align: left; min-height: 56px; padding: 10px 16px; }
+.week-card.lk-next { border-style: solid; }
+.week-card.lk-next .week-card-num { flex-shrink: 0; }
+.week-card.lk-next .week-card-lock { flex: 1; margin: 0; font-size: 12px; }
+.lk-cta { display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; font-size: 13px; font-weight: 700; color: var(--gold); white-space: nowrap; }
+.lk-cta .ph { width: 14px; height: 14px; }
+.week-card.lk-rest { justify-content: space-between; flex-wrap: wrap; row-gap: 2px; font-size: 13px; color: var(--txt2); }
+.lk-rest-n { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; }
+.lk-rest-n .ph { width: 14px; height: 14px; }
+.lk-rest-t { font-size: 12px; color: var(--txt3); }
 /* 잠긴 주차 팝업 (아래에서 올라오는 시트) — 단계 표시는 gate.html과 같은 노선 */
 /* 떠 있는 음악 버튼(z 9980)보다 위 */
 #lk-bg { z-index: 9990; }
@@ -2445,21 +2456,25 @@ function buildWeekGrid() {
     </div>`;
   }).join('') + lockedWeekCards();
 }
-// 잠긴 주차 카드: 게임처럼 주차마다 해금 조건을 보여 주고, 누르면 팝업 (단어는 서버가 안 줘서 없음)
+// 잠긴 주차: 다음에 열릴 주차 한 장 + 나머지는 한 줄 (전체 주차는 위 노선도가 보여 줌). 누르면 조건 팝업 (단어는 서버가 안 줘서 없음)
 function lockedWeekCards() {
   if (!currentSet || !window.Words || !Words.isLocked(currentSet.id)) return '';
   var inf = Words.info[currentSet.id];
   if (!inf) return '';
   var total = inf.weeks || currentSet.weeks || Math.ceil((currentSet.totalWords || currentSet.wordCount || 0) / (currentSet.wordsPerWeek || 100));
-  var out = '';
-  for (var k = (inf.upTo || 0) + 1; k <= total; k++) {
-    var cond = inf.guest ? '로그인하면 열려요' : (k - 1) + '주차 통과하면 열려요';
-    // 좁은 카드에서도 모든 카드가 같은 줄로 끊기게 덩어리로 나눔
-    var condHtml = (inf.guest ? ['로그인하면', '열려요'] : [(k - 1) + '주차', '통과하면', '열려요']).map(function (t) { return '<span>' + t + '</span>'; }).join('');
-    out += '<div class="week-card locked' + (k === (inf.upTo || 0) + 1 ? ' next' : '') + '" id="wk-lock-' + k + '" role="button" tabindex="0"' +
-      ' aria-label="' + k + '주차 잠김, ' + cond + '" onclick="openLockSheet(' + k + ')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openLockSheet(' + k + ')}">' +
-      '<div class="week-card-num">' + Icon('lock-simple-duotone') + k + '주차</div>' +
-      '<div class="week-card-lock">' + condHtml + '</div></div>';
+  var k = (inf.upTo || 0) + 1;
+  if (k > total) return '';
+  var key = function (n) { return ' role="button" tabindex="0" onclick="openLockSheet(' + n + ')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openLockSheet(' + n + ')}"'; };
+  var cond = inf.guest ? '로그인하면 열려요' : (k - 1) + '주차 통과하면 열려요';
+  var out = '<div class="week-card locked next lk-next" id="wk-lock-' + k + '" aria-label="' + k + '주차 잠김, ' + cond + '"' + key(k) + '>' +
+    '<div class="week-card-num">' + Icon('lock-simple-duotone') + k + '주차</div>' +
+    '<div class="week-card-lock">' + cond + '</div>' +
+    '<span class="lk-cta">' + (inf.guest ? '로그인' : '해금 시험') + Icon('caret-right') + '</span></div>';
+  if (k < total) {
+    var restCond = inf.guest ? '로그인하면 열려요' : '앞 주차를 통과하면 차례로 열려요';
+    out += '<div class="week-card locked lk-rest" id="wk-lock-rest" aria-label="' + (k + 1) + '~' + total + '주차 잠김, ' + restCond + '"' + key(k + 1) + '>' +
+      '<span class="lk-rest-n">' + Icon('lock-simple-duotone') + (k + 1) + (k + 1 < total ? '~' + total : '') + '주차 · ' + (total - k) + '개 잠김</span>' +
+      '<span class="lk-rest-t">' + restCond + '</span></div>';
   }
   return out;
 }

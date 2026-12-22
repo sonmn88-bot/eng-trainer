@@ -211,6 +211,15 @@ ok((await call('GET', '/words?set=core', 'U1')).j.upTo === 1, '단어장 하나�
 r = await call('GET', '/admin/gates?set=wm-basic', 'T1');
 ok(r.j.weeks === 3 && r.j.gates.find((g) => g.sid === 's1').week === 3 && r.j.gates.find((g) => g.sid === 's3').week === 2, '선생님 화면: 단어장별 학생 진도');
 ok((await call('GET', '/words?set=wm-basic', 'T1')).j.upTo === 3, '선생님은 전 주차');
+// 학생 홈 '내 단어장': 시작한 단어장만, 기록을 새로 만들지 않음
+const gateN = () => sq.prepare('SELECT COUNT(*) AS n FROM gate').get().n;
+const before = gateN();
+r = await call('GET', '/progress', 'U3');
+const pw = r.j && r.j.sets.find((x) => x.set === 'wm-basic'), pc = r.j && r.j.sets.find((x) => x.set === 'core');
+ok(r.status === 200 && pw && pw.week === 2 && pw.weeks === 3 && pc && pc.week === 1 && pc.weeks === 3 && !r.j.sets.some((x) => x.set === 'ebs-adv'), '학생 단어장별 진도 (시작한 것만) ' + JSON.stringify(r.j));
+ok(gateN() === before, '진도 보기는 기록을 새로 만들지 않음');
+ok((await call('GET', '/progress', null)).status === 401, '진도 보기도 로그인 필요');
+ok((await call('GET', '/progress', 'T1')).j.sets.length === 0, '선생님 계정은 빈 목록');
 
 Date.now = realNow;
 console.log(fail ? `worker-words: ${fail}개 실패` : 'worker-words: 통과');

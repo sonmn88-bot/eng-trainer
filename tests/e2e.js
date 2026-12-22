@@ -383,7 +383,14 @@ async function srsSuite() {
   await p.waitForTimeout(1500);
   ok(await p.isVisible('#srs-card') && /새 단어 30개/.test(await p.textContent('#srs-title')), '홈 첫 카드: 오늘의 새 단어 30개 (' + await p.textContent('#srs-title') + ')');
   ok((await p.$$('#srs-route .route li')).length === 12, '홈 노선도 12주');
-  ok(await p.evaluate(() => document.getElementById('wp-go').classList.contains('sub') || document.getElementById('week-progress').style.display !== 'block'), '주 버튼은 노선 카드 하나');
+  const home = await p.evaluate(() => {
+    const vis = (el) => !!el && el.offsetParent !== null && getComputedStyle(el).display !== 'none';
+    return { goes: [...document.querySelectorAll('#view-main .th-go')].filter(vis).map((b) => b.id), top: vis(document.getElementById('home-top')),
+      hero: vis(document.querySelector('.hero')), greet: vis(document.getElementById('greeting')), bm: vis(document.getElementById('today-hero')),
+      dday: document.getElementById('ht-dday').textContent, srsY: document.getElementById('srs-card').getBoundingClientRect().top };
+  });
+  ok(home.goes.join() === 'srs-go' && home.top && !home.hero && !home.greet && home.bm, '홈: 초록 버튼은 노선 카드 하나, 맨 위 한 줄, 제목·인사 숨김, 북마크 복습은 한 줄 ' + JSON.stringify(home));
+  ok(home.srsY < 260, '오늘 할 일 카드가 첫 화면 위쪽 (' + Math.round(home.srsY) + 'px)');
   await p.click('#srs-go'); await p.waitForURL(/review\.html/); await p.waitForTimeout(3000);
   const st0 = await getJ('students/stu_1');
   ok(st0.srsInit === true && Object.keys(st0.srs || {}).length === 5 && Object.values(st0.srs).every((e) => e.s === 2), '처음 들어오면 맞힌 단어 5개가 2단계로 저장');
@@ -611,6 +618,7 @@ async function lockedWeeksSuite() {
       if (u.pathname === '/words' && u.searchParams.get('set') !== 'core') return r.fulfill({ contentType: 'application/json', headers: H, body: JSON.stringify({ set: u.searchParams.get('set'), upTo: 1, weeks: 30, words: OPEN.filter((w) => w[2] === 'Day 01') }) });
       if (u.pathname === '/words') return r.fulfill({ contentType: 'application/json', headers: H, body: JSON.stringify({ set: 'core', upTo: 2, weeks: 12, words }) });
       if (u.pathname === '/data') { dataAuth.push(!!r.request().headers()['authorization']); return r.fulfill({ contentType: 'application/json', headers: H, body: JSON.stringify(DATA[u.searchParams.get('name')] || {}) }); }
+      if (u.pathname === '/progress') return r.fulfill({ contentType: 'application/json', headers: H, body: JSON.stringify({ sets: [{ set: 'wm-basic', week: 1, weeks: 30, stage: 'full', pending: 0 }, { set: 'core', week: 2, weeks: 12, stage: 'cum', pending: 0 }] }) });
       if (u.pathname === '/state') return r.fulfill({ contentType: 'application/json', headers: H, body: JSON.stringify(u.searchParams.get('set') === 'core' ? ST : ST_WM) });
       return r.fulfill({ status: 404, headers: H, body: '{}' });
     });
@@ -618,6 +626,18 @@ async function lockedWeeksSuite() {
   const p = await page();
   await mock(p, false);
   ok(await studentLogin(p, '가나다', 'abcd'), '학생 입장');
+  // 홈: 해금 시험 한 줄 + 내 단어장 진도 (시작한 단어장만, 단어장 목록 순서)
+  await p.waitForTimeout(2500);
+  const hm = await p.evaluate(() => ({ gate: document.getElementById('gate-card').style.display, gt: document.getElementById('gate-card').innerText.replace(/\s+/g, ' '),
+    sp: [...document.querySelectorAll('#set-prog-list .sp-row')].map((b) => b.innerText.replace(/\s+/g, ' ').trim()) }));
+  ok(hm.gate === 'block' && /3주차 해금 시험/.test(hm.gt) && /누적 복습만 남았어요/.test(hm.gt), '홈 해금 시험 한 줄 ' + hm.gt);
+  ok(hm.sp.length === 2 && /수능 핵심 필수/.test(hm.sp[0]) && /2\/12주/.test(hm.sp[0]) && /누적 복습 차례/.test(hm.sp[0]) && /WM 고등 Basic/.test(hm.sp[1]) && /1\/30주/.test(hm.sp[1]) && /2주차 열기 시험/.test(hm.sp[1]), '홈 내 단어장 진도 ' + JSON.stringify(hm.sp));
+  if (process.env.SHOT_DIR) for (const [tag, w, h] of [['phone', 390, 844], ['ipad', 820, 1180]]) {
+    await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(400);
+    await p.screenshot({ path: path.join(process.env.SHOT_DIR, 'home-' + tag + '.png'), fullPage: true });
+  }
+  await p.evaluate(() => document.querySelectorAll('#set-prog-list .sp-row')[1].click()); await p.waitForURL(/vocab\.html.*rec=wm-basic/); await p.waitForTimeout(500);
+  ok(/recWeek=1/.test(p.url()), '내 단어장 줄 누르면 그 단어장 주차 화면으로');
   await p.goto(BASE + '/vocab.html?stu=stu_1&name=' + encodeURIComponent('가나다')); await p.waitForTimeout(1500);
   await p.evaluate(() => selectSet('core')); await p.waitForTimeout(1500);
   await p.click('#rb-week'); await p.waitForTimeout(500);
@@ -626,8 +646,8 @@ async function lockedWeeksSuite() {
     locked: [...document.querySelectorAll('#week-grid .week-card.locked')].map((c) => ({ id: c.id, next: c.classList.contains('next'), t: c.innerText.replace(/\s+/g, ' ').trim() })),
   }));
   ok(cards.open.join() === 'wk-1,wk-2', '열린 주차 1·2주차만 카드 ' + cards.open.join());
-  ok(cards.locked.length === 10 && cards.locked[0].id === 'wk-lock-3' && cards.locked[9].id === 'wk-lock-12', '잠긴 주차 3~12주차 카드 ' + cards.locked.length + '개');
-  ok(cards.locked[0].next && !cards.locked[1].next && /2주차 통과하면 열려요/.test(cards.locked[0].t) && /11주차 통과하면 열려요/.test(cards.locked[9].t), '카드마다 해금 조건 (다음 주차 강조)');
+  ok(cards.locked.length === 2 && cards.locked[0].id === 'wk-lock-3' && cards.locked[1].id === 'wk-lock-rest', '잠긴 주차는 다음 한 장 + 나머지 한 줄 ' + JSON.stringify(cards.locked));
+  ok(cards.locked[0].next && /2주차 통과하면 열려요/.test(cards.locked[0].t) && /해금 시험/.test(cards.locked[0].t) && /4~12주차 · 9개 잠김/.test(cards.locked[1].t), '다음 주차 조건 + 나머지 개수');
   // 한 줄 넓은 모드 칸(혼동 단어쌍·단어·뜻 듣기)은 아이콘 왼쪽 → 같은 높이, 위쪽 6칸보다 낮음
   await p.evaluate(() => selectRange('all')); await p.waitForTimeout(400);
   const mh = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll('.mode-sel-btn')].map((b) => [b.dataset.mode, Math.round(b.getBoundingClientRect().height)])));
@@ -639,7 +659,7 @@ async function lockedWeeksSuite() {
   ok(/2주차 150단어 뜻 고르기/.test(sh.t) && /통과/.test(sh.t) && /누적 복습 50문항 중 45개/.test(sh.t) && /최근 41\/50/.test(sh.t), '팝업에 주간 시험 통과·누적복습 점수');
   ok(/해금 시험 보기/.test(sh.t) && !/w\d_\d|뜻\d_\d/.test(sh.t), '팝업에 해금 시험 버튼, 단어 목록 없음');
   await p.evaluate(() => closeLockSheet());
-  await p.click('#wk-lock-5'); await p.waitForTimeout(600);
+  await p.click('#wk-lock-rest'); await p.waitForTimeout(600);
   sh = await p.evaluate(() => document.getElementById('lk-sheet').innerText);
   ok(/먼저 3주차를 열어야 해요/.test(sh) && /3주차 열러 가기/.test(sh), '더 뒤 주차는 차례대로 열린다고 안내');
   await p.evaluate(() => [...document.querySelectorAll('#lk-sheet .lk-go')].pop().click()); await p.waitForTimeout(800);
@@ -651,7 +671,11 @@ async function lockedWeeksSuite() {
   const wm = await p.evaluate(() => ({ n: allWords.length, open: [...document.querySelectorAll('#week-grid .week-card:not(.locked)')].map((c) => c.id),
     locked: [...document.querySelectorAll('#week-grid .week-card.locked')].map((c) => ({ id: c.id, next: c.classList.contains('next'), t: c.innerText.replace(/\s+/g, ' ') })) }));
   ok(wm.n === 60 && wm.open.join() === 'wk-1', '워드마스터도 열린 1주차(Day 1)만 ' + wm.n + '개 ' + wm.open.join());
-  ok(wm.locked.length === 29 && wm.locked[0].id === 'wk-lock-2' && wm.locked[0].next && wm.locked[28].id === 'wk-lock-30' && /1주차 통과하면 열려요/.test(wm.locked[0].t), '워드마스터 잠긴 주차 2~30 카드 ' + wm.locked.length + '개');
+  ok(wm.locked.length === 2 && wm.locked[0].id === 'wk-lock-2' && wm.locked[0].next && wm.locked[1].id === 'wk-lock-rest' && /1주차 통과하면 열려요/.test(wm.locked[0].t) && /3~30주차 · 28개 잠김/.test(wm.locked[1].t), '워드마스터 잠긴 주차: 2주차 한 장 + 3~30 한 줄 ' + JSON.stringify(wm.locked));
+  if (process.env.SHOT_DIR) for (const [tag, w, h] of [['phone', 390, 844], ['ipad', 820, 1180]]) {
+    await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(400);
+    await p.screenshot({ path: path.join(process.env.SHOT_DIR, 'weeks-locked-' + tag + '.png'), fullPage: true });
+  }
   await p.click('#wk-lock-2'); await p.waitForTimeout(600);
   sh = await p.evaluate(() => document.getElementById('lk-sheet').innerText);
   ok(/1주차 40단어 뜻 고르기/.test(sh) && /2개까지 틀려도 통과/.test(sh) && !/누적 복습/.test(sh), '워드마스터 팝업: 주차 크기에 맞춘 문항·허용 오답, 1주차는 누적 복습 없음');
@@ -692,14 +716,14 @@ async function lockedWeeksSuite() {
   await g.evaluate(() => selectSet('core')); await g.waitForTimeout(1500);
   await g.click('#rb-week'); await g.waitForTimeout(500);
   const gc = await g.evaluate(() => ({ open: document.querySelectorAll('#week-grid .week-card:not(.locked)').length, locked: [...document.querySelectorAll('#week-grid .week-card.locked')].map((c) => c.innerText.replace(/\s+/g, ' ')) }));
-  ok(gc.open === 0 && gc.locked.length === 12 && gc.locked.every((t) => /로그인하면 열려요/.test(t)), '손님은 12주 모두 잠김 (로그인하면 열려요)');
+  ok(gc.open === 0 && gc.locked.length === 2 && gc.locked.every((t) => /로그인하면 열려요/.test(t)) && /2~12주차 · 11개 잠김/.test(gc.locked[1]), '손님은 12주 모두 잠김 (로그인하면 열려요) ' + JSON.stringify(gc.locked));
   await g.click('#wk-lock-1'); await g.waitForTimeout(500);
   ok(/로그인하러 가기/.test(await g.evaluate(() => document.getElementById('lk-sheet').innerText)), '손님 팝업은 로그인 안내');
   await g.evaluate(() => closeLockSheet());
   await g.evaluate(() => selectSet('wm-basic')); await g.waitForTimeout(1500);
   await g.click('#rb-week'); await g.waitForTimeout(500);
   const gw = await g.evaluate(() => ({ n: allWords.length, locked: [...document.querySelectorAll('#week-grid .week-card.locked')].map((c) => c.innerText.replace(/\s+/g, ' ')) }));
-  ok(gw.n === 0 && gw.locked.length === 30 && gw.locked.every((t) => /로그인하면 열려요/.test(t)), '손님은 워드마스터도 30주 모두 잠김 ' + gw.locked.length);
+  ok(gw.n === 0 && gw.locked.length === 2 && gw.locked.every((t) => /로그인하면 열려요/.test(t)) && /2~30주차 · 29개 잠김/.test(gw.locked[1]), '손님은 워드마스터도 30주 모두 잠김 ' + JSON.stringify(gw.locked));
   ok(!p._errs.length && !g._errs.length, '잠긴 주차 화면 오류 없음 ' + p._errs.concat(g._errs).join('|'));
 }
 

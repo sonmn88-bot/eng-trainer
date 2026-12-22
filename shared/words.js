@@ -83,6 +83,7 @@
     start: function (setId, kind) { return call('POST', '/start', { set: setId || 'core', kind: kind }); },
     submit: function (id, answers) { return call('POST', '/submit', { id: id, answers: answers }); },
     // 선생님
+    progress: function () { return call('GET', '/progress'); },
     adminGates: function (setId) { return call('GET', '/admin/gates?set=' + encodeURIComponent(setId || 'core')); },
     adminGate: function (data) { return call('POST', '/admin/gate', data); },
   };
