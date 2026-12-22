@@ -1,7 +1,7 @@
 # 인수인계: UI 다듬기 12가지 (2026-12-22, 브랜치 `feat/ui-polish`)
 
 ## 상태
-- main(v2.6.0)에서 갈라짐. **배포 안 함.** 단어 서버(workers) 변경 없음 → 화면만 배포하면 됨.
+- **2026-12-23 v2.7.0으로 main 배포.** 배포 전 `tests/run.sh` 229개 통과, `workers/`·`database.rules.json` 변경 없음(서버·규칙 재배포 불필요). 실기기 확인은 아직.
 - 여기서 통과: `node tests/static-check.js`, `roster-unit`, `worker-words`, `worker-audio`, 인라인 스크립트 `node --check`, `<script>` 개수, theme.css 선택자(439개 모두 유지, 60개 추가).
 - **못 돌림:** `tests/e2e.js` 실동작 검사(브라우저 실행 불가 환경). 새 검사 `uiPolishSuite`를 추가만 해 둠 → 처음 돌릴 때 검사 자체 오류가 있을 수 있음.
 
