@@ -896,6 +896,7 @@ async function uiPolishSuite() {
   let dialogs = 0; p.on('dialog', () => dialogs++);
   await p.evaluate(() => { showView('quiz'); renderQuiz(); askQuitQuiz(); }); await p.waitForTimeout(300);
   ok(await p.isVisible('#ask-sheet') && /그만할까요/.test(await p.textContent('#ask-sheet')) && dialogs === 0, '퀴즈 그만두기 = 화면 안 확인 시트');
+  ok(await p.evaluate(async () => { Utils.toast('가림 검사', { action: '버튼', onAction: () => {} }); askQuitQuiz(); await new Promise((r) => setTimeout(r, 50)); return !document.getElementById('app-toast').classList.contains('show'); }), '확인 시트가 뜨면 알림은 닫힘 (제목 안 가림)');
   await p.click('#ask-sheet .ask-no'); await p.waitForTimeout(300);
   ok(await p.evaluate(() => document.getElementById('view-quiz').style.display === 'block'), '"계속 풀기"면 퀴즈 그대로');
   ok(await p.evaluate(() => getComputedStyle(document.getElementById('vocab-teacher-btn')).display === 'none'), '학생에게는 선생님 모드 아이콘 숨김');

@@ -396,6 +396,7 @@ const Utils = {
     return new Promise(function (resolve) {
       var old = document.getElementById('ask-sheet');
       if (old && old._done) old._done(false);
+      Utils.hideToast(); // 알림이 시트 제목을 가리지 않게
       var bg = document.createElement('div');
       bg.className = 'sheet-bg ask-bg open';
       var sh = document.createElement('div');
