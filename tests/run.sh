@@ -48,6 +48,15 @@ for f in core-essential wm-basic wm-hyper1000 wm-suneung2000 wm-edu ebs-voca-int
   fi
   WORDS_TMP="$WORDS_TMP $t"
 done
+# 듣기 자료도 서버 전용 → 같은 방식 (LISTEN_SRC, 없으면 git 기록 LISTEN_REV)
+LISTEN_SRC="${LISTEN_SRC:-$PWD/../eng-trainer-private/listening}"
+LISTEN_REV="${LISTEN_REV:-e40072f}"
+mkdir -p data/listening
+for f in $(git ls-tree -r --name-only "$LISTEN_REV" data/listening); do
+  [ -f "$f" ] && continue
+  if [ -f "$LISTEN_SRC/${f##*/}" ]; then cp "$LISTEN_SRC/${f##*/}" "$f"; else git show "$LISTEN_REV:$f" > "$f"; fi
+  WORDS_TMP="$WORDS_TMP $f"
+done
 export WORDS_TMP
 
 PORT="${PORT:-8799}"

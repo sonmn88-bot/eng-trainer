@@ -187,6 +187,7 @@
 <script src="shared/utils.js"></script>
 <script src="shared/db.js"></script>
 <script src="shared/icons.js"></script>
+<script src="shared/words.js"></script>
 <script>
 var params = new URLSearchParams(location.search);
 var STU_ID = params.get('stu') || 'guest';
@@ -199,12 +200,9 @@ var progress = {};
 var scriptVisible = true;
 var audio = document.getElementById('player-audio');
 // 듣기 음원: 잠금 서버(Cloudflare Worker)에서 로그인한 학생에게만 몇 분짜리 링크를 받아 재생
-// AUDIO_API가 비어 있으면 예전 공개 주소를 씀
 var AUDIO_API = 'https://eng-trainer-audio.sonmn88.workers.dev';
-var AUDIO_PUBLIC = 'https://pub-01b22b967750499fbe6e99725c749e93.r2.dev/';
 var _audioSign = {}, _audioReq = 0, _audioRetried = false;
 async function getAudioUrl(dir, fileNum, fresh) {
-  if (!AUDIO_API) return AUDIO_PUBLIC + dir + '/' + fileNum + '.mp3';
   var c = _audioSign[dir];
   if (fresh || !c || c.expires - Date.now() / 1000 < 120) {
     var tok = await DB.idToken();
@@ -321,10 +319,9 @@ async function selectSet(setId) {
   if (!currentSetInfo) return;
 
   try {
-    var res = await fetch('data/listening/' + currentSetInfo.metaFile);
-    questions = await res.json();
+    questions = await Words.listening(currentSetInfo.id, currentSetInfo.metaFile);
   } catch(e) {
-    alert('메타 데이터를 불러올 수 없습니다.');
+    alert(e && e.status === 401 ? '듣기 자료는 로그인한 학생만 볼 수 있어요. 홈에서 로그인해 주세요.' : '메타 데이터를 불러올 수 없습니다.');
     return;
   }
 

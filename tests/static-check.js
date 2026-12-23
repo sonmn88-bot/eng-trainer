@@ -103,7 +103,11 @@ ok(coreInfo.totalWords === core.length, `_index.js totalWords ${coreInfo.totalWo
 const lcat = ctx.window.LISTENING_CATALOG || [];
 ok(lcat.length >= 15 && new Set(lcat.map((c) => c.id)).size === lcat.length, `듣기 회차 목록 ${lcat.length}개, id 중복 없음`);
 let lbad = [];
-lcat.forEach((c) => {
+// 듣기 파일은 서버 전용 → 검사 동안(run.sh가 복사)만 있음. 평소엔 저장소에 없어야 함
+const listenLocal = lcat.filter((c) => fs.existsSync(path.join(ROOT, 'data/listening', c.metaFile)));
+if (!process.env.WORDS_TMP) ok(!listenLocal.length, `서버 전용 듣기 파일이 사이트에 없음 (있음 ${listenLocal.length}개)`);
+ok(/Words\.listening\(/.test(read('listening.html')) && !/data\/listening\//.test(read('listening.html')), '듣기 화면이 서버 로더로 자료를 받음');
+listenLocal.forEach((c) => {
   let m; try { m = JSON.parse(read('data/listening/' + c.metaFile)); } catch (e) { lbad.push(c.id + ' 파일'); return; }
   if (m.length !== c.total) lbad.push(c.id + ' 문항 수');
   m.forEach((q) => {

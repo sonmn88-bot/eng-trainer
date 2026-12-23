@@ -20,6 +20,9 @@ data/words/mnemonics.js
 data/words/confuse-pairs.js
 data/words/phrases.js
 
+# 듣기 문항·대본도 서버(D1)에만. 원본은 저장소 밖 eng-trainer-private/listening
+data/listening/*.json
+
 # 비밀값 파일
 .env
 .env.*

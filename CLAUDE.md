@@ -21,7 +21,7 @@
 - `index.html` 메인·로그인, `vocab.html` 단어 학습, `teacher.html` 선생님 대시보드, `listening.html` 듣기
 - `shared/` 공통: `db.js`(Firebase), `utils.js`, `theme.css`
 - `data/_index.js` 단어 데이터 목록, `data/words/*.js` 단어 세트(core-essential, confuse-pairs 등), `data/listening/`
-- `audio/` 듣기 음원
+- 듣기 문항·대본은 서버(D1 blob `listen-{회차}`)에만, 로그인해야 받음(`Words.listening`). 원본은 저장소 밖 `eng-trainer-private/listening`, 넣기 = `workers/words/scripts/listening-to-sql.mjs`. 음원은 `eng-trainer-audio` Worker(비공개 R2) — 저장소·공개 주소에 두지 말 것
 - `sw.js` 서비스 워커(https에서만 등록): 앱 파일은 네트워크 우선이라 배포 즉시 반영. `data/words`·`data/listening`은 저장본 먼저(다음 방문에 갱신) → 단어 파일 구조를 크게 바꾸면 `sw.js`의 `CACHE` 이름(et-v1→v2)도 올릴 것
 - `review.html` + `shared/srs.js` **N회독 노선**(간격 반복, 수능핵심필수): 단계 1→6, 맞히면 1·3·7·14·30일 뒤, 틀리면 1단계·내일. 숙달=3단계↑. 복습을 다 끝내야 새 단어(하루 30개) 열림. 저장 `students/{id}/srs/{단어키}={s,d}`, `srsDay={day,newDone}`, `srsInit`(기존 학생은 첫 입장 때 맞힌 단어를 2단계로 시작). 홈 첫 카드(`renderSrsCard`)가 주 버튼, 선생님 학생 목록에 숙달·밀린 복습 표시
 - 시험지 메일: 선생님 시험 탭 '메일로 보내기' → 한→영·영→한 시험지 PDF(html2pdf.js 0.10.1, cdnjs) → 선생님이 만든 Google Apps Script 웹 앱(받는 사람=스크립트 주인)으로 POST(no-cors). 주소·토큰은 `teacherConfig/mailHook`(관리자만). 설정 탭 '시험지 메일 연결'에서 코드 복사·주소 저장. 메일 주소는 어디에도 저장 안 함

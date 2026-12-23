@@ -594,6 +594,43 @@ async function audioLockSuite() {
   ok(!p._errs.length && !g._errs.length, '잠금 연결 오류 없음 ' + p._errs.concat(g._errs).join('|'));
 }
 
+// 듣기 문항·대본은 서버에서만 (단어 잠금 서버 /data, 가짜로 연결: 토큰 없으면 401)
+async function listeningServerSuite() {
+  console.log('\n## 듣기 자료 서버 (로그인한 학생만)');
+  await reset({ settings: { appName: 'T' }, students: { stu_1: { id: 'stu_1', name: '가나다', password: 'abcd' } } });
+  const meta = fs.readFileSync(path.join(ROOT, 'data/listening/2026-suneung-meta.json'), 'utf8');
+  const H = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Authorization, Content-Type' };
+  const asked = [];
+  const connect = async (p) => {
+    p._files = [];
+    p.on('request', (r) => { if (/data\/listening\//.test(r.url())) p._files.push(r.url()); });
+    p.on('dialog', (d) => { p._alert = d.message(); });
+    await p.context().addInitScript(() => { window.WORDS_API_OVERRIDE = 'https://words.test'; });
+    await p.route(/^https:\/\/words\.test\//, (r) => {
+      if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: H });
+      const u = new URL(r.request().url());
+      const auth = r.request().headers()['authorization'] || '';
+      if (u.searchParams.get('name') !== 'listen-2026-suneung') return r.fulfill({ status: 404, headers: H, contentType: 'application/json', body: '{"error":"no data"}' });
+      asked.push(auth);
+      if (!auth) return r.fulfill({ status: 401, headers: H, contentType: 'application/json', body: '{"error":"login"}' });
+      r.fulfill({ headers: H, contentType: 'application/json', body: meta });
+    });
+  };
+  const p = await page(); await connect(p);
+  ok(await studentLogin(p, '가나다', 'abcd'), '학생 입장');
+  await setRules(STRICT);
+  await p.goto(BASE + '/listening.html?stu=stu_1&name=' + encodeURIComponent('가나다')); await p.waitForTimeout(2000);
+  await p.evaluate(() => selectSet('2026-suneung')); await p.waitForTimeout(1500);
+  ok(/^Bearer \S{20,}/.test(asked[asked.length - 1] || ''), '로그인 토큰을 보내 듣기 자료를 받음');
+  ok((await p.$$('#q-list .q-list-item')).length === JSON.parse(meta).length, '로그인 학생은 전 문항 표시');
+  ok(!p._files.length, '사이트의 듣기 파일은 부르지 않음');
+  const g = await page(); await connect(g);
+  await g.goto(BASE + '/listening.html?stu=guest&name=g'); await g.waitForTimeout(2000);
+  await g.evaluate(() => selectSet('2026-suneung')); await g.waitForTimeout(1500);
+  ok(/로그인한 학생만/.test(g._alert || '') && !(await g.$$('#q-list .q-list-item')).length, '손님은 문항 없이 로그인 안내');
+  ok(!p._errs.length && !g._errs.length, '듣기 서버 연결 오류 없음 ' + p._errs.concat(g._errs).join('|'));
+}
+
 // 잠긴 주차 화면: 카드마다 해금 조건 + 누르면 진행 상황 팝업 (단어 잠금 서버는 가짜로 연결)
 async function lockedWeeksSuite() {
   console.log('\n## 잠긴 주차 화면 (단어 잠금)');
@@ -969,6 +1006,7 @@ async function uiPolishSuite() {
     await listeningSuite();
     await vocabListenSuite();
     await audioLockSuite();
+    await listeningServerSuite();
     await rosterSuite();
     await lockedWeeksSuite();
     await gateTeacherSuite();

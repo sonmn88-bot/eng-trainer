@@ -221,6 +221,17 @@ ok(gateN() === before, '진도 보기는 기록을 새로 만들지 않음');
 ok((await call('GET', '/progress', null)).status === 401, '진도 보기도 로그인 필요');
 ok((await call('GET', '/progress', 'T1')).j.sets.length === 0, '선생님 계정은 빈 목록');
 
+// 듣기 문항·대본: /data?name=listen-{회차} — 로그인한 사람만
+sq.prepare('INSERT INTO blob VALUES (?, ?, ?)').run('listen-2027-suneung', 1, '[{"num":1');
+sq.prepare('INSERT INTO blob VALUES (?, ?, ?)').run('listen-2027-suneung', 2, '}]');
+const L = '/data?name=listen-2027-suneung';
+r = await call('GET', L, null);
+ok(r.status === 401 && !Array.isArray(r.j), '듣기 자료는 로그인 없으면 401');
+ok((await call('GET', L, 'NOBODY')).status === 401, '앱에 등록 안 된 계정도 401');
+r = await call('GET', L, 'U1');
+ok(r.status === 200 && r.j.length === 1 && r.j[0].num === 1, '학생은 조각을 이어 붙인 듣기 자료를 받음');
+ok((await call('GET', L, 'T1')).status === 200, '선생님도 받음');
+
 Date.now = realNow;
 console.log(fail ? `worker-words: ${fail}개 실패` : 'worker-words: 통과');
 process.exit(fail ? 1 : 0);

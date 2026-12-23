@@ -87,6 +87,11 @@
       }, Promise.resolve()).then(function () { if (failed) extras = null; }); // 실패한 게 있으면 다음 호출 때 다시
       return extras;
     },
+    // 듣기 문항·대본 (회차 하나). 서버에서는 로그인한 사람만 (/data, 이름 listen-{회차 id})
+    listening: async function (setId, file) {
+      if (API) return call('GET', '/data?name=' + encodeURIComponent('listen-' + setId), null, 15000);
+      return (await fetch('data/listening/' + file)).json();
+    },
     // 해금 시험 (학생)
     state: function (setId) { return call('GET', '/state?set=' + encodeURIComponent(setId || 'core')); },
     start: function (setId, kind) { return call('POST', '/start', { set: setId || 'core', kind: kind }); },
