@@ -7,7 +7,7 @@
 
 ## 로그인·보안 (2026-11 적용)
 - Firebase Auth(이메일/비밀번호). 학생: 이름 → `loginIndex/{이름키}` → 내부 이메일 `{학생ID}[.v버전]@students.eng-trainer.app`. 선생님: `teacher@eng-trainer.app`, 관리자는 `admins/{uid}: true`
-- DB 규칙 `database.rules.json`: 학생은 `students/{id}/uid`가 자기 uid인 데이터만, 관리자는 전체. 공개 읽기는 `loginIndex/{이름키}` 한 건 조회만(로그인 전 이름→학생ID 찾기). `settings` 등 나머지는 로그인 필요(2026-12). 로그인 전 화면은 `getSettings`가 기본값을 주고 `showMain`에서 다시 읽음
+- DB 규칙 `database.rules.json`: 학생은 `students/{id}/uid`가 자기 uid인 데이터만, 관리자는 전체. 공개 읽기는 `loginIndex/{이름키}` 한 건 조회만(로그인 전 이름→학생ID 찾기). `settings` 등 나머지는 로그인 필요(2026-12). 로그인 전 화면은 `getSettings`가 기본값(수능일만 이 기기에 적어 둔 `suneung_date`)을 주고 `showMain`에서 다시 읽은 뒤 `renderDday`
 - 규칙 배포: `npx firebase-tools deploy --only database --project eng-trainer-65cac` (규칙 바꾸면 에뮬레이터로 먼저 검증)
 - 첫 입장(계정 없음·비번 초기화)은 선생님이 만든 1회용 입장 코드 필요: `invites/{id}`(관리자만) ↔ 학생이 `students/{id}/uid`와 `claims/{id}`={uid,code}를 한 번에 써야 규칙 통과, 이메일도 정확히 일치해야 함 (2026-12). 규칙과 화면은 같이 배포할 것(따로 올리면 첫 입장 깨짐)
 - `students/{id}`는 관리자만 쓰기. 학생은 학습 칸(lastSeen·sessionToken·lastActive·studyTime·streak·weakWords·correctWords·srs·srsDay·srsInit, 첫 입장 때 password 지우기·같은 loginKey)만. 새 학생 쓰기 칸을 만들면 규칙에 그 칸을 추가

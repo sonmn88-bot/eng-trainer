@@ -3208,7 +3208,7 @@ function renderSettings() {
   var emojiEl = document.getElementById('set-app-emoji');
   if (emojiEl) emojiEl.value = settings.appEmoji || '📖';
   var sdEl = document.getElementById('set-suneung-date');
-  if (sdEl) sdEl.value = settings.suneungDate || '2026-11-19';
+  if (sdEl) sdEl.value = settings.suneungDate || '';
   // 추천 단어장 초기화
   setTimeout(function(){ initRecSetSelect(); }, 200);
   // 시험 일정 초기화

@@ -378,14 +378,25 @@ const DB = {
   async getSettings() {
     const { db, ref, get } = await initDB();
     // 설정은 로그인한 사람만 읽을 수 있음(규칙). 로그인 전에는 기본값만 쓰고, 로그인 뒤 다시 읽는다
-    if (!_auth.currentUser) return { appName: 'English Trainer' };
+    // 수능일만 이 기기에 적어 둔 마지막 값을 씀 (로그인 전 화면 D-day용)
+    if (!_auth.currentUser) return { appName: 'English Trainer', suneungDate: this._savedSuneung() };
     const snap = await get(ref(db, 'settings'));
-    return snap.exists() ? snap.val() : { appName: 'English Trainer', teacherPw: '1234' };
+    const st = snap.exists() ? snap.val() : { appName: 'English Trainer', teacherPw: '1234' };
+    this._savedSuneung(st.suneungDate || '');
+    return st;
+  },
+
+  _savedSuneung(v) {
+    try {
+      if (v !== undefined) localStorage.setItem('suneung_date', v);
+      return localStorage.getItem('suneung_date') || '';
+    } catch (e) { return ''; }
   },
 
   async saveSettings(data) {
     const { db, ref, update } = await initDB();
     await update(ref(db, 'settings'), data);
+    if (data.suneungDate) this._savedSuneung(data.suneungDate);
   },
 
   async updateStreak(stuId) {

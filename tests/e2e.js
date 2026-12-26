@@ -390,6 +390,21 @@ async function srsSuite() {
       dday: document.getElementById('ht-dday').textContent, srsY: document.getElementById('srs-card').getBoundingClientRect().top };
   });
   ok(home.goes.join() === 'srs-go' && home.top && !home.hero && !home.greet && home.bm, '홈: 초록 버튼은 노선 카드 하나, 맨 위 한 줄, 제목·인사 숨김, 북마크 복습은 한 줄 ' + JSON.stringify(home));
+  // D-day: 저장한 수능일이 로그인 전 처음 쓰는 기기(표시 없음)·로그인 직후·자동 로그인·로그아웃 뒤 첫 화면에 맞게 나오는지
+  {
+    const d = new Date(); d.setDate(d.getDate() + 50); const z = (n) => String(n).padStart(2, '0');
+    await rest('settings', { owner: true, method: 'PATCH', body: JSON.stringify({ suneungDate: `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}` }) });
+    const q = await page(); await q.goto(BASE + '/index.html'); await q.waitForTimeout(2000);
+    ok((await q.textContent('#dday-count')) === '', '처음 쓰는 기기 로그인 전: 수능 완료로 안 나옴 (' + await q.textContent('#dday-count') + ')');
+    await studentLogin(q, '가나다', 'abcd', 'abcd');
+    ok((await q.textContent('#ht-dday')) === 'D-50', '로그인 직후 D-day (' + await q.textContent('#ht-dday') + ')');
+    await q.evaluate(() => sessionStorage.clear()); await q.reload(); await q.waitForTimeout(4000);
+    ok((await q.textContent('#ht-dday')) === 'D-50', '자동 로그인 D-day (' + await q.textContent('#ht-dday') + ')');
+    await q.evaluate(async () => { sessionStorage.clear(); await new Promise((r) => { const x = indexedDB.deleteDatabase('firebaseLocalStorageDb'); x.onsuccess = x.onerror = x.onblocked = r; }); });
+    await q.goto('about:blank'); await q.goto(BASE + '/index.html'); await q.waitForTimeout(2500);
+    ok(await q.isVisible('#view-login') && (await q.textContent('#dday-count')) === 'D-50', '로그아웃 뒤 첫 화면 D-day (' + await q.textContent('#dday-count') + ')');
+    await q.context().close();
+  }
   ok(home.srsY < 260, '오늘 할 일 카드가 첫 화면 위쪽 (' + Math.round(home.srsY) + 'px)');
   await p.click('#srs-go'); await p.waitForURL(/review\.html/); await p.waitForTimeout(3000);
   const st0 = await getJ('students/stu_1');

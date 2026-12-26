@@ -1035,26 +1035,33 @@ async function init() {
     if (qEl) qEl.textContent = QUOTES[qi];
   } catch(e) {}
 
-  // D-day 계산 - settings.suneungDate 기반 (선생님이 변경 가능, 기본값 2026-11-19)
+  // 로그인 전 화면의 D-day. 로그인한 경우는 showMain이 설정을 다시 읽은 뒤 그림
+  if (!state.stuId) renderDday();
+}
+
+// D-day: 선생님이 저장한 settings.suneungDate 기준. 날짜를 모르면(로그인 전 처음 쓰는 기기) 아무것도 안 띄움
+function renderDday() {
   try {
-    var _sdStr = (state.settings && state.settings.suneungDate) || '2026-11-19';
-    var _sp = _sdStr.split('-');
+    var ddayEl = document.getElementById('dday-count');
+    var ddayDetail = document.getElementById('dday-detail');
+    var htd = document.getElementById('ht-dday');
+    var sd = state.settings && state.settings.suneungDate;
+    ddayEl.textContent = ''; ddayDetail.textContent = ''; htd.textContent = '';
+    if (!sd) return;
+    var _sp = sd.split('-');
     var _n = new Date();
     var _t0 = new Date(_n.getFullYear(),_n.getMonth(),_n.getDate()).getTime();
     var _s0 = new Date(parseInt(_sp[0]),parseInt(_sp[1])-1,parseInt(_sp[2])).getTime();
     var diff = Math.round((_s0 - _t0) / 86400000);
-    var ddayEl = document.getElementById('dday-count');
-    var ddayDetail = document.getElementById('dday-detail');
-    if (ddayEl) {
-      if (diff > 0) { ddayEl.textContent = 'D-' + diff; if(ddayDetail) ddayDetail.textContent = '수능까지'; }
-      else if (diff === 0) { ddayEl.textContent = 'D-DAY!'; }
-      else { ddayEl.textContent = '수능 완료 🎉'; }
-      var htd = document.getElementById('ht-dday'); if (htd) htd.textContent = diff >= 0 ? ddayEl.textContent : '';
-      // D-100 특별 이벤트 체크
-      checkD100Event(diff);
-      // 학습 목표 달성 예측
-      if (diff > 0) predictStudyGoal(diff);
-    }
+    if (diff > 0) { ddayEl.textContent = 'D-' + diff; ddayDetail.textContent = '수능까지'; }
+    else if (diff === 0) { ddayEl.textContent = 'D-DAY!'; }
+    else { ddayEl.textContent = '수능 완료 🎉'; }
+    htd.textContent = diff >= 0 ? ddayEl.textContent : '';
+    if (!state.stuId) return;
+    // D-100 특별 이벤트 체크
+    checkD100Event(diff);
+    // 학습 목표 달성 예측
+    if (diff > 0) predictStudyGoal(diff);
   } catch(e) {}
 }
 
@@ -1272,6 +1279,7 @@ async function showMain() {
     window._cachedResults = await DB.getResults(state.stuId);
     window._cachedWeakWords = await DB.getWeakWords(state.stuId);
   } catch(e) { window._cachedResults = []; window._cachedWeakWords = []; }
+  renderDday();
 
   // 비밀번호 미설정 학생이면 강제 설정 팝업
   // sessionStorage: 탭 단위 세션 동안만 유지 (페이지 이동/뒤로가기 후에도 유지)
