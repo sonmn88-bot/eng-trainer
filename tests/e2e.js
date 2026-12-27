@@ -1167,13 +1167,69 @@ async function wordExampleSuite() {
   ok(!direct.length && !p._errs.length, '키 없는 직접 호출 없음, 화면 오류 없음 ' + direct.concat(p._errs).join('|'));
 }
 
+async function feedbackSuite() {
+  console.log('\n## 퀴즈 오답 분석 (AI)');
+  const p = await studentVocab({ settings: { appName: 'T' }, students: { stu_1: { id: 'stu_1', name: '가나다', password: 'abcd' } } });
+  let mode = 'ok'; const asked = [], direct = [];
+  await p.context().addInitScript(() => { window.WORDS_API_OVERRIDE = 'https://words.test'; });
+  await p.route(/^https:\/\/words\.test\//, async (r) => {
+    const H = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' }, J = (st, o) => r.fulfill({ status: st, contentType: 'application/json', headers: H, body: JSON.stringify(o) });
+    if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: H });
+    if (!/\/feedback$/.test(r.request().url())) return J(404, {});
+    asked.push(JSON.parse(r.request().postData()));
+    if (mode === 'limit') return J(429, { error: 'limit' });
+    if (mode === 'down') return J(503, { error: 'ai' });
+    if (mode === 'blank') return J(200, { total: 3, blank: 3, seen: 0, points: [], tip: '' });
+    if (mode === 'slow') await new Promise((x) => setTimeout(x, 1200));
+    return J(200, { total: 14, blank: 2, seen: 10, points: [{ words: ['adapt', 'affect'], text: "'채택하다'는 adopt의 뜻이고 '효과'는 effect의 뜻이에요. 철자가 비슷한 단어와 헷갈렸어요." }, { words: ['reluctant'], text: "'거절하다'는 <b>동사</b>인데 reluctant는 '꺼리는'이라는 상태를 말해요." }],
+      tip: 'adapt와 adopt, affect와 effect를 나란히 적고 뜻을 번갈아 세 번씩 말해 보세요.' });
+  });
+  p.on('request', (q) => { if (/anthropic/.test(q.url())) direct.push(q.url()); });
+  await p.goto(BASE + '/vocab.html?stu=stu_1&name=x'); await p.waitForTimeout(2000);
+  const W = [['adapt', '적응하다', '채택하다'], ['affect', '영향을 미치다', '효과'], ['reluctant', '꺼리는, 마지못한', '거절하다'], ['vague', '모호한', '몰라']];
+  // 타이핑 퀴즈를 실제로 풀어 결과 화면까지 (n개 틀림, 나머지는 맞힘)
+  const play = async (n) => {
+    await p.evaluate((ws) => { currentMode = 'quiz'; Object.assign(quiz, { words: ws.map((w) => [w[0], w[1]]), idx: 0, correct: 0, wrong: 0, results: [], history: [], weakStreakMap: {}, wrongCountMap: {} }); showView('quiz'); renderQuiz(); }, W);
+    for (let i = 0; i < W.length; i++) { await p.fill('#quiz-ans', i < n ? W[i][2] : W[i][1].split(',')[0]); await p.evaluate(() => submitAns()); await p.waitForTimeout(60); await p.evaluate(() => nextWord()); await p.waitForTimeout(60); }
+    await p.waitForSelector('#view-result', { state: 'visible' });
+  };
+  const box = () => p.innerText('#ai-feedback-content'), btn = () => p.innerText('#ai-feedback-btn'), vis = (s) => p.isVisible(s);
+  const press = () => p.evaluate(() => document.getElementById('ai-feedback-btn').click()); // 배지·레벨 팝업이 떠 있어도 눌리게
+  const shot = async (n) => { if (!process.env.SHOT_DIR) return; for (const [tag, w, h] of [['phone', 390, 844], ['small', 320, 640], ['ipad', 820, 1180]]) for (const th of ['light', 'dark']) {
+    await p.setViewportSize({ width: w, height: h }); await p.evaluate((t) => document.documentElement.setAttribute('data-theme', t), th); await p.waitForTimeout(150);
+    await p.locator('#ai-feedback-wrap').scrollIntoViewIfNeeded(); await p.screenshot({ path: path.join(process.env.SHOT_DIR, `fb-${n}-${tag}-${th}.png`), fullPage: true }); }
+    await p.setViewportSize({ width: 390, height: 844 }); await p.evaluate(() => document.documentElement.setAttribute('data-theme', 'light')); };
+
+  await play(2); ok(!(await vis('#ai-feedback-wrap')), '틀린 단어가 1~2개면 분석 버튼 없음');
+  await play(4); ok(await vis('#ai-feedback-btn') && /분석 받기/.test(await btn()) && !(await vis('#ai-feedback-content')), '3개 이상 틀리면 분석 버튼');
+  await press(); await p.waitForTimeout(400); let t = await box();
+  ok(/뜻을 쓴 답 10개를 봤어요. 뜻을 안 쓴 2개는 뺐어요. 한 번에 10개까지만 봐서 2개는 빠졌어요/.test(t) && /adapt, affect/.test(t) && /<b>동사<\/b>/.test(t) && /번갈아/.test(t) && /틀릴 수 있어요/.test(t) && /분석 완료/.test(await btn()), '분석이 나옴 (태그는 글자로) ' + t.slice(0, 60));
+  ok(JSON.stringify(Object.keys(asked[0])) === '["items"]' && asked[0].items.length === 4 && JSON.stringify(Object.keys(asked[0].items[0])) === '["word","ko","input"]' && asked[0].items[0].input === '채택하다', '틀린 단어·뜻·답만 보냄 ' + JSON.stringify(asked[0]));
+  ok(await p.evaluate(() => { const w = document.getElementById('ai-feedback-wrap'); return w.scrollWidth <= w.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth; }), '가로로 넘치지 않음'); await shot('1-ok');
+  mode = 'down'; await play(4); ok(!(await vis('#ai-feedback-content')) && /분석 받기/.test(await btn()), '새 퀴즈를 끝내면 처음 상태로');
+  await press(); await p.waitForTimeout(400);
+  ok(/가져오지 못했어요/.test(await box()) && /다시 시도/.test(await btn()) && await p.isEnabled('#ai-feedback-btn'), 'AI가 안 되면 완료로 안 보이고 다시 누를 수 있음'); await shot('2-down');
+  mode = 'ok'; await press(); await p.waitForTimeout(400); ok(/번갈아/.test(await box()), '다시 누르면 나옴');
+  mode = 'limit'; await play(4); await press(); await p.waitForTimeout(400);
+  ok(/오늘 받을 수 있는 분석을 다 썼어요/.test(await box()) && !(await vis('#ai-feedback-btn')), '한도가 차면 이유만, 완료로 안 보임'); await shot('3-limit');
+  mode = 'blank'; await play(4); ok(await vis('#ai-feedback-btn'), '다음 퀴즈에서는 버튼이 다시 보임'); await press(); await p.waitForTimeout(400);
+  ok(/뜻을 쓴 답이 없어서/.test(await box()), '쓴 답이 없으면 그렇다고 알려 줌'); await shot('4-blank');
+  // 기다리는 사이 다른 퀴즈를 끝내면 앞 분석이 새 결과에 붙지 않음
+  mode = 'slow'; await play(4); await press(); await play(4); await p.waitForTimeout(1500);
+  ok(!(await vis('#ai-feedback-content')) && /분석 받기/.test(await btn()), '늦게 온 앞 퀴즈 분석은 버림');
+  // 4지선다·속도 인식 결과에는 앞 퀴즈 분석이 남지 않음
+  await p.evaluate(() => { quiz.results = [1, 2, 3].map((i) => ({ word: 'w' + i, ko: '뜻', correct: false })); showResult(0, 3); renderResultDetail(0, 3); });
+  ok(!(await vis('#ai-feedback-wrap')), '다른 방식의 결과 화면에는 앞 퀴즈 분석이 안 남음');
+  ok(!direct.length && !p._errs.length, '키 없는 직접 호출 없음, 화면 오류 없음 ' + direct.concat(p._errs).join('|'));
+}
+
 (async () => {
   if (!SDK || !fs.existsSync(path.join(SDK, 'firebase-app.js'))) { console.error('FIREBASE_SDK_DIR 없음 (tests/run.sh로 실행하세요)'); process.exit(2); }
   browser = await chromium.launch();
   try {
     const all = { security: securitySuite, bookmark: bookmarkSuite, sticker: stickerSuite, chart: chartSuite, sw: swSuite, srs: srsSuite, mail: mailSuite, listening: listeningSuite,
       vocabListen: vocabListenSuite, audioLock: audioLockSuite, listeningServer: listeningServerSuite, roster: rosterSuite, lockedWeeks: lockedWeeksSuite, gateTeacher: gateTeacherSuite,
-      uiPolish: uiPolishSuite, photo: photoWordsSuite, example: wordExampleSuite };
+      uiPolish: uiPolishSuite, photo: photoWordsSuite, example: wordExampleSuite, feedback: feedbackSuite };
     const only = (process.env.ONLY || '').split(',').filter(Boolean), names = Object.keys(all).filter((n) => !only.length || only.includes(n));
     if (!names.length) throw new Error('ONLY에 맞는 묶음 없음: ' + process.env.ONLY);
     for (const n of names) await all[n]();

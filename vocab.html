@@ -3809,6 +3809,7 @@ async function finishQuiz() {
       document.getElementById('ai-feedback-content').style.display = 'none';
       document.getElementById('ai-feedback-btn').textContent = '분석 받기';
       document.getElementById('ai-feedback-btn').disabled = false;
+      document.getElementById('ai-feedback-btn').style.display = '';
       window._lastWrongOnes = wrongOnes;
     } else {
       aiFeedbackWrap.style.display = 'none';
@@ -3818,6 +3819,8 @@ async function finishQuiz() {
 
 function showResult(score, total, skipSave) {
   showView('result');
+  document.getElementById('ai-feedback-wrap').style.display = 'none'; // 앞 퀴즈의 분석이 남지 않게 (타이핑 퀴즈만 finishQuiz에서 다시 켬)
+  window._lastWrongOnes = null;
   var wrongWords = (quiz.results || []).filter(function(r) { return !r.correct; });
   var retryWrap = document.getElementById('btn-retry-wrap');
   if (retryWrap) retryWrap.style.display = wrongWords.length ? 'block' : 'none';
@@ -4172,41 +4175,29 @@ async function requestAIFeedback() {
   btn.textContent = '분석 중...';
   btn.disabled = true;
   content.style.display = 'block';
-  content.textContent = '🤖 AI가 오답 패턴을 분석하고 있어요...';
-
-  var wrongList = wrongOnes.slice(0, 10).map(function(r) {
-    return r.word + '(' + r.ko + ') → 학생 답: ' + (r.input || '(공백)');
-  }).join('\n');
-
-  var score = Math.round((quiz.correct / quiz.words.length) * 100);
-
+  content.textContent = '틀린 답을 살펴보고 있어요...';
   try {
-    var res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
-        max_tokens: 300,
-        messages: [{
-          role: 'user',
-          content: '수능 영어 단어 퀴즈에서 틀린 단어 목록이야.\n' +
-            '점수: ' + score + '%\n' +
-            '틀린 단어:\n' + wrongList + '\n\n' +
-            '다음 형식으로 짧게 피드백 해줘 (한국어, 3문장 이내):\n' +
-            '1. 오답 패턴 (어떤 공통점이 있는지)\n' +
-            '2. 학습 조언 (구체적으로)\n' +
-            '이모지 1개씩만 써.'
-        }]
-      })
-    });
-    var data = await res.json();
-    var text = (data.content && data.content[0] && data.content[0].text) || '분석 결과를 가져올 수 없습니다.';
-    content.textContent = text;
+    var r = await Words.feedback(wrongOnes);
+    if (window._lastWrongOnes !== wrongOnes) return; // 기다리는 사이 다른 퀴즈를 끝냄
+    if (!r.seen) {
+      content.textContent = '뜻을 쓴 답이 없어서 왜 틀렸는지는 알 수 없어요. 아래 ‘틀린 단어만 다시’에서 떠오르는 뜻을 하나라도 적어 보세요.';
+    } else {
+      var rest = r.total - r.blank - r.seen;
+      content.innerHTML = '<div class="aifb-note">뜻을 쓴 답 ' + r.seen + '개를 봤어요.' +
+          (r.blank ? ' 뜻을 안 쓴 ' + r.blank + '개는 뺐어요.' : '') + (rest > 0 ? ' 한 번에 ' + r.seen + '개까지만 봐서 ' + rest + '개는 빠졌어요.' : '') + '</div>' +
+        r.points.map(function(p) {
+          return '<div class="aifb-row"><b class="aifb-words">' + Utils.esc(p.words.join(', ')) + '</b>' + Utils.esc(p.text) + '</div>';
+        }).join('') +
+        '<div class="aifb-row"><b>이렇게 해 보세요</b>' + Utils.esc(r.tip) + '</div>' +
+        '<div class="aifb-note">AI가 쓴 글이라 틀릴 수 있어요.</div>';
+    }
     btn.textContent = '✓ 분석 완료';
   } catch(e) {
-    content.textContent = 'AI 분석 중 오류가 발생했습니다.';
+    if (window._lastWrongOnes !== wrongOnes) return;
+    content.textContent = e.why;
     btn.textContent = '다시 시도';
     btn.disabled = false;
+    if (e.done) btn.style.display = 'none'; // 오늘은 다시 눌러도 안 됨
   }
 }
 initLibrary().then(function(){

@@ -6,6 +6,7 @@
 //   GET  /data?name=examples      예문·연상법·혼동 단어쌍 (로그인 필요)
 //   POST /lookup {words}         내 단어 사진 등록용 뜻 찾기 (한 번에 80개까지). 뜻만 주고 어느 단어장·주차인지는 알려 주지 않음
 //   POST /example {word, ko}     내 단어 예문 만들기 (example.js, 하루 횟수 제한, 만든 것은 저장해 다시 씀)
+//   POST /feedback {items}       퀴즈 오답 분석 (feedback.js, 하루 횟수 제한, 저장 안 함)
 //   GET  /progress                (학생) 단어장별 열린 주차·단계 — 기록 있는 단어장만, 새 기록은 안 만듦 (홈 '내 단어장')
 //   GET  /state?set=core          지금 주차·단계·다시 볼 수 있는 시각·이번 주차 최근 점수(fullLast·cumLast)
 //   POST /start {set, kind}        시험지(정답 없이). kind = full(이번 주 전체) | wrong(틀린 것만) | cum(누적 복습)
@@ -15,6 +16,7 @@
 // 단어는 D1(words 표)에만 있다. 공개 저장소·사이트에는 두지 않는다.
 
 import { example } from './example.js';
+import { feedback } from './feedback.js';
 
 const JWKS_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 export const RULES = {
@@ -56,6 +58,7 @@ export default {
       if (route('GET', '/data')) return out(await getData(env, url.searchParams.get('name')));
       if (route('POST', '/lookup')) return out(await lookup(env, await body(req)));
       if (route('POST', '/example')) { const [st, o] = await example(env, who, await body(req)); return out(json(o, st)); }
+      if (route('POST', '/feedback')) { const [st, o] = await feedback(env, who, await body(req)); return out(json(o, st)); }
       if (route('GET', '/state')) return out(await getState(env, who, set));
       if (route('GET', '/progress')) return out(await getProgress(env, who));
       if (route('POST', '/start')) return out(await start(env, who, await body(req)));

@@ -116,6 +116,19 @@
         throw e;
       }
     },
+    // 퀴즈 오답 분석 (단어 서버가 AI로). 반환 {total, blank, seen, points, tip}. 안 되면 e.why에 이유, 오늘은 더 안 되면 e.done
+    feedback: async function (wrongs) {
+      try {
+        if (!API) throw new Error('no api');
+        return await call('POST', '/feedback', { items: wrongs.map(function (r) { return { word: r.word, ko: r.ko, input: r.input || '' }; }) }, 30000);
+      } catch (e) {
+        e.done = e.message === 'limit' || e.message === 'full' || e.message === 'login';
+        e.why = e.message === 'login' ? '로그인한 학생만 분석을 받을 수 있어요.'
+          : e.done ? '오늘 받을 수 있는 분석을 다 썼어요. 아침 9시가 지나면 다시 받을 수 있어요.'
+          : '지금은 분석을 가져오지 못했어요. 잠시 뒤 다시 눌러 주세요.';
+        throw e;
+      }
+    },
     // 해금 시험 (학생)
     state: function (setId) { return call('GET', '/state?set=' + encodeURIComponent(setId || 'core')); },
     start: function (setId, kind) { return call('POST', '/start', { set: setId || 'core', kind: kind }); },

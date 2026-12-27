@@ -52,9 +52,10 @@ function textOf(r) {
   const m = r && r.choices && r.choices[0] && r.choices[0].message;
   return (m && m.content) || (r && r.response) || '';
 }
-async function ask(ai, model, q, hint) {
-  const input = { messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: JSON.stringify({ word: q.word, meaning: q.ko }) + (hint ? '\n' + hint : '') }],
-    max_completion_tokens: EX_RULES.maxTokens, temperature: 0.5 };
+// AI 한 번 부르기 (오답 분석 feedback.js와 같이 씀)
+export async function ask(ai, model, system, user, maxTokens, temperature) {
+  model = model || MODEL;
+  const input = { messages: [{ role: 'system', content: system }, { role: 'user', content: user }], max_completion_tokens: maxTokens, temperature };
   if (/gemma-4|qwen3/.test(model)) input.chat_template_kwargs = { enable_thinking: false }; // 생각하는 글에 토큰을 쓰지 않게
   let timer;
   try {
@@ -67,7 +68,7 @@ export async function makeExample(ai, model, q, canCall) {
   let best = null, last = '';
   for (let i = 0; i < 2; i++) {
     if (!(await canCall())) return best || { error: 'full' };
-    const text = await ask(ai, model || MODEL, q, i ? 'The last answer was not usable. Follow the format exactly, use the word itself, and translate it as: ' + q.ko : '');
+    const text = await ask(ai, model, SYSTEM, JSON.stringify({ word: q.word, meaning: q.ko }) + (i ? '\nThe last answer was not usable. Follow the format exactly, use the word itself, and translate it as: ' + q.ko : ''), EX_RULES.maxTokens, 0.5);
     last = text.trim();
     if (/^NO\b/.test(last)) { if (best) return best; if (i) return { error: 'meaning' }; continue; }
     const r = parseReply(text, q.word);
@@ -79,7 +80,7 @@ export async function makeExample(ai, model, q, canCall) {
   return best || { error: /^NO\b/.test(last) ? 'meaning' : 'ai' };
 }
 
-const add = (env, day, who) => env.DB.prepare('INSERT INTO ai_use (day, who, n) VALUES (?, ?, 1) ON CONFLICT (day, who) DO UPDATE SET n = n + 1 RETURNING n').bind(day, who).first();
+export const add = (env, day, who) => env.DB.prepare('INSERT INTO ai_use (day, who, n) VALUES (?, ?, 1) ON CONFLICT (day, who) DO UPDATE SET n = n + 1 RETURNING n').bind(day, who).first();
 
 // 라우트 본체: [상태, 내용]
 export async function example(env, who, b) {

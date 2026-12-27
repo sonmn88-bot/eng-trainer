@@ -8,7 +8,9 @@ let fail = 0;
 const ok = (c, m) => { if (!c) { fail++; console.log('  FAIL', m); } };
 
 // 시계 조작
-let shift = 0; const realNow = Date.now; Date.now = () => realNow() + shift * 1000;
+// 시작을 늘 한국 낮 12시로 맞춤 (밤 9시 뒤에 돌리면 자정까지 3시간이 안 남아 '쉬는 시간' 검사가 틀리던 것)
+const sysNow = Date.now, toNoon = 12 * 3600e3 - ((sysNow() + 9 * 3600e3) % 86400e3);
+let shift = 0; const realNow = () => sysNow() + toNoon; Date.now = () => realNow() + shift * 1000;
 const kstMidnightAfter = () => { const t = Math.floor(Date.now() / 1000) + 9 * 3600; return 86400 - (t % 86400) + 60; };
 
 // 가짜 D1
@@ -281,6 +283,41 @@ shift += 86400; ok((await exq('U3', 'zip', '지퍼 다음날')).status === 200, 
 const F = globalThis.KoFit.fits;
 ok(F('그는 경기 중에 화를 참지 못했다.', '화, 성질') && F('그녀는 계획을 포기했다.', '포기하다') && F('강둑을 따라 걸었다. 둑이 높다.', '둑'), '뜻이 맞는 해석');
 ok(!F('곰 한 마리가 야영지 근처에 나타났다.', '참다, 견디다') && !F('그녀는 나가기 전에 휴대폰을 충전했다.', '고발하다') && !F('곰곰이 생각했다.', '곰') && !F('아무거나', ''), '뜻이 다른 해석');
+
+// 오답 분석: /feedback — 로그인, 쓴 답만 보냄, 비슷한 단어는 서버가 찾음, 지어낸 말 거르기, 횟수 따로
+const fbMod = await import(new URL('../workers/words/src/feedback.js', import.meta.url));
+sq.prepare('INSERT INTO words VALUES (?, ?, ?, ?, ?)').run('wm-hyper', 1, 901, 'adopt', '채택하다, 입양하다');
+sq.prepare('INSERT INTO words VALUES (?, ?, ?, ?, ?)').run('wm-hyper', 1, 902, 'select', '채택하다, 고르다');
+const fbq = (who, items) => call('POST', '/feedback', who, { items });
+const IT = [{ word: 'adapt', ko: '적응하다', input: '채택하다' }, { word: 'reluctant', ko: '꺼리는, 마지못한', input: '꺼리다 <b>"}]' }, { word: 'vague', ko: '모호한', input: '몰라' }, { word: 'drought', ko: '가뭄', input: '' }];
+const GOOD = "P: adapt | adapt에 'adopt'의 뜻인 '채택하다'를 썼어요. 철자가 비슷해서 헷갈렸어요.\nP: reluctant | '꺼리는'은 상태를 말하는데 동사처럼 썼어요.\nT: adapt와 adopt를 나란히 적고 뜻을 번갈아 말해 보세요.";
+replies = [GOOD]; before2 = aiCalls.length;
+ok((await fbq(null, IT)).status === 401 && aiCalls.length === before2, '분석도 로그인 필요');
+r = await fbq('U1', IT);
+ok(r.status === 200 && r.j.points.length === 2 && r.j.points[0].words[0] === 'adapt' && /번갈아/.test(r.j.tip) && r.j.total === 4 && r.j.blank === 2 && r.j.seen === 2, '분석 결과 ' + JSON.stringify(r));
+let sent = JSON.parse(aiCalls.at(-1).input.messages[1].content), all1 = aiCalls.at(-1).input.messages[1].content;
+ok(sent.length === 2 && sent[0].similar === 'adopt' && !sent[1].similar && sent[1].answer === '꺼리다', '쓴 답만, 비슷한 철자의 단어를 찾아 같이 보냄 (select는 뜻만 같아 빠짐) ' + JSON.stringify(sent));
+ok(!/U1|s1|score/.test(all1) && aiCalls.at(-1).input.max_completion_tokens === 300 && aiCalls.at(-1).input.chat_template_kwargs.enable_thinking === false, '학생 정보·점수는 안 보냄');
+before2 = aiCalls.length; const useF = () => (sq.prepare("SELECT n FROM ai_use WHERE who = 'f:U2'").get() || { n: 0 }).n;
+r = await fbq('U2', [{ word: 'vague', ko: '모호한', input: '모르겠다' }, { word: 'drought', ko: '가뭄', input: 'ㅁㄴㅇ' }, { word: 'adapt', ko: '적응하다', input: 'wjrdmd' }, { word: 'bear', ko: '참다' }, { word: 'fine', ko: '벌금', input: '아아아' }]);
+ok(r.status === 200 && r.j.seen === 0 && r.j.blank === 5 && !r.j.points.length && aiCalls.length === before2 && useF() === 0, '쓴 답이 없으면 AI를 안 부르고 횟수도 안 셈 ' + JSON.stringify(r.j));
+for (const x of [undefined, [], 'x', [{ word: '<b>', ko: '뜻', input: '답' }], [null]]) ok((await fbq('U2', x)).status === 400, '이상한 입력 거부 ' + JSON.stringify(x));
+r = await fbq('U2', [...Array(30).keys()].map((i) => ({ word: 'word' + 'abcdefghijklmnopqrstuvwxyzabcdef'[i] + (i > 25 ? 'x' : ''), ko: '가'.repeat(200), input: '나다'.repeat(100) })).concat(IT));
+sent = JSON.parse(aiCalls.at(-1).input.messages[1].content.split('\n')[0]); ok(sent.length === 10 && sent[0].meaning.length === 60 && sent[0].answer.length === 30, '10개·길이 제한 (비용)');
+// 지어낸 말 거르기
+const its = [{ word: 'adapt', ko: '적응하다', answer: '채택하다', similar: 'adopt', similarKo: '채택하다' }, { word: 'vague', ko: '모호한', answer: '용감한' }, { word: 'affect', ko: '영향을 미치다', answer: '효과' }, { word: 'effect', ko: '효과', answer: '영향' }];
+const pf = (p) => { const x = fbMod.parseFeedback(p + '\nT: 틀린 단어를 한 번씩 더 써 보세요.', its); return x && x.points.length; };
+ok(pf('P: adapt | 철자가 비슷한 adopt와 헷갈렸어요.') === 1 && pf('P: affect, effect | 철자가 비슷한 두 단어의 뜻이 서로 바뀌었어요.') === 1 && pf("**P:** vague | ‘모호한’이라는 뜻을 아직 못 외웠어요.") === 1, '근거 있는 말은 통과');
+ok(pf('P: vague | 철자가 비슷한 단어와 헷갈렸어요.') === null, '비슷한 단어가 없는데 철자 탓은 버림');
+ok(pf('P: vague | vogue와 헷갈려서 틀렸어요.') === null && pf("P: vague | '무서운'이라고 써서 틀렸어요.") === null && pf("P: vague | '채택하다'라고 써서 틀렸어요.") === null, '자료에 없는 단어·답, 다른 단어의 답을 말하면 버림');
+ok(pf('P: brave | 뜻을 아직 못 외웠어요.') === null && pf('P: vague | <img src=x>뜻을 못 외웠어요.') === null && pf('P: vague | The meaning is not memorized.') === null && fbMod.parseFeedback('P: vague | 뜻을 아직 못 외웠어요.', its) === null, '없는 단어·태그·영어 문장·조언 없는 답 거름');
+before2 = aiCalls.length; replies = ['그냥 말', GOOD]; r = await fbq('U1', IT); ok(r.status === 200 && aiCalls.length === before2 + 2, '형식이 틀리면 한 번 더');
+before2 = aiCalls.length; replies = ['그냥 말']; r = await fbq('U1', IT); ok(r.status === 503 && r.j.error === 'ai' && aiCalls.length === before2 + 2, '두 번 다 못 쓰면 실패로');
+replies = [new Error('4006: you have used up your daily free allocation of 10,000 neurons')]; r = await fbq('U1', IT); ok(r.status === 429 && r.j.error === 'full' && !/4006/.test(JSON.stringify(r.j)), '무료 한도가 차면 한도 안내로');
+replies = [new Error('boom')]; r = await fbq('U1', IT); ok(r.status === 503 && r.j.error === 'ai', 'AI 오류');
+replies = [GOOD]; lim = 0; for (let i = 0; i < 15; i++) { const x = await fbq('U3', IT); if (x.status === 429 && x.j.error === 'limit') lim++; }
+ok(lim === 15 - fbMod.FB_RULES.perStudent && (await exq('U3', 'zip', '지퍼 다음')).status !== 429, '학생마다 하루 10번, 예문 횟수와 따로 ' + lim);
+env.AI_FB_PER_DAY = '0'; before2 = aiCalls.length; r = await fbq('U2', IT); ok(r.status === 429 && r.j.error === 'full' && aiCalls.length === before2, '분석 전체 한도'); delete env.AI_FB_PER_DAY;
 
 Date.now = realNow;
 console.log(fail ? `worker-words: ${fail}개 실패` : 'worker-words: 통과');
