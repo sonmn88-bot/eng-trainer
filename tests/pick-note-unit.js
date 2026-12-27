@@ -25,7 +25,7 @@ const wrongHtml = new Function('PickNote', src + 'return wrongHtml;')(P);
 const plain = wrongHtml([['adapt', '적응하다'], ['vague', '모호한']]);
 ok(plain === '<div><b>adapt</b><span>적응하다</span></div><div><b>vague</b><span>모호한</span></div>', '옛 서버·시간 넘긴 제출이면 예전 목록과 똑같음 ' + plain);
 const full = wrongHtml([['vague', '모호한', '기후', ['climate']], ['adapt', '적응하다', '채택하다 <b>', ['adopt']], ['dense', '밀집한', null], ['calm', '차분한', '빠른', []]]);
-ok(full.indexOf('adapt') < full.indexOf('vague') && full.indexOf('vague') < full.indexOf('dense') && /내 답 ‘채택하다 &lt;b&gt;’ \(adopt의 뜻\)/.test(full) && /내 답 ‘빠른’<\/small>/.test(full) && (full.match(/내 답/g) || []).length === 3, '묶음 순서·태그는 글자로·안 고른 것은 내 답 없음');
+ok(full.indexOf('adapt') < full.indexOf('vague') && full.indexOf('vague') < full.indexOf('dense') && /내 답: ‘채택하다 &lt;b&gt;’ \(adopt의 뜻\)/.test(full) && /내 답: ‘빠른’<\/small>/.test(full) && (full.match(/내 답/g) || []).length === 3, '묶음 순서·태그는 글자로·안 고른 것은 내 답 없음');
 
 console.log(fail ? `pick-note-unit: ${fail}개 실패` : `pick-note-unit: ${n}개 통과`);
 process.exit(fail ? 1 : 0);

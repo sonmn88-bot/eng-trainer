@@ -1282,7 +1282,7 @@ async function pickSuite() {
   const many = [...Array(40).keys()].map((i) => ['misunderstanding' + 'abcdefghij'[i % 10], '오해, 의견 차이, 잘못된 해석', '받아들이다, 수용하다, 환영하다', ['embrace']])
     .concat([['adapt', '적응하다', '채택하다, 입양하다', ['select', 'adopt']], ['contribute', '기여하다, 공헌하다, 원인이 되다', '~의 탓으로 돌리다', ['attribute']], ['dense', '밀집한', null], ['vague', '모호한', null]]);
   t = await send(many.slice(38));
-  ok(/철자가 비슷한 단어와 헷갈렸을 수 있어요 두 단어를 나란히 적고 뜻을 번갈아 세 번 말해 보세요\. adapt 적응하다 내 답 ‘채택하다, 입양하다’ \(adopt의 뜻\) contribute .*그 밖에 틀린 단어 misunderstandingi .*\(embrace의 뜻\).*고르지 않은 단어 dense 밀집한 vague 모호한 다음 단계 보기/.test(t), '해금 시험: 비슷한 철자 → 나머지 → 안 고른 단어 ' + t); await shot('4-gate');
+  ok(/철자가 비슷한 단어와 헷갈렸을 수 있어요 두 단어를 나란히 적고 뜻을 번갈아 세 번 말해 보세요\. adapt 적응하다 내 답: ‘채택하다, 입양하다’ \(adopt의 뜻\) contribute .*그 밖에 틀린 단어 misunderstandingi .*\(embrace의 뜻\).*고르지 않은 단어 dense 밀집한 vague 모호한 다음 단계 보기/.test(t), '해금 시험: 비슷한 철자 → 나머지 → 안 고른 단어 ' + t); ok(await p.evaluate(() => { const e = document.querySelector('.gt-wrong'); return e.scrollHeight <= e.clientHeight + 1; }), '적게 틀리면 목록이 잘리지 않고 다 펼쳐짐'); await shot('4-gate');
   await send(many); ok(await p.evaluate(() => document.querySelectorAll('.gt-wrong > div').length === 44 && document.querySelector('.gt-wrong').clientHeight <= innerHeight * 0.5 + 1), '44개 틀려도 전부, 목록 안에서만 길어짐'); await shot('5-gate-many');
   for (const w of [320, 390, 820]) { await p.setViewportSize({ width: w, height: 800 }); const f = await fits('#rv-card'); ok(!f, '해금 시험 결과 ' + w + '폭에서 넘치지 않음 ' + f); } await p.setViewportSize({ width: 390, height: 844 });
   t = await send([['adapt', '적응하다'], ['vague', '모호한']]); ok(/공부하고 다시 도전해요\. adapt 적응하다 vague 모호한 다음 단계 보기$/.test(t), '옛 서버 답(고른 답 없음)도 예전처럼 ' + t);

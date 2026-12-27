@@ -40,7 +40,8 @@
 .gt-steps span.ok { background: var(--grn-bg); color: var(--gold); }
 .gt-timer { height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; margin: 14px 0 4px; }
 .gt-timer i { display: block; height: 100%; width: 100%; background: var(--gold); }
-.gt-wrong { margin-top: 12px; max-height: 50vh; overflow: auto; border-top: 1px solid var(--bdr); }
+.gt-wrong { margin-top: 12px; border-top: 1px solid var(--bdr); }
+.gt-wrong.long { max-height: 50vh; overflow: auto; } /* 많이 틀렸을 때만 목록 안에서 스크롤 (적으면 잘려 보이지 않게 다 펼침) */
 .gt-wrong div { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--bdr); font-size: 15px; }
 .gt-wrong b { flex: 0 0 auto; min-width: 40%; max-width: 60%; overflow-wrap: anywhere; }
 .gt-wrong span { min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
@@ -229,7 +230,7 @@ function dropPending() { clearPending(); G.pend = null; if (G.st) home(); else l
 function wrongHtml(list) {
   return PickNote.groups(list.map(function (w) { return { word: w[0], ko: w[1], pick: w[2], from: w[3] }; })).map(function (g) {
     return (g.title ? '<p class="' + g.key + '">' + g.title + (g.tip ? '<small>' + g.tip + '</small>' : '') + '</p>' : '') + g.rows.map(function (x) {
-      return '<div><b>' + esc(x.word) + '</b><span>' + esc(x.ko) + (x.pick ? '<small>내 답 ' + esc(PickNote.text(x)) + '</small>' : '') + '</span></div>';
+      return '<div><b>' + esc(x.word) + '</b><span>' + esc(x.ko) + (x.pick ? '<small>내 답: ' + esc(PickNote.text(x)) + '</small>' : '') + '</span></div>';
     }).join('');
   }).join('');
 }
@@ -258,7 +259,7 @@ async function sendAnswers(pend) {
   else if (r.passed) msg = '<div class="rv-title">통과했어요</div>';
   else if (r.late) msg = '<div class="rv-title">시간이 지나서 채점되지 않았어요</div>';
   else msg = '<div class="rv-title">아쉽게 통과하지 못했어요</div><div class="rv-hint">아래 틀린 단어를 공부하고 다시 도전해요.</div>';
-  var wrong = r.wrong.length ? '<div class="gt-wrong">' + wrongHtml(r.wrong) + '</div>' : '';
+  var wrong = r.wrong.length ? '<div class="gt-wrong' + (r.wrong.length > 10 ? ' long' : '') + '">' + wrongHtml(r.wrong) + '</div>' : '';
   var next = r.unlocked ? '<button class="btn btn-gold rv-go" onclick="location.href=\'vocab.html?stu=' + encodeURIComponent(STU_ID) + '&name=' + encodeURIComponent(STU_NAME) + '&rec=' + encodeURIComponent(SET) + '&recWeek=' + r.nowWeek + '\'">' + r.nowWeek + '주차 단어 보기</button>'
     : '<button class="btn btn-gold rv-go" onclick="home()">다음 단계 보기</button>';
   show('결과', r.correct + ' / ' + r.total,
