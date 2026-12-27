@@ -1,0 +1,8 @@
+# 예문 품질 시험용 (배포하지 않음). 쓰는 법은 try-examples.js 맨 위
+name = "eng-trainer-try-examples"
+main = "try-examples.js"
+compatibility_date = "2025-12-01"
+[vars]
+AI_MODEL = "@cf/google/gemma-4-26b-a4b-it"
+[ai]
+binding = "AI"

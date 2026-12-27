@@ -97,6 +97,25 @@
       if (!API || !words.length) return {};
       try { return (await call('POST', '/lookup', { words: words.slice(0, 80) }, 8000)).found || {}; } catch (e) { return {}; }
     },
+    // 단어장 예문 중 해석에 이 뜻이 나오는 것만. 없으면 null
+    bookExample: function (word, ko) {
+      var ex = window.EXAMPLES && window.EXAMPLES[String(word || '').toLowerCase()];
+      return ex && ex.en && KoFit.fits(ex.ko, ko) ? { en: ex.en, ko: ex.ko } : null;
+    },
+    // 내 단어 예문을 AI로 (단어 서버가 만들고 저장). 안 되면 학생에게 보일 이유를 e.why에 담아 오류
+    example: async function (word, ko) {
+      try {
+        if (!API) throw new Error('no api');
+        var r = await call('POST', '/example', { word: word, ko: ko }, 30000);
+        return { en: r.en, ko: r.ko };
+      } catch (e) {
+        e.why = e.message === 'limit' || e.message === 'full' ? '오늘 만들 수 있는 예문을 다 썼어요. 아침 9시가 지나면 다시 만들 수 있어요.'
+          : e.message === 'meaning' ? '이 뜻으로는 예문을 못 만들었어요. 철자와 뜻을 확인해 주세요.'
+          : e.message === 'input' ? '이 단어는 예문을 만들 수 없어요. 영어 철자와 한글 뜻을 확인해 주세요.'
+          : '예문을 만들지 못했어요. 잠시 뒤 단어를 눌러 다시 만들어 주세요.';
+        throw e;
+      }
+    },
     // 해금 시험 (학생)
     state: function (setId) { return call('GET', '/state?set=' + encodeURIComponent(setId || 'core')); },
     start: function (setId, kind) { return call('POST', '/start', { set: setId || 'core', kind: kind }); },

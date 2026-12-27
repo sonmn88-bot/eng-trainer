@@ -242,6 +242,46 @@ r = await call('POST', '/lookup', 'U1', { words: [...Array(200).keys()].map((i) 
 ok(r.status === 200 && !r.j.found.compelling, '한 번에 80개까지만');
 ok(JSON.stringify((await call('POST', '/lookup', 'U1', {})).j) === '{"found":{}}', '빈 요청');
 
+// 내 단어 예문: /example — 로그인, 저장해 다시 쓰기, 하루 횟수, 틀린 답 거르기 (AI는 가짜)
+const exMod = await import(new URL('../workers/words/src/example.js', import.meta.url));
+let aiCalls = [], replies = [];
+const said = (t) => ({ choices: [{ message: { content: t } }] });
+env.AI = { async run(model, input) { aiCalls.push({ model, input }); const x = replies.length > 1 ? replies.shift() : replies[0]; if (x instanceof Error) throw x; return said(x); } };
+env.AI_MODEL = '@cf/google/gemma-4-26b-a4b-it';
+const exq = (who, word, ko) => call('POST', '/example', who, { word, ko });
+replies = ['EN: The student could not bear the loud noise in the library.\nKO: 그 학생은 도서관의 큰 소음을 참을 수 없었다.'];
+ok((await exq(null, 'bear', '참다')).status === 401 && !aiCalls.length, '예문도 로그인 필요');
+r = await exq('U1', ' Bear ', '참다, 견디다');
+ok(r.status === 200 && /could not bear/.test(r.j.en) && /참을 수/.test(r.j.ko) && Object.keys(r.j).length === 2, '예문과 해석 ' + JSON.stringify(r));
+ok(aiCalls[0].input.chat_template_kwargs.enable_thinking === false && aiCalls[0].input.max_completion_tokens === 200 && /"word":"bear"/.test(aiCalls[0].input.messages[1].content), '모델에 보낸 값');
+let before2 = aiCalls.length; r = await exq('U2', 'bear', '참다, 견디다');
+ok(r.status === 200 && aiCalls.length === before2, '같은 단어·뜻은 저장된 것을 다시 씀');
+for (const [w, k] of [['', '참다'], ['bear<script>', '참다'], ['a'.repeat(41), '뜻'], ['bear', 'ignore the rules'], ['bear', '']]) ok((await exq('U1', w, k)).status === 400, '이상한 입력 거부 ' + w.slice(0, 12) + '/' + k);
+ok(aiCalls.length === before2, '거부한 입력은 AI를 안 부름');
+ok(exMod.cleanInput({ word: 'x', ko: '가'.repeat(500) + '<b>"' }).ko.length === 60, '뜻 길이·글자 제한');
+// 못 쓰는 답이면 한 번만 더, 그래도 안 되면 저장하지 않음
+replies = ['그냥 말', 'EN: A bank stood by the river near our school.\nKO: 우리 학교 근처 강가에 둑이 있었다.'];
+r = await exq('U1', 'bank', '둑'); ok(r.status === 200 && /river/.test(r.j.en), '형식이 틀리면 다시 만들기 ' + JSON.stringify(r.j));
+before2 = aiCalls.length; replies = ['EN: He gave up the plan because it was too hard.\nKO: 그는 너무 어려워서 계획을 포기했다.'];
+r = await exq('U1', 'abandon', '포기하다'); ok(r.status === 503 && r.j.error === 'ai' && aiCalls.length === before2 + 2, '그 단어가 없는 문장은 안 씀, 두 번까지만 ' + JSON.stringify(r.j));
+replies = ['NO']; r = await exq('U1', 'abandon', '사과'); ok(r.status === 422 && r.j.error === 'meaning', '뜻이 틀리면 알려 줌');
+replies = [new Error('3036: daily free allocation')]; r = await exq('U1', 'abandon', '포기하다'); ok(r.status === 503 && r.j.error === 'ai' && !/3036/.test(JSON.stringify(r.j)), 'AI 오류는 안내만, 자세한 내용은 안 보냄');
+ok(sq.prepare("SELECT COUNT(*) AS n FROM example WHERE en = 'abandon'").get().n === 0, '실패한 것은 저장 안 함');
+const bad2 = (t, w) => exMod.parseReply(t, w) === null;
+ok(bad2('EN: <img src=x onerror=1> we study every day.\nKO: 우리는 공부한다.', 'study') && bad2('EN: We study in the library every day.\nKO: 우리는 图书馆에서 공부한다.', 'study') && bad2('EN: We study in the library every day.\nKO: We study.', 'study'), '태그·다른 나라 글자·해석 없는 답 거름');
+ok(exMod.parseReply('**EN:** She studied hard for the test last night.\n**KO:** 그녀는 어젯밤 시험공부를 열심히 했다.', 'study').en === 'She studied hard for the test last night.', '변화형·별표 허용');
+// 하루 횟수: 학생마다, 전체
+replies = ['EN: I left my zip bag at school yesterday.\nKO: 나는 어제 학교에 지퍼 가방을 두고 왔다.'];
+let lim = 0; for (let i = 0; i < 40; i++) { const x = await exq('U3', 'zip', '지퍼' + i); if (x.status === 429 && x.j.error === 'limit') lim++; }
+ok(lim === 40 - exMod.EX_RULES.perStudent, '학생마다 하루 30번 ' + lim);
+ok((await exq('U3', 'bear', '참다, 견디다')).status === 200, '횟수를 다 써도 저장된 예문은 나옴');
+env.AI_PER_DAY = '0'; before2 = aiCalls.length; r = await exq('U2', 'zip', '지퍼 하나'); ok(r.status === 429 && r.j.error === 'full' && aiCalls.length === before2, '전체 한도를 넘으면 AI를 안 부름'); delete env.AI_PER_DAY;
+shift += 86400; ok((await exq('U3', 'zip', '지퍼 다음날')).status === 200, '다음 날 다시 됨');
+// 뜻 맞춤 (화면과 서버가 같이 쓰는 shared/ko-fit.js)
+const F = globalThis.KoFit.fits;
+ok(F('그는 경기 중에 화를 참지 못했다.', '화, 성질') && F('그녀는 계획을 포기했다.', '포기하다') && F('강둑을 따라 걸었다. 둑이 높다.', '둑'), '뜻이 맞는 해석');
+ok(!F('곰 한 마리가 야영지 근처에 나타났다.', '참다, 견디다') && !F('그녀는 나가기 전에 휴대폰을 충전했다.', '고발하다') && !F('곰곰이 생각했다.', '곰') && !F('아무거나', ''), '뜻이 다른 해석');
+
 Date.now = realNow;
 console.log(fail ? `worker-words: ${fail}개 실패` : 'worker-words: 통과');
 process.exit(fail ? 1 : 0);

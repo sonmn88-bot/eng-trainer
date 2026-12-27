@@ -35,7 +35,10 @@
 - `shared/photo-words.js`: 읽은 글자 → 단어 고르기(`pick`: 단어장은 표제어 자동 선택, 지문은 눌러서 고르기) → 뜻(단어 서버 `POST /lookup` 먼저, 없으면 `vendor/dict/enko.txt`) → 확인 화면 → 저장. 뜻 출처는 `koSrc`(book·dict·ai·mine·me)
 - `/lookup`은 뜻만 주고 단어장·주차는 안 알려 줌. 워커를 배포하지 않아도 앱은 기본 사전으로 동작
 - 겹침 알림 기준은 `myWordWhere`(내 단어 폴더 + 북마크 폴더). 다른 폴더에 있으면 기본으로 빼 두고 '그래도 넣기'
-- 검사: `node tests/photo-words-unit.js`, `ONLY=photo bash tests/run.sh`(사진은 `tests/fixtures/`)
+- **예문** (v2.9.0): `Words.example(단어, 뜻)` → 단어 서버 `POST /example`(`workers/words/src/example.js`) → Workers AI. 만든 것은 D1 `example`에 (단어, 뜻)마다 하나 저장해 모든 학생이 다시 씀. 화면에서 AI 주소를 직접 부르지 말 것(열쇠가 없어 늘 실패하고, 넣으면 공개됨)
+- 예문 비용: 하루 10,000뉴런 무료(계정 전체 합산, 한국 오전 9시에 다시 참). 학생 한 명 30번·전체 400번(`AI_PER_DAY`)에서 막음. 모델은 `AI_MODEL`. 모델·지시문을 바꾸면 `workers/words/scripts/try-examples.js`로 단어 24개를 먼저 시험
+- 저장된 예문이 없으면 단어장 예문 중 해석에 그 뜻이 나오는 것만 보여 줌(`Words.bookExample`, `shared/ko-fit.js`를 화면·서버가 같이 씀). 사진으로 한꺼번에 넣을 때는 AI를 부르지 않음. 뜻을 바꾸면 예전 예문은 지움
+- 검사: `node tests/photo-words-unit.js`, `ONLY=example bash tests/run.sh`, `ONLY=photo bash tests/run.sh`(사진은 `tests/fixtures/`)
 
 ## 수능 핵심 필수 단어장 (2026-11 리뉴얼)
 - `data/words/core-essential.js`: 1,800개 · 12주 × 150 · `Day N` = 주차. 1주차가 가장 중요(S등급), 주 안에서는 알파벳순. 이전 버전(2,283개·알파벳순 16주)은 `data/archive/core-essential-v1.js`

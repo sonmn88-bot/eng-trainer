@@ -1101,13 +1101,79 @@ async function photoWordsSuite() {
   ok(!p._errs.length, '사진 등록 화면 오류 없음 ' + p._errs.join('|'));
 }
 
+async function wordExampleSuite() {
+  console.log('\n## 내 단어 예문 (AI·단어장)');
+  const key = (w) => Buffer.from(encodeURIComponent(w.toLowerCase())).toString('base64').replace(/=/g, '');
+  const p = await studentVocab({
+    settings: { appName: 'T' },
+    students: { stu_1: { id: 'stu_1', name: '가나다', password: 'abcd' } },
+    myWords: { stu_1: {
+      [key('novel')]: { word: 'novel', ko: '새로운', aiKo: '새로운', createdAt: 1, koSrc: 'dict' },   // 단어장 예문은 '소설' → 안 붙어야 함
+      [key('bear')]: { word: 'bear', ko: '곰', aiKo: '곰', createdAt: 2, koSrc: 'dict' },              // 단어장 예문과 뜻이 같음
+      [key('fine')]: { word: 'fine', ko: '좋은', aiKo: '좋은', createdAt: 3, example: { en: 'I feel fine.', ko: '나는 기분이 좋다.' } },
+    } },
+  });
+  let mode = 'ok'; const asked = [];
+  await p.context().addInitScript(() => { window.WORDS_API_OVERRIDE = 'https://words.test'; });
+  await p.route(/^https:\/\/words\.test\//, async (r) => {
+    const H = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' }, J = (st, o) => r.fulfill({ status: st, contentType: 'application/json', headers: H, body: JSON.stringify(o) });
+    if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: H });
+    if (/\/data\?name=examples$/.test(r.request().url())) return J(200, { novel: { en: 'She is reading a mystery novel.', ko: '그녀는 미스터리 소설을 읽고 있다.' }, bear: { en: 'A bear appeared near the campsite.', ko: '곰 한 마리가 야영지 근처에 나타났다.' } });
+    if (/\/example$/.test(r.request().url())) {
+      const b = JSON.parse(r.request().postData()); asked.push(b.word + '=' + b.ko);
+      if (mode === 'limit') return J(429, { error: 'limit' });
+      if (mode === 'down') return J(503, { error: 'ai' });
+      if (mode === 'slow') await new Promise((x) => setTimeout(x, 1500));
+      return J(200, { en: 'This is a ' + b.word + ' <b>sentence</b> for you.', ko: '이것은 ' + b.ko + ' 문장이다.' });
+    }
+    return J(404, {});
+  });
+  const direct = []; p.on('request', (q) => { if (/anthropic/.test(q.url())) direct.push(q.url()); });
+  await p.goto(BASE + '/vocab.html?stu=stu_1&name=x&go=mywords'); await p.waitForSelector('#mywords-panel', { state: 'visible', timeout: 15000 });
+  await p.waitForFunction(() => window.EXAMPLES && window.EXAMPLES.novel, null, { timeout: 15000 }); await p.waitForTimeout(500);
+  const shot = async (n) => { if (process.env.SHOT_DIR) { await p.waitForTimeout(200); await p.screenshot({ path: path.join(process.env.SHOT_DIR, 'example-' + n + '.png') }); } };
+  const body = () => p.innerText('#myword-detail-body'), open = (w) => p.evaluate((k) => openMyWordDetail(k), key(w));
+  const add = async (w, ko) => { await p.evaluate(() => openAddMyWordPopup()); await p.fill('#myword-en-input', w); await p.fill('#myword-ko-input', ko); await p.click('#myword-save-btn'); };
+  const saved = (w) => getJ('myWords/stu_1/' + key(w)), closed = () => p.waitForSelector('#add-myword-popup', { state: 'hidden' });
+
+  // 상세: 뜻이 맞는 단어장 예문만 보여 줌
+  await open('bear'); ok(/A bear appeared/.test(await body()) && /다른 예문 만들기/.test(await body()) && !asked.length, '사진으로 넣은 단어: 뜻이 맞는 단어장 예문이 바로 나옴'); await shot('1-book');
+  await open('novel'); ok(!/mystery/.test(await body()) && /예문이 아직 없어요/.test(await body()), '뜻이 다른 단어장 예문은 안 붙음'); await shot('2-none');
+  mode = 'limit'; await p.click('#myword-ex-regen-wrap button'); await p.waitForTimeout(400); ok(/오늘 만들 수 있는 예문을 다 썼어요/.test(await body()) && /다시 만들기/.test(await body()), '하루 횟수를 다 쓰면 이유가 나옴'); await shot('3-limit');
+  mode = 'ok'; await p.click('#myword-ex-regen-wrap button'); await p.waitForTimeout(700);
+  ok(/This is a novel <b>sentence<\/b>/.test(await body()) && (await saved('novel')).example.ko === '이것은 새로운 문장이다.', '예문 만들기 → 보이고 저장됨 (태그는 글자로)'); await shot('4-made');
+  await p.evaluate(() => { document.getElementById('myword-detail-popup').style.display = 'none'; });
+
+  // 직접 적어 저장: 단어 먼저, 예문은 이어서
+  mode = 'slow'; await add('kettle', '주전자'); await closed(); let d = await saved('kettle');
+  ok(d.ko === '주전자' && !d.example && /예문을 만들고 있어요/.test(await p.innerText('body')), '단어는 바로 저장되고 예문은 만드는 중'); await shot('5-saving');
+  await p.waitForTimeout(2200); d = await saved('kettle'); ok(d.example && /주전자/.test(d.example.ko) && asked.includes('kettle=주전자'), '이어서 예문이 저장됨 ' + JSON.stringify(d.example));
+  // 만드는 사이 지우면 되살아나지 않음
+  await add('ghost', '유령'); await closed(); await p.evaluate((k) => { _currentMyWordKey = k; deleteMyWordConfirm(); }, key('ghost'));
+  await p.click('#ask-sheet .ask-yes'); await p.waitForTimeout(2300);
+  ok((await saved('ghost')) === null, '예문을 만드는 사이 지운 단어는 되살아나지 않음 ' + JSON.stringify(await saved('ghost')));
+  // 실패: 단어·뜻은 남고 알려 줌
+  mode = 'down'; await add('whisker', '수염'); await closed(); await p.waitForTimeout(500); d = await saved('whisker');
+  ok(d.ko === '수염' && !d.example && /단어는 저장됐어요. 예문을 만들지 못했어요/.test(await p.innerText('body')), '예문이 안 되면 단어는 남고 알려 줌'); await shot('6-fail');
+  // 뜻을 바꿔 다시 넣으면 예전 뜻의 예문은 지워짐
+  await add('fine', '벌금'); await p.waitForSelector('#ask-sheet'); await p.click('#ask-sheet .ask-yes'); await closed(); await p.waitForTimeout(500); d = await saved('fine');
+  ok(d.ko === '벌금' && !d.example, '뜻을 바꾸면 예전 예문은 안 남음 ' + JSON.stringify(d));
+
+  // 오답 화면의 예문 버튼
+  mode = 'ok'; await p.evaluate(() => { const e = document.createElement('div'); e.id = 'ai-ex-wrap-77'; e.innerHTML = '<button>예문</button>'; document.body.appendChild(e); return generateAIExample('ladle', '국자', 77); });
+  ok(/This is a ladle <b>/.test(await p.innerText('#ai-ex-wrap-77')) && /국자/.test(await p.innerText('#ai-ex-wrap-77')), '오답 화면에서도 예문');
+  mode = 'down'; await p.evaluate(() => { document.getElementById('ai-ex-wrap-77').innerHTML = '<button>예문</button>'; return generateAIExample('ladle', '국자', 77); });
+  ok(/만들지 못했어요/.test(await p.innerText('#ai-ex-wrap-77')) && !!(await p.$('#ai-ex-wrap-77 button')), '오답 화면 실패: 이유와 다시 누를 버튼');
+  ok(!direct.length && !p._errs.length, '키 없는 직접 호출 없음, 화면 오류 없음 ' + direct.concat(p._errs).join('|'));
+}
+
 (async () => {
   if (!SDK || !fs.existsSync(path.join(SDK, 'firebase-app.js'))) { console.error('FIREBASE_SDK_DIR 없음 (tests/run.sh로 실행하세요)'); process.exit(2); }
   browser = await chromium.launch();
   try {
     const all = { security: securitySuite, bookmark: bookmarkSuite, sticker: stickerSuite, chart: chartSuite, sw: swSuite, srs: srsSuite, mail: mailSuite, listening: listeningSuite,
       vocabListen: vocabListenSuite, audioLock: audioLockSuite, listeningServer: listeningServerSuite, roster: rosterSuite, lockedWeeks: lockedWeeksSuite, gateTeacher: gateTeacherSuite,
-      uiPolish: uiPolishSuite, photo: photoWordsSuite };
+      uiPolish: uiPolishSuite, photo: photoWordsSuite, example: wordExampleSuite };
     const only = (process.env.ONLY || '').split(',').filter(Boolean), names = Object.keys(all).filter((n) => !only.length || only.includes(n));
     if (!names.length) throw new Error('ONLY에 맞는 묶음 없음: ' + process.env.ONLY);
     for (const n of names) await all[n]();

@@ -21,6 +21,12 @@ FIREBASE_DB = "https://eng-trainer-65cac-default-rtdb.firebaseio.com"
 ALLOWED_ORIGINS = "https://sonmn88-bot.github.io"
 GUEST_WEEKS = "0"   # 로그인 안 하면 단어 없음 (401)
 
+AI_MODEL = "@cf/google/gemma-4-26b-a4b-it"   # 내 단어 예문 (src/example.js)
+AI_PER_DAY = "400"   # 하루에 AI를 부르는 횟수 전체 합. 0이면 AI 예문 끔. 400번이 무료 한도(10,000뉴런)의 절반 아래
+
+[ai]
+binding = "AI"
+
 [[d1_databases]]
 binding = "DB"
 database_name = "eng-trainer-words"

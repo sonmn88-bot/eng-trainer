@@ -1056,6 +1056,7 @@ window.addEventListener('load', function() { setTimeout(window.loadExtras, 300);
 </script>
 <script src="shared/utils.js"></script>
 <script src="shared/db.js"></script>
+<script src="shared/ko-fit.js"></script>
 <script src="shared/words.js"></script>
 <script src="shared/ocr.js"></script>
 <script src="shared/photo-words.js"></script>
@@ -4150,33 +4151,15 @@ function showWrong() {
 async function generateAIExample(word, ko, idx) {
   var wrap = document.getElementById('ai-ex-wrap-' + idx);
   if (!wrap) return;
-  wrap.innerHTML = '<span class="muted-sm">✨ 생성 중...</span>';
+  var old = wrap.innerHTML;
+  wrap.innerHTML = '<span class="muted-sm">✨ 예문을 만들고 있어요...</span>';
   try {
-    var res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
-        max_tokens: 150,
-        messages: [{
-          role: 'user',
-          content: '수능 영어 스타일로 "' + word + '"(' + ko + ')가 포함된 자연스러운 영어 예문 1개와 한국어 해석을 만들어줘.\n형식: EN: (예문)\nKO: (해석)\n다른 말 하지 말고 이 형식만.'
-        }]
-      })
-    });
-    var data = await res.json();
-    var text = (data.content && data.content[0] && data.content[0].text) || '';
-    var enMatch = text.match(/EN:\s*(.+)/);
-    var koMatch = text.match(/KO:\s*(.+)/);
-    var en = enMatch ? enMatch[1].trim() : text;
-    var koTrans = koMatch ? koMatch[1].trim() : '';
+    var ex = await Words.example(word, ko);
     wrap.innerHTML = '<div style="margin-top:.375rem;padding:.375rem .625rem;background:var(--gold-bg);border-radius:var(--rs);border-left:2px solid var(--gold-bdr)">' +
-      '<div style="font-size:11px;color:var(--gold);font-weight:600;margin-bottom:2px">✨ AI 생성 예문</div>' +
-      '<div style="font-size:11px;color:var(--txt2);font-style:italic;line-height:1.6">' + en + '</div>' +
-      (koTrans ? '<div style="font-size:11px;color:var(--txt3);margin-top:2px">' + koTrans + '</div>' : '') +
-      '</div>';
+      '<div style="font-size:11px;color:var(--txt2);line-height:1.6">' + Utils.esc(ex.en) + '</div>' +
+      '<div style="font-size:11px;color:var(--txt3);margin-top:2px">' + Utils.esc(ex.ko) + '</div></div>';
   } catch(e) {
-    wrap.innerHTML = '<span style="font-size:11px;color:var(--red)">생성 실패</span>';
+    wrap.innerHTML = '<div style="font-size:11px;color:var(--red);margin-bottom:4px">' + Utils.esc(e.why) + '</div>' + old;
   }
 }
 
@@ -5602,7 +5585,7 @@ async function onMyPhoto(input) {
       var now = Date.now();
       var list = items.map(function(it, i) {
         var old = it.mine; // 이미 있는 단어는 폴더 표시만 더하고, 뜻을 직접 고쳤을 때만 바꿈
-        return { word: old ? old.word : it.word, data: old ? (it.edited ? { ko: it.ko, aiKo: it.ko } : {}) : { word: it.word, ko: it.ko, aiKo: it.ko, koSrc: it.src || 'me', createdAt: now - i } };
+        return { word: old ? old.word : it.word, data: old ? (it.edited ? { ko: it.ko, aiKo: it.ko, example: null } : {}) : { word: it.word, ko: it.ko, aiKo: it.ko, koSrc: it.src || 'me', createdAt: now - i } };
       });
       await DB.saveMyWords(STU_ID, list, fid);
       list.forEach(function(it) {
@@ -5732,61 +5715,48 @@ async function saveMyWordWithAI() {
 
   btn.disabled = true;
   statusEl.style.color = 'var(--txt3)';
-  statusEl.textContent = '✨ AI가 예문을 만들고 있어요...';
+  statusEl.textContent = '저장하고 있어요...';
 
   var wordData = { word: en, ko: ko, aiKo: ko, createdAt: Date.now() };
   var keep = Object.assign({}, (prevWord && prevWord.folders) || {}); if (_myFolder) keep[_myFolder] = true;
   if (Object.keys(keep).length) wordData.folders = keep;
 
-  try {
-    var res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
-        max_tokens: 600,
-        messages: [{
-          role: 'user',
-          content: '영단어: ' + en + '\n학생이 입력한 뜻: ' + ko + '\n\n' +
-            '이 단어에 대해 아래 JSON 형식으로만 답해(설명, 코드블록 없이 JSON만):\n' +
-            '{"commonKo":"수능/모의고사에 자주 쓰이는 뜻(학생 뜻과 같으면 학생 뜻 그대로, 20자 이내)","exampleEn":"그 뜻에 맞는 영어 예문 한 문장","exampleKo":"예문의 한글 해석"}'
-        }]
-      })
-    });
-    var data = await res.json();
-    var replyText = (data.content && data.content[0] && data.content[0].text) || '';
-    // 마크다운 코드펜스 제거 (```json ... ``` 대비)
-    replyText = replyText.replace(/```json/gi, '').replace(/```/g, '').trim();
-    var jsonMatch = replyText.match(/\{[\s\S]*\}/);
-    if (jsonMatch) {
-      try {
-        var parsed = JSON.parse(jsonMatch[0]);
-        if (parsed.commonKo) wordData.aiKo = parsed.commonKo;
-        if (parsed.exampleEn) wordData.example = { en: parsed.exampleEn, ko: parsed.exampleKo || '' };
-      } catch(parseErr) {
-        console.warn('JSON 파싱 실패 (응답이 잘렸을 수 있음)', replyText);
-      }
-    }
-  } catch(e) {
-    console.warn('AI 예문 생성 실패, 기본 저장으로 진행', e);
-  }
+  // 뜻이 바뀌면 예전 뜻의 예문은 지움 (저장은 적은 칸만 바꾸므로 null로 적어야 지워짐)
+  if (prevWord && prevWord.example) wordData.example = prevWord.ko === ko ? prevWord.example : null;
 
+  // 단어부터 저장하고 예문은 이어서 (예문이 늦거나 안 돼도 단어는 남음)
   try {
     await DB.saveMyWord(STU_ID, en, wordData);
     var key = btoa(encodeURIComponent(en.toLowerCase())).replace(/=/g,'');
     myWordsCache[key] = wordData;
     closeAddMyWordPopup();
-    showToast('📌 "' + en + '" 단어가 등록됐어요!');
+    showToast('‘' + en + '’ 저장했어요' + (wordData.example ? '' : '. 예문을 만들고 있어요'));
     renderMyFolders();
     renderMyWordsList();
     var cntEl = document.getElementById('rb-my-cnt');
     if (cntEl) cntEl.textContent = Object.keys(myWordsCache).length + '개';
+    if (!wordData.example) makeMyWordExample(key).then(function() { showToast('‘' + en + '’ 예문을 만들었어요'); },
+      function(e) { // AI가 안 되면 뜻이 맞는 단어장 예문이 상세 화면에 나옴
+        showToast(Words.bookExample(en, ko) ? '‘' + en + '’ 예문은 단어장에서 찾았어요' : '‘' + en + '’ 단어는 저장됐어요. ' + (e.why || '예문은 만들지 못했어요.'));
+      });
   } catch(e) {
     statusEl.style.color = 'var(--red)';
     statusEl.textContent = '저장 오류: ' + e.message;
   } finally {
     btn.disabled = false;
   }
+}
+
+// 예문을 만들어 내 단어에 저장. 만드는 사이 단어를 지웠거나 뜻을 바꿨으면 저장하지 않음
+async function makeMyWordExample(key) {
+  var w = myWordsCache[key], ko = w.aiKo || w.ko;
+  var ex = await Words.example(w.word, ko);
+  var now = myWordsCache[key];
+  if (!now || (now.aiKo || now.ko) !== ko) return;
+  await DB.saveMyWords(STU_ID, [{ word: w.word, data: { example: ex } }]);
+  now.example = ex;
+  (window.EXAMPLES = window.EXAMPLES || {})[w.word.toLowerCase()] = ex; // 카드·빈칸 문제에도 바로
+  if (_currentMyWordKey === key && document.getElementById('myword-detail-popup').style.display !== 'none') openMyWordDetail(key);
 }
 
 var _currentMyWordKey = null;
@@ -5808,14 +5778,17 @@ function openMyWordDetail(key) {
     if (w.koSrc === 'dict' || w.koSrc === 'ai') html += '<div class="muted-sm mb-3">' + (w.koSrc === 'ai' ? 'AI가 쓴 뜻이에요' : '사전에서 찾은 뜻이에요') + '</div>';
   }
 
-  if (w.example && w.example.en) {
+  // 저장된 예문이 없으면(사진으로 한꺼번에 넣은 단어 등) 뜻이 맞는 단어장 예문을 보여 줌
+  var ex = w.example && w.example.en ? w.example : Words.bookExample(w.word, w.aiKo || w.ko);
+  if (ex) {
     html += '<div style="background:var(--sur2);border-radius:8px;padding:.625rem .75rem">' +
-      '<div style="font-style:italic;margin-bottom:4px">' + w.example.en + '</div>' +
-      '<div class="muted-md">' + (w.example.ko||'') + '</div></div>';
-  } else {
+      '<div style="font-family:var(--font-en);margin-bottom:4px">' + Utils.esc(ex.en) + '</div>' +
+      '<div class="muted-md">' + Utils.esc(ex.ko || '') + '</div></div>';
+  }
+  if (!w.example || !w.example.en) {
     html += '<div id="myword-ex-regen-wrap" style="text-align:center;padding:.5rem 0">' +
-      '<div style="font-size:12px;color:var(--txt3);margin-bottom:.5rem">예문이 아직 없어요</div>' +
-      '<button class="btn btn-gold btn-sm" onclick="regenerateMyWordExample()">✨ 예문 다시 생성</button>' +
+      (ex ? '' : '<div style="font-size:12px;color:var(--txt3);margin-bottom:.5rem">예문이 아직 없어요</div>') +
+      '<button class="btn ' + (ex ? 'btn-ghost' : 'btn-gold') + ' btn-sm" onclick="regenerateMyWordExample()">✨ ' + (ex ? '다른 예문 만들기' : '예문 만들기') + '</button>' +
       '</div>';
   }
 
@@ -5825,42 +5798,12 @@ function openMyWordDetail(key) {
 
 async function regenerateMyWordExample() {
   var key = _currentMyWordKey;
-  var w = myWordsCache[key];
-  if (!w) return;
+  if (!myWordsCache[key]) return;
   var wrap = document.getElementById('myword-ex-regen-wrap');
-  if (wrap) wrap.innerHTML = '<span class="muted-md">✨ 생성 중...</span>';
-
-  try {
-    var res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
-        max_tokens: 600,
-        messages: [{
-          role: 'user',
-          content: '영단어: ' + w.word + '\n뜻: ' + (w.aiKo||w.ko) + '\n\n' +
-            '이 단어에 대해 아래 JSON 형식으로만 답해(설명, 코드블록 없이 JSON만):\n' +
-            '{"exampleEn":"자연스러운 영어 예문 한 문장","exampleKo":"예문의 한글 해석"}'
-        }]
-      })
-    });
-    var data = await res.json();
-    var replyText = (data.content && data.content[0] && data.content[0].text) || '';
-    replyText = replyText.replace(/```json/gi, '').replace(/```/g, '').trim();
-    var jsonMatch = replyText.match(/\{[\s\S]*\}/);
-    if (jsonMatch) {
-      var parsed = JSON.parse(jsonMatch[0]);
-      if (parsed.exampleEn) {
-        w.example = { en: parsed.exampleEn, ko: parsed.exampleKo || '' };
-        await DB.saveMyWord(STU_ID, w.word, w);
-        openMyWordDetail(key); // 갱신된 상세 다시 렌더
-        return;
-      }
-    }
-    if (wrap) wrap.innerHTML = '<span style="font-size:12px;color:var(--red)">생성 실패, 다시 시도해주세요</span><br><button class="btn btn-gold btn-sm" style="margin-top:.5rem" onclick="regenerateMyWordExample()">다시 시도</button>';
-  } catch(e) {
-    if (wrap) wrap.innerHTML = '<span style="font-size:12px;color:var(--red)">오류 발생</span><br><button class="btn btn-gold btn-sm" style="margin-top:.5rem" onclick="regenerateMyWordExample()">다시 시도</button>';
+  if (wrap) wrap.innerHTML = '<span class="muted-md">✨ 예문을 만들고 있어요...</span>';
+  try { await makeMyWordExample(key); }
+  catch(e) {
+    if (wrap) wrap.innerHTML = '<div style="font-size:12px;color:var(--red);margin-bottom:.5rem">' + Utils.esc(e.why || '예문을 저장하지 못했어요. 다시 눌러 주세요.') + '</div><button class="btn btn-gold btn-sm" onclick="regenerateMyWordExample()">다시 만들기</button>';
   }
 }
 
