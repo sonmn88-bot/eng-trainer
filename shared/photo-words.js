@@ -19,6 +19,7 @@
   // ── 단어 고르기 ──
   // 단어장에 붙는 품사·머리글, 그리고 지문에서 굳이 보여 줄 필요 없는 아주 쉬운 말
   var LABEL = /^(n|v|vt|vi|a|ad|adj|adv|prep|conj|pron|int|pl|phr|syn|ant|cf|ex|sb|sth|day|unit|voca|word|words|chapter|lesson|part|no)$/;
+  var POS = /^\(?(n|v|vt|vi|a|ad|adj|adv|prep|conj|pron|int)\.\)?$/i; // 점이 붙은 품사는 앞뒤 낱말과 잇지 않음
   var EASY = new Set(('a an the i me my mine you your yours he him his she her hers it its we us our ours they them their theirs this that these those who whom whose which what when where why how ' +
     'is am are was were be been being do does did done doing have has had having will would shall should can could may might must not no nor and or but so if as than then ' +
     'of in on at to for from by with about into over under up down out off again there here all any both each few more most other some such only own same too very just also ' +
@@ -60,9 +61,17 @@
   function pick(res, D) {
     // 줄마다 영어 토막만 남김. 숫자·한자(한글을 잘못 읽은 것)가 섞인 토막은 버림
     var lines = res.lines.map(function (l) {
-      return l.words.map(function (w) {
+      var end = -1; // 발음기호 [biərd]·/biərd/ 가 끝나는 토막 (안쪽은 글자가 영어처럼 보여도 단어가 아님)
+      return l.words.map(function (w, i) {
+        if (i > end) {
+          if (/^\[/.test(w.t)) { end = i; for (var j = i; j < l.words.length; j++) if (/\]/.test(l.words[j].t)) { end = j; break; } }
+          else if (/^\//.test(w.t)) for (var k = i; k < l.words.length; k++) if (/.\/$/.test(l.words[k].t)) { end = k; break; }
+        }
+        var ipa = i <= end || /\]$/.test(w.t), skip = POS.test(w.t);
         var t = w.t.replace(/[\u2018\u2019`]/g, "'").replace(/^[^A-Za-z]+(?=[A-Za-z]{2})/, function (x) { return /[0-9\u3400-\u9fff]/.test(x) ? x : ''; }).replace(/[.,;:!?"')\]~…]+$/, '').replace(/^["'(\[]+/, '');
-        return { t: t, p: w.p, ok: /^[A-Za-z][A-Za-z'-]*$/.test(t) };
+        if (/^[A-Z]{3,}$/.test(t) && !base(t.toLowerCase(), D) && !mend(t.toLowerCase(), D)) skip = true; // 한글을 대문자로 잘못 읽은 부스러기
+        var eng = !skip && /^[A-Za-z][A-Za-z'-]*$/.test(t);
+        return { t: t, p: w.p, ok: eng && !ipa, ipa: eng && ipa };
       });
     });
     // 줄 끝에서 하이픈으로 잘린 낱말 잇기
@@ -74,6 +83,7 @@
     var longs = lines.filter(function (l) { return count(l) >= 5; }).length;
     var shorts = lines.filter(function (l) { var n = count(l); return n >= 1 && n <= 4 && l.some(function (w) { return w.ok && w.t.length > 2 && !LABEL.test(w.t.toLowerCase()) && base(w.t.toLowerCase(), D); }); }).length;
     var list = shorts >= 1 && shorts >= longs * 0.7; // 단어장·손글씨 목록(짧은 줄)인지, 지문(긴 줄)인지
+    if (!list) lines.forEach(function (l) { l.forEach(function (w) { if (w.ipa) w.ok = true; }); }); // 지문 속 대괄호·빗금은 발음기호가 아니라 진짜 단어 ([emphasis added], [accurate / inaccurate])
 
     var seen = new Set(), out = [];
     var push = function (raw, p, main) {

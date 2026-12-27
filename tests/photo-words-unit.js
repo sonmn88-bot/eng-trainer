@@ -20,5 +20,11 @@ ok(r.all[0].word === 'avenue' && r.all[0].raw === 'avenve', '한 글자 잘못 �
 r = run('coomopolitan\nkettle\nwhisker');
 ok(r.all[0].word === 'coomopolitan' && r.all[0].sure === false, '사전에 없으면 확인 표시');
 ok(run('旦星 0碎\n10 3').all.length === 0, '영어가 없으면 빈 목록');
+r = run('inherent a. lhhe\nbeard [brand] n.\ntomb /tum/ n.\nsevere [si vier] a.\nresilient a. kettle');
+ok(r.w.join() === 'inherent,beard,tomb,severe,resilient,kettle' || r.w.join() === 'inherent,lhhe,beard,tomb,severe,resilient,kettle', '품사로 앞뒤를 잇지 않고 발음기호는 뺌 ' + r.w);
+r = run('increase /decrease\nAVENVE\n[brand\nlook forward to v.\nMOZ kettle');
+ok(r.w.join() === 'increase,decrease,avenue,look forward to,kettle', '빗금 붙은 진짜 단어·대문자 표제어는 남김 ' + r.w);
+r = run('Although most people believe that intuition is [reliable / unreliable], many\nresearchers have discovered that memory [emphasis added] is often vulnerable to distortion.');
+ok(!r.list && ['reliable', 'unreliable', 'emphasis', 'memory', 'vulnerable'].every((w) => r.w.includes(w)), '지문 속 대괄호 단어는 남김 ' + r.w);
 console.log(`사진 단어 고르기 검사: ${n}개 중 ${n - fail}개 통과`);
 process.exit(fail ? 1 : 0);
