@@ -324,6 +324,37 @@ replies = ['1 NONE']; lim = 0; for (let i = 0; i < 15; i++) { const x = await fb
 ok(lim === 15 - fbMod.FB_RULES.perStudent && (await exq('U3', 'zip', '지퍼 다음')).status !== 429, '학생마다 하루 10번, 예문 횟수와 따로 ' + lim);
 env.AI_FB_PER_DAY = '0'; before2 = aiCalls.length; r = await fbq('U2', IT); ok(r.status === 429 && r.j.error === 'full' && aiCalls.length === before2, '분석 전체 한도'); delete env.AI_FB_PER_DAY;
 
+// 해금 시험 결과의 고른 답: [영어, 뜻, 고른 뜻, [그 뜻의 단어들]] — 제출이 끝난 뒤에만, 채점은 그대로
+sq.prepare('INSERT INTO words VALUES (?, ?, ?, ?, ?)').run('core', 1, 901, 'twin', '뜻1_1'); // 뜻이 같은 단어 둘
+shift += kstMidnightAfter();
+let sp = await call('POST', '/start', 'U3', { set: 'core', kind: 'full' });
+ok(sp.status === 200 && Object.keys(sp.j).sort().join() === 'expires,id,items,kind,secPerQ,week' && sp.j.items.every((it) => Object.keys(it).join() === 'i,en,opts'), '시험지에는 여전히 정답·단어 정보가 없음 ' + JSON.stringify(sp.j).slice(0, 80));
+KO.twin = '뜻1_1';
+let pickOf = {}, na = 0;
+const ansP = sp.j.items.map((it, i) => { const right = it.opts.indexOf(KO[it.en]); if (i < 4) { const w = (right + 1) % 4; pickOf[it.en] = it.opts[w]; return w; } if (i < 8) { na++; return [-1, 9, '1', null][i - 4]; } return right; });
+r = await call('POST', '/submit', 'U3', { id: sp.j.id, answers: ansP });
+const wp = r.j.wrong.filter((w) => w[2]), wn = r.j.wrong.filter((w) => w[2] === null);
+ok(r.j.correct === 151 - 8 && !r.j.passed && r.j.wrong.length === 8, '채점·통과 기준 그대로 ' + r.j.correct);
+ok(wp.length === 4 && wp.every((w) => w.length === 4 && w[1] === KO[w[0]] && w[2] === pickOf[w[0]] && w[3].length && w[3].every((en) => KO[en] === w[2])), '고른 뜻과 그 뜻의 단어 ' + JSON.stringify(wp));
+ok(wn.length === na && wn.every((w) => w.length === 3), '시간 초과·이상한 답은 안 고른 것으로(null) ' + JSON.stringify(wn));
+ok((await call('POST', '/submit', 'U3', { id: sp.j.id, answers: [] })).status === 409, '다시 제출해서 답을 볼 수 없음');
+// 뜻이 같은 단어가 둘이면 둘 다, 단어 찾기에 실패해도 채점 결과는 나감
+shift += kstMidnightAfter(); sp = await call('POST', '/start', 'U3', { set: 'core', kind: 'full' });
+const hit = sp.j.items.find((it) => KO[it.en] !== '뜻1_1' && it.opts.includes('뜻1_1'));
+const oldAll = DB.prepare; let seenW = 0;
+r = await call('POST', '/submit', 'U3', { id: sp.j.id, answers: sp.j.items.map((it) => it === hit ? it.opts.indexOf('뜻1_1') : it.opts.indexOf(KO[it.en])) });
+ok(!hit || (r.j.passed && JSON.stringify(r.j.wrong) === JSON.stringify([[hit.en, KO[hit.en], '뜻1_1', ['w1_1', 'twin']]])), '뜻이 같은 단어는 모두 ' + JSON.stringify(r.j.wrong));
+sp = await call('POST', '/start', 'U3', { set: 'core', kind: hit ? 'wrong' : 'full' });
+DB.prepare = (sql) => { if (/^SELECT week, en, ko/.test(sql)) { seenW++; throw new Error('d1'); } return oldAll(sql); };
+r = await call('POST', '/submit', 'U3', { id: sp.j.id, answers: sp.j.items.map((it) => (it.opts.indexOf(KO[it.en]) + 1) % 4) });
+DB.prepare = oldAll;
+ok(r.status === 200 && seenW === 1 && r.j.wrong.length === sp.j.items.length && r.j.wrong.every((w) => w[2] && w[3].length === 0), '단어를 못 찾아도 결과는 정상 ' + JSON.stringify(r.j).slice(0, 120));
+// 시간 넘긴 제출: 고른 답을 안 붙임 (진짜로 틀린 것이 아님)
+shift += kstMidnightAfter(); sp = await call('POST', '/start', 'U3', { set: 'core', kind: (await call('GET', '/state?set=core', 'U3')).j.stage });
+shift += 3000; r = await call('POST', '/submit', 'U3', { id: sp.j.id, answers: sp.j.items.map(() => 0) });
+ok(r.j.late && r.j.wrong.length && r.j.wrong.every((w) => w.length === 2), '시간 넘긴 제출에는 고른 답 없음');
+sq.prepare("DELETE FROM words WHERE en = 'twin'").run();
+
 Date.now = realNow;
 console.log(fail ? `worker-words: ${fail}개 실패` : 'worker-words: 통과');
 process.exit(fail ? 1 : 0);

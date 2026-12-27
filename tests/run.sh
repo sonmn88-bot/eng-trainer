@@ -10,6 +10,7 @@ node tests/static-check.js
 node tests/worker-audio.mjs
 node tests/roster-unit.js
 node tests/photo-words-unit.js
+node tests/pick-note-unit.js
 node --no-warnings tests/worker-words.mjs
 
 # 복습 기억 모델(FSRS-6) 검사: ts-fsrs 같은 버전 사본과 값 비교 (처음 한 번만 받음)

@@ -10,7 +10,7 @@
 //   GET  /progress                (학생) 단어장별 열린 주차·단계 — 기록 있는 단어장만, 새 기록은 안 만듦 (홈 '내 단어장')
 //   GET  /state?set=core          지금 주차·단계·다시 볼 수 있는 시각·이번 주차 최근 점수(fullLast·cumLast)
 //   POST /start {set, kind}        시험지(정답 없이). kind = full(이번 주 전체) | wrong(틀린 것만) | cum(누적 복습)
-//   POST /submit {id, answers}     서버 채점 → 결과·다음 단계
+//   POST /submit {id, answers}     서버 채점 → 결과·다음 단계. wrong = [영어, 뜻, 고른 뜻, [그 뜻의 단어들]] (안 고르면 null, 시간 넘긴 제출은 앞 두 칸만)
 //   GET  /admin/gates?set=core     (선생님) 학생별 진행·최근 시험
 //   POST /admin/gate {sid, set, unlocked?, maxWrong?, cumPass?, clearFails?}  (선생님) 직접 열기·잠그기·기준 바꾸기
 // 단어는 D1(words 표)에만 있다. 공개 저장소·사이트에는 두지 않는다.
@@ -302,7 +302,8 @@ async function submit(env, who, b) {
   const ans = Array.isArray(b.answers) ? b.answers : [];
   const late = nowSec() > s.expires;
   const wrong = [];
-  items.forEach((it, i) => { if (late || ans[i] !== it.a) wrong.push(it); });
+  const picks = new Map(); // 틀린 문항 → 고른 뜻
+  items.forEach((it, i) => { if (late || ans[i] !== it.a) { wrong.push(it); picks.set(it, Number.isInteger(ans[i]) && it.opts[ans[i]] || null); } });
   const correct = items.length - wrong.length;
   const g = await gateRow(env, s.sid, s.set_id);
   const top = await maxWeek(env, s.set_id);
@@ -346,8 +347,18 @@ async function submit(env, who, b) {
   return json({
     kind: s.kind, week: s.week, total: items.length, correct, passed, late, stale, unlocked: unlockedNow, nowWeek: after.unlocked,
     stage: stageOf(after, top), pending: pendingOf(after).length,
-    wrong: wrong.map((w) => [w.en, w.ko]),
+    wrong: await withPicks(env, s, wrong, late ? null : picks),
   });
+}
+
+// 틀린 문항에 고른 뜻과 그 뜻을 가진 단어(열린 주차에서)를 붙임. 채점이 끝난 뒤에만 부르고, 여기서 실패해도 결과는 그대로 나감
+async function withPicks(env, s, wrong, picks) {
+  if (!picks) return wrong.map((w) => [w.en, w.ko]);
+  const from = {};
+  try {
+    if ([...picks.values()].some(Boolean)) for (const w of await wordsUpTo(env, s.set_id, s.week)) (from[w.ko] = from[w.ko] || []).push(w.en);
+  } catch (e) { console.error('picks', String(e).slice(0, 200)); }
+  return wrong.map((w) => { const p = picks.get(w); return p ? [w.en, w.ko, p, from[p] || []] : [w.en, w.ko, null]; });
 }
 
 // ── 선생님 ──

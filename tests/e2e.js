@@ -1224,13 +1224,80 @@ async function feedbackSuite() {
   ok(!direct.length && !p._errs.length, '키 없는 직접 호출 없음, 화면 오류 없음 ' + direct.concat(p._errs).join('|'));
 }
 
+// 4지선다·해금 시험 결과: 고른 오답이 어떤 단어의 뜻인지 (AI 없음)
+async function pickSuite() {
+  console.log('\n## 고른 오답 풀이 (4지선다·해금 시험)');
+  const H = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' }, calls = [];
+  const p = await studentVocab({ settings: { appName: 'T' }, students: { stu_1: { id: 'stu_1', name: '가나다', password: 'abcd' } } });
+  let result = null;
+  await p.context().addInitScript(() => { window.WORDS_API_OVERRIDE = 'https://words.test'; });
+  await p.route(/^https:\/\/words\.test\//, (r) => {
+    if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: H });
+    const u = new URL(r.request().url()), J = (st, o) => r.fulfill({ status: st, contentType: 'application/json', headers: H, body: JSON.stringify(o) }); calls.push(u.pathname);
+    if (u.pathname === '/state') return J(200, { set: 'core', week: 2, weeks: 12, stage: 'full', pending: 0, fullN: 150, maxWrong: 5, cumPass: 45, cumN: 50, secPerQ: 9, fails: 0, wait: null });
+    if (u.pathname === '/submit') return J(200, result);
+    return J(404, {});
+  });
+  const shot = async (n) => { if (!process.env.SHOT_DIR) return; for (const [tag, w, h] of [['phone', 390, 844], ['small', 320, 640], ['ipad', 820, 1180]]) for (const th of ['light', 'dark']) {
+    await p.setViewportSize({ width: w, height: h }); await p.evaluate((t) => document.documentElement.setAttribute('data-theme', t), th); await p.waitForTimeout(150);
+    await p.screenshot({ path: path.join(process.env.SHOT_DIR, `pick-${n}-${tag}-${th}.png`), fullPage: true }); }
+    await p.setViewportSize({ width: 390, height: 844 }); await p.evaluate(() => document.documentElement.setAttribute('data-theme', 'light')); };
+  const fits = (sel) => p.evaluate(async (s) => { const o = []; for (const e of document.querySelectorAll(s + ', ' + s + ' *')) if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') o.push(e.className || e.tagName); return document.documentElement.scrollWidth <= innerWidth && !o.length ? '' : 'x ' + o.join(); }, sel);
+  await p.goto(BASE + '/vocab.html?stu=stu_1&name=x'); await p.waitForTimeout(2000);
+
+  // 실제로 눌러서 풀기: 단어 4개라 보기는 늘 네 뜻 전부. picks = 누를 뜻
+  const W = [['adapt', '적응하다'], ['adopt', '채택하다, 입양하다'], ['vague', '모호한'], ['climate', '기후']];
+  const play = async (words, picks) => {
+    await p.evaluate((a) => { currentMode = 'choice'; window._lastRunMode = 'choice'; allWords = a.all; Object.assign(choice, { words: a.words, idx: 0, correct: 0, wrong: 0, combo: 0, maxCombo: 0, results: [] }); showView('choice'); renderChoice(); }, { all: W, words });
+    for (let i = 0; i < words.length; i++) { await p.waitForFunction((n) => choice.idx === n && !document.querySelector('#choice-options button').disabled, i);
+      await p.evaluate((ko) => [...document.querySelectorAll('#choice-options button')].find((b) => b.textContent.trim() === ko).click(), picks[i]); }
+    await p.waitForSelector('#view-result', { state: 'visible' });
+  };
+  const list = () => p.innerText('#res-list');
+  await play(W, ['채택하다, 입양하다', '채택하다, 입양하다', '기후', '모호한']);
+  let t = await list();
+  ok(/틀린 단어 \(3개\)\s*철자가 비슷한 단어와 헷갈렸을 수 있어요\s*두 단어를 나란히[^\n]*\s*adapt\s*적응하다\s*내 답: ‘채택하다, 입양하다’ \(adopt의 뜻\)\s*그 밖에 틀린 단어\s*vague\s*모호한\s*내 답: ‘기후’ \(climate의 뜻\)\s*climate/.test(t), '4지선다: 고른 뜻이 어떤 단어의 뜻인지, 비슷한 철자가 먼저 ' + t.replace(/\s+/g, ' '));
+  ok(!(await p.isVisible('#ai-feedback-wrap')) && !calls.includes('/feedback'), '분석 버튼 없이 바로 나오고 AI를 안 부름');
+  ok(!(await fits('#res-list')), '4지선다 결과가 넘치지 않음 ' + await fits('#res-list')); await shot('1-choice');
+  await p.evaluate(() => showWrong()); t = await p.innerText('#wrong-list');
+  ok(/내 답: ‘채택하다, 입양하다’ \(adopt의 뜻\)/.test(t) && !/안 씀/.test(t), '오답 노트에도 고른 답'); await shot('2-note');
+  await play(W.slice(2), ['기후', '모호한']); t = await list();
+  ok(!/헷갈렸을|그 밖에/.test(t) && /‘기후’ \(climate의 뜻\)/.test(t), '비슷한 철자가 없으면 제목 없이 목록만 ' + t.replace(/\s+/g, ' '));
+  await play(W, W.map((w) => w[1])); ok((await list()).trim() === '', '다 맞히면 목록 없음');
+  // 많이 틀리면: 비슷한 철자는 다, 합쳐 5개까지
+  await p.evaluate(() => { quiz.results = [['adapt', '적응하다', '채택하다', 'adopt'], ['contribute', '기여하다, 공헌하다, 원인이 되다', '~의 탓으로 돌리다, ~의 결과로 보다', 'attribute']].concat([...Array(18).keys()].map((i) => ['misunderstanding' + 'abcdefghijklmnopqr'[i], '오해, 의견 차이, 잘못된 해석', '받아들이다, 수용하다, 환영하다', 'embrace'])).map((x) => ({ word: x[0], ko: x[1], correct: false, pick: x[2], from: [x[3]] })); quiz.correct = 0; showResult(0, 20, true); renderResultDetail(0, 20); });
+  ok(await p.evaluate(() => document.querySelectorAll('#res-list .wrong-item').length === 5 && /\+15개 더/.test(document.getElementById('res-list').innerText)), '20개 틀리면 5개 + 나머지 개수'); await shot('3-choice-many');
+  for (const w of [320, 820]) { await p.setViewportSize({ width: w, height: 800 }); const f = await fits('#res-list'); ok(!f, w + '폭에서 넘치지 않음 ' + f); } await p.setViewportSize({ width: 390, height: 844 });
+  // 다른 방식(속도 인식·빈칸)은 예전 그대로
+  await p.evaluate(() => { quiz.results = [{ word: 'w1', ko: '뜻', correct: false }]; showResult(0, 1, true); renderResultDetail(0, 1); });
+  ok(/^틀린 단어 \(1개\)\s*w1\s*뜻$/.test((await list()).trim()), '고른 답이 없는 방식은 단어와 뜻만');
+  // 뜻이 똑같은 단어(정답이 둘)는 보기로 안 나옴
+  ok(await p.evaluate(() => { allWords = [['accept', '받아들이다'], ['embrace', '받아들이다'], ['vague', '모호한'], ['dense', '밀집한'], ['calm', '차분한'], ['brief', '짧은']]; choice.words = [allWords[0]]; choice.idx = 0; for (let i = 0; i < 40; i++) { renderChoice(); if ([...document.querySelectorAll('#choice-options button')].filter((b) => b.textContent === '받아들이다').length !== 1) return false; } return true; }), '뜻이 똑같은 단어는 보기에서 빠짐');
+  ok(!p._errs.length, '4지선다 화면 오류 없음 ' + p._errs.join('|'));
+
+  // 해금 시험 결과
+  await p.goto(BASE + '/gate.html?stu=stu_1&name=x&set=core'); await p.waitForTimeout(2000);
+  const base = { kind: 'full', week: 2, total: 150, passed: false, late: false, stale: false, unlocked: false, nowWeek: 2, stage: 'full', pending: 0 };
+  const send = async (wrong, more) => { result = Object.assign({}, base, { correct: 150 - wrong.length, wrong }, more); await p.evaluate(() => sendAnswers({ id: 't1', answers: [] })); return (await p.innerText('#rv-card')).replace(/\s+/g, ' '); };
+  const many = [...Array(40).keys()].map((i) => ['misunderstanding' + 'abcdefghij'[i % 10], '오해, 의견 차이, 잘못된 해석', '받아들이다, 수용하다, 환영하다', ['embrace']])
+    .concat([['adapt', '적응하다', '채택하다, 입양하다', ['select', 'adopt']], ['contribute', '기여하다, 공헌하다, 원인이 되다', '~의 탓으로 돌리다', ['attribute']], ['dense', '밀집한', null], ['vague', '모호한', null]]);
+  t = await send(many.slice(38));
+  ok(/철자가 비슷한 단어와 헷갈렸을 수 있어요 두 단어를 나란히 적고 뜻을 번갈아 세 번 말해 보세요\. adapt 적응하다 내 답 ‘채택하다, 입양하다’ \(adopt의 뜻\) contribute .*그 밖에 틀린 단어 misunderstandingi .*\(embrace의 뜻\).*고르지 않은 단어 dense 밀집한 vague 모호한 다음 단계 보기/.test(t), '해금 시험: 비슷한 철자 → 나머지 → 안 고른 단어 ' + t); await shot('4-gate');
+  await send(many); ok(await p.evaluate(() => document.querySelectorAll('.gt-wrong > div').length === 44 && document.querySelector('.gt-wrong').clientHeight <= innerHeight * 0.5 + 1), '44개 틀려도 전부, 목록 안에서만 길어짐'); await shot('5-gate-many');
+  for (const w of [320, 390, 820]) { await p.setViewportSize({ width: w, height: 800 }); const f = await fits('#rv-card'); ok(!f, '해금 시험 결과 ' + w + '폭에서 넘치지 않음 ' + f); } await p.setViewportSize({ width: 390, height: 844 });
+  t = await send([['adapt', '적응하다'], ['vague', '모호한']]); ok(/공부하고 다시 도전해요\. adapt 적응하다 vague 모호한 다음 단계 보기$/.test(t), '옛 서버 답(고른 답 없음)도 예전처럼 ' + t);
+  t = await send([['adapt', '적응하다'], ['vague', '모호한']], { late: true, correct: 0 }); ok(/시간이 지나서 채점되지 않았어요/.test(t) && !/내 답|헷갈/.test(t), '시간 넘긴 제출은 헷갈렸다고 안 함');
+  t = await send([], { passed: true, stage: 'cum' }); ok(!(await p.$('.gt-wrong')) && /누적 복습만 남았어요/.test(t), '다 맞히면 목록 없음');
+  ok(!p._errs.length, '해금 시험 화면 오류 없음 ' + p._errs.join('|'));
+}
+
 (async () => {
   if (!SDK || !fs.existsSync(path.join(SDK, 'firebase-app.js'))) { console.error('FIREBASE_SDK_DIR 없음 (tests/run.sh로 실행하세요)'); process.exit(2); }
   browser = await chromium.launch();
   try {
     const all = { security: securitySuite, bookmark: bookmarkSuite, sticker: stickerSuite, chart: chartSuite, sw: swSuite, srs: srsSuite, mail: mailSuite, listening: listeningSuite,
       vocabListen: vocabListenSuite, audioLock: audioLockSuite, listeningServer: listeningServerSuite, roster: rosterSuite, lockedWeeks: lockedWeeksSuite, gateTeacher: gateTeacherSuite,
-      uiPolish: uiPolishSuite, photo: photoWordsSuite, example: wordExampleSuite, feedback: feedbackSuite };
+      uiPolish: uiPolishSuite, photo: photoWordsSuite, example: wordExampleSuite, feedback: feedbackSuite, pick: pickSuite };
     const only = (process.env.ONLY || '').split(',').filter(Boolean), names = Object.keys(all).filter((n) => !only.length || only.includes(n));
     if (!names.length) throw new Error('ONLY에 맞는 묶음 없음: ' + process.env.ONLY);
     for (const n of names) await all[n]();

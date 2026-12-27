@@ -1057,6 +1057,7 @@ window.addEventListener('load', function() { setTimeout(window.loadExtras, 300);
 <script src="shared/utils.js"></script>
 <script src="shared/db.js"></script>
 <script src="shared/ko-fit.js"></script>
+<script src="shared/pick-note.js"></script>
 <script src="shared/words.js"></script>
 <script src="shared/ocr.js"></script>
 <script src="shared/photo-words.js"></script>
@@ -4143,7 +4144,7 @@ function showWrong() {
       '<div class="wn-head"><div class="wn-main">' +
       '<div class="wi-word">' + (r.word||'') + '</div>' +
       '<div class="wi-ko">' + (r.ko||'') + '</div>' +
-      '<div class="wi-ans">내 답: ' + (r.input||'(안 씀)') + '</div></div>' +
+      '<div class="wi-ans">내 답: ' + (r.input||Utils.esc(PickNote.text(r))||'(안 씀)') + '</div></div>' +
       '<div class="wn-act">' +
       '<button class="tts-btn" aria-label="발음 듣기" onclick="Utils.speak(\'' + safeWord + '\')">🔊</button>' +
       '<button class="tts-btn" style="color:var(--gold)" onclick="quickAddFromWrong(\'' + safeWord + '\',\'' + safeKo + '\')">' + Icon('note-pencil', 'ico') + '내 단어</button>' +
@@ -4412,7 +4413,7 @@ function renderChoice() {
 
   // 혼동 유도 보기 선택: 같은 등급 단어 우선, 없으면 발음 유사한 단어
   var grade = window.WORD_GRADES && window.WORD_GRADES[w[0].toLowerCase()];
-  var pool = allWords.filter(function(x){ return x[0] !== w[0]; });
+  var pool = allWords.filter(function(x){ return x[0] !== w[0] && x[1] !== w[1]; }); // 뜻이 똑같은 단어(accept·embrace)는 정답이 둘이 되므로 뺌
 
   // 1순위: 같은 등급 단어
   var sameGrade = grade ? pool.filter(function(x){
@@ -4446,6 +4447,7 @@ function renderChoice() {
 
   var options = Utils.shuffle([w, distractors[0], distractors[1], distractors[2]]);
   choice.currentAnswerIdx = options.findIndex(function(o){ return o[0] === w[0]; });
+  choice.options = options;
 
   document.getElementById('choice-options').innerHTML = options.map(function(opt, i) {
     // onmouseover 막기 위해 style에 직접 hover 무효화 추가
@@ -4477,7 +4479,8 @@ function answerChoice(i) {
     if (choice.combo === 3 || choice.combo === 5 || (choice.combo >= 10 && choice.combo % 5 === 0)) showComboToast(choice.combo);
   }
   else { choice.wrong++; choice.combo = 0; }
-  choice.results.push({ word: w[0], ko: w[1], correct: isCorrect });
+  var picked = choice.options[i]; // 고른 보기 [영어, 뜻]
+  choice.results.push(isCorrect ? { word: w[0], ko: w[1], correct: true } : { word: w[0], ko: w[1], correct: false, pick: picked[1], from: picked[0] === '?' ? [] : [picked[0]] });
 
   try { DB.updateWeakWord(STU_ID, w[0], w[1], isCorrect); if (isCorrect) DB.markCorrect(STU_ID, w[0]).catch(function(){}); } catch(e) { console.warn('저장 실패', e); }
   // XP 지급
@@ -5134,6 +5137,20 @@ function showMyRecordBtn() {
 // showResult에 재도전 버튼 표시 로직 추가
 var _origShowResult = typeof showResult === 'function' ? showResult : null;
 
+// 틀린 단어 목록: 4지선다는 고른 뜻이 어떤 단어의 뜻인지도 보여 줌 (shared/pick-note.js). 철자가 비슷한 헷갈림은 다 보여 주고, 나머지는 합쳐 max개까지
+function pickGroupsHtml(rows, max) {
+  var left = max, shown = 0;
+  var html = PickNote.groups(rows).map(function(g) {
+    var list = g.key === 'mix' ? g.rows : g.rows.slice(0, Math.max(0, left));
+    left -= list.length; shown += list.length;
+    if (!list.length) return '';
+    return (g.title ? '<div class="pick-title ' + g.key + '">' + g.title + (g.tip ? '<div class="aifb-ans">' + g.tip + '</div>' : '') + '</div>' : '') + list.map(function(r) {
+      return '<div class="wrong-item"><div class="wi-word">'+r.word+'</div><div><div class="wi-ko">'+r.ko+'</div>'+(r.pick ? '<div class="wi-ans">내 답: '+Utils.esc(PickNote.text(r))+'</div>' : '')+'</div></div>';
+    }).join('');
+  }).join('');
+  return html + (rows.length > shown ? '<p style="font-size:12px;color:var(--txt3);text-align:center;padding-top:.5rem">+' + (rows.length-shown) + '개 더...</p>' : '');
+}
+
 // 결과 화면 상세 렌더 (choice/speed/blank 공통)
 function renderResultDetail(score, total) {
   var msgs = score >= 90 ? '🏆 완벽합니다!' : score >= 70 ? '👍 잘했어요!' : score >= 50 ? '💪 더 노력해봐요' : '📚 복습이 필요해요';
@@ -5153,10 +5170,7 @@ function renderResultDetail(score, total) {
   if (wrongOnes.length) {
     document.getElementById('res-list').innerHTML =
       '<p class="sec-title mb-3">틀린 단어 ('+wrongOnes.length+'개)</p>' +
-      wrongOnes.slice(0,5).map(function(r){
-        return '<div class="wrong-item"><div class="wi-word">'+r.word+'</div><div><div class="wi-ko">'+r.ko+'</div></div></div>';
-      }).join('') +
-      (wrongOnes.length > 5 ? '<p style="font-size:12px;color:var(--txt3);text-align:center;padding-top:.5rem">+' + (wrongOnes.length-5) + '개 더...</p>' : '');
+      pickGroupsHtml(wrongOnes, 5);
   } else {
     document.getElementById('res-list').innerHTML = '';
   }

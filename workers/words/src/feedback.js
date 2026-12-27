@@ -5,6 +5,8 @@
 // 비용: 한 번 = 입력 최대 약 1,500토큰 + 출력 최대 120토큰 ≈ 17뉴런. AI_FB_PER_DAY 100번 = 최대 약 1,700뉴런
 //   예문(AI_PER_DAY 400번 ≈ 4,000)과 합쳐 최대 약 5,700 → 하루 무료 10,000뉴런 아래. 둘 중 하나를 늘릴 때는 합을 다시 계산할 것
 import { ask, add, cleanInput } from './example.js';
+import '../../../shared/pick-note.js';
+const { dist, alike } = globalThis.PickNote; // 철자가 비슷한 단어인지 (화면과 같은 기준)
 
 export const FB_RULES = { perStudent: 10, perDay: 100, maxTokens: 120, items: 10 };
 
@@ -41,17 +43,6 @@ export function cleanItems(b) {
   return out;
 }
 
-// 두 단어의 철자가 얼마나 다른지 (한 글자 바뀜·빠짐·자리 바뀜 = 1)
-function dist(a, b) {
-  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
-  for (let j = 1; j <= b.length; j++) d[0][j] = j;
-  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
-    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
-  }
-  return d[a.length][b.length];
-}
-const alike = (a, b) => a !== b && Math.abs(a.length - b.length) <= 0.34 * Math.max(a.length, b.length) && dist(a, b) / Math.max(a.length, b.length) <= 0.34;
 // 학생 답이 '철자가 비슷한 다른 단어'의 뜻인지 단어 표(와 같이 틀린 단어들)에서 찾음 → 그 단어에 similar
 export async function lookAlike(env, items) {
   const stems = (s) => globalThis.KoFit.stems(s).filter((x) => x.length >= 2);
