@@ -5590,9 +5590,11 @@ async function photoSheet() {
   if (pick === null) return;
   document.getElementById(pick ? 'mw-cam' : 'mw-album').click();
 }
-function onMyPhoto(input) {
+async function onMyPhoto(input) {
   var file = input.files && input.files[0]; input.value = '';
   if (!file) return;
+  if (!_myWordsLoaded) await fetchMyWords(); // 저장된 단어를 모르면 겹침을 못 알려 주고 예전 뜻을 덮을 수 있음
+  if (!_myWordsLoaded) { showToast('저장한 단어를 불러오지 못했어요. 인터넷을 확인하고 다시 눌러 주세요'); return; }
   PhotoWords.open({
     file: file, folderId: _myFolder, where: myWordWhere, retake: photoSheet,
     folders: Object.keys(myFolders).map(function(fid) { return { id: fid, name: myFolders[fid].name || '폴더' }; }),
