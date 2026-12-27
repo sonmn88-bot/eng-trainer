@@ -1,7 +1,7 @@
 // 고르기 시험 오답 풀이 검사 (화면 없이): shared/pick-note.js + 해금 시험 결과 목록(gate.html wrongHtml)
 const fs = require('fs'), path = require('path');
 require('../shared/ko-fit.js'); require('../shared/pick-note.js');
-const P = globalThis.PickNote;
+const P0 = globalThis.PickNote, P = Object.assign({}, P0, { text: (r) => P0.text(r).replace(/\u00a0/g, ' ') });
 let fail = 0, n = 0;
 const ok = (c, m) => { n++; if (!c) { fail++; console.log('  FAIL', m); } };
 const keys = (g) => g.map((x) => x.key + ':' + x.rows.map((r) => r.word + (r.from ? '=' + r.from : '')).join('+')).join(' ');
@@ -16,6 +16,7 @@ ok(keys(P.groups([R[0]])) === 'rest:vague=climate' && P.groups([R[0]])[0].title 
 g = P.groups([{ word: 'dense', ko: '밀집한' }]); ok(g.length === 1 && g[0].key === 'rest' && !g[0].title && !g[0].rows[0].pick, '고른 답을 모르면(다른 시험 방식·옛 서버) 예전처럼 단어와 뜻만');
 ok(P.groups([]).length === 0, '틀린 것이 없으면 빈 목록');
 ok(keys(P.groups([{ word: 'tend to', ko: '~하는 경향이 있다', pick: '확장하다', from: ['extend'] }])) === 'rest:tend to=extend', '숙어는 철자를 비교하지 않음');
+ok(P0.text(R[1]).endsWith('의\u00a0뜻)'), "'뜻)'만 줄이 바뀌지 않음");
 
 // 해금 시험 결과 목록
 const html = fs.readFileSync(path.join(__dirname, '../gate.html'), 'utf8');

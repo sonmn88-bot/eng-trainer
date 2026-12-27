@@ -1253,13 +1253,13 @@ async function pickSuite() {
       await p.evaluate((ko) => [...document.querySelectorAll('#choice-options button')].find((b) => b.textContent.trim() === ko).click(), picks[i]); }
     await p.waitForSelector('#view-result', { state: 'visible' });
   };
-  const list = () => p.innerText('#res-list');
+  const plain = (s) => s.replace(/\u00a0/g, ' '), list = async () => plain(await p.innerText('#res-list'));
   await play(W, ['채택하다, 입양하다', '채택하다, 입양하다', '기후', '모호한']);
   let t = await list();
   ok(/틀린 단어 \(3개\)\s*철자가 비슷한 단어와 헷갈렸을 수 있어요\s*두 단어를 나란히[^\n]*\s*adapt\s*적응하다\s*내 답: ‘채택하다, 입양하다’ \(adopt의 뜻\)\s*그 밖에 틀린 단어\s*vague\s*모호한\s*내 답: ‘기후’ \(climate의 뜻\)\s*climate/.test(t), '4지선다: 고른 뜻이 어떤 단어의 뜻인지, 비슷한 철자가 먼저 ' + t.replace(/\s+/g, ' '));
   ok(!(await p.isVisible('#ai-feedback-wrap')) && !calls.includes('/feedback'), '분석 버튼 없이 바로 나오고 AI를 안 부름');
   ok(!(await fits('#res-list')), '4지선다 결과가 넘치지 않음 ' + await fits('#res-list')); await shot('1-choice');
-  await p.evaluate(() => showWrong()); t = await p.innerText('#wrong-list');
+  await p.evaluate(() => showWrong()); t = plain(await p.innerText('#wrong-list'));
   ok(/내 답: ‘채택하다, 입양하다’ \(adopt의 뜻\)/.test(t) && !/안 씀/.test(t), '오답 노트에도 고른 답'); await shot('2-note');
   await play(W.slice(2), ['기후', '모호한']); t = await list();
   ok(!/헷갈렸을|그 밖에/.test(t) && /‘기후’ \(climate의 뜻\)/.test(t), '비슷한 철자가 없으면 제목 없이 목록만 ' + t.replace(/\s+/g, ' '));

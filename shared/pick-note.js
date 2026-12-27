@@ -33,7 +33,7 @@
       { key: 'rest', title: mix.length || none.length ? '그 밖에 틀린 단어' : '', rows: rest },
       { key: 'none', title: '고르지 않은 단어', rows: none }].filter(function (x) { return x.rows.length; });
   }
-  // 고른 답 한 줄: ‘채택하다’ (adopt의 뜻)
-  function text(r) { var f = Array.isArray(r.from) ? r.from[0] : r.from; return r.pick ? '‘' + r.pick + '’' + (f ? ' (' + f + '의 뜻)' : '') : ''; }
+  // 고른 답 한 줄: ‘채택하다’ (adopt의 뜻). '뜻)'만 다음 줄로 떨어지지 않게 붙임 빈칸(\u00a0)
+  function text(r) { var f = Array.isArray(r.from) ? r.from[0] : r.from; return r.pick ? '‘' + r.pick + '’' + (f ? ' (' + f + '의\u00a0뜻)' : '') : ''; }
   g.PickNote = { dist: dist, alike: alike, groups: groups, text: text };
 })(typeof globalThis !== 'undefined' ? globalThis : window);
