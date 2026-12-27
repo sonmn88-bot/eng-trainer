@@ -116,7 +116,7 @@
         throw e;
       }
     },
-    // 퀴즈 오답 분석 (단어 서버가 AI로). 반환 {total, blank, seen, points, tip}. 안 되면 e.why에 이유, 오늘은 더 안 되면 e.done
+    // 퀴즈 오답 분석 (단어 서버가 AI로). 반환 {total, blank, seen, ai, rows}. 안 되면 e.why에 이유, 오늘은 더 안 되면 e.done
     feedback: async function (wrongs) {
       try {
         if (!API) throw new Error('no api');

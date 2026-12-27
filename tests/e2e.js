@@ -1179,10 +1179,11 @@ async function feedbackSuite() {
     asked.push(JSON.parse(r.request().postData()));
     if (mode === 'limit') return J(429, { error: 'limit' });
     if (mode === 'down') return J(503, { error: 'ai' });
-    if (mode === 'blank') return J(200, { total: 3, blank: 3, seen: 0, points: [], tip: '' });
+    if (mode === 'blank') return J(200, { total: 3, blank: 3, seen: 0, ai: false, rows: [] });
     if (mode === 'slow') await new Promise((x) => setTimeout(x, 1200));
-    return J(200, { total: 14, blank: 2, seen: 10, points: [{ words: ['adapt', 'affect'], text: "'채택하다'는 adopt의 뜻이고 '효과'는 effect의 뜻이에요. 철자가 비슷한 단어와 헷갈렸어요." }, { words: ['reluctant'], text: "'거절하다'는 <b>동사</b>인데 reluctant는 '꺼리는'이라는 상태를 말해요." }],
-      tip: 'adapt와 adopt, affect와 effect를 나란히 적고 뜻을 번갈아 세 번씩 말해 보세요.' });
+    const row = (word, ko, answer, kind, similar) => ({ word, ko, answer, kind, similar });
+    return J(200, { total: 14, blank: 2, seen: 10, ai: true, rows: [row('reluctant', '꺼리는, 마지못한', '거절하다', 'form'), row('adapt', '적응하다', '채택하다', 'similar', 'adopt'), row('contribute', '기여하다, 공헌하다, 원인이 되다', '~의 탓으로 돌리다', 'similar', 'attribute'),
+      row('conceal', '숨기다, 감추다', '드러내다', 'opposite'), row('commute', '통근하다', '<b>출퇴근</b>', 'same'), row('climate', '기후', '날씨', 'related'), row('harvest', '수확하다', '바보', 'none'), row('sincere', '진실한', '빠른', 'none'), row('vague', '모호한', '용감한', 'none'), row('dense', '밀집한', '춤', 'none')] });
   });
   p.on('request', (q) => { if (/anthropic/.test(q.url())) direct.push(q.url()); });
   await p.goto(BASE + '/vocab.html?stu=stu_1&name=x'); await p.waitForTimeout(2000);
@@ -1203,7 +1204,7 @@ async function feedbackSuite() {
   await play(2); ok(!(await vis('#ai-feedback-wrap')), '틀린 단어가 1~2개면 분석 버튼 없음');
   await play(4); ok(await vis('#ai-feedback-btn') && /분석 받기/.test(await btn()) && !(await vis('#ai-feedback-content')), '3개 이상 틀리면 분석 버튼');
   await press(); await p.waitForTimeout(400); let t = await box();
-  ok(/뜻을 쓴 답 10개를 봤어요. 뜻을 안 쓴 2개는 뺐어요. 한 번에 10개까지만 봐서 2개는 빠졌어요/.test(t) && /adapt, affect/.test(t) && /<b>동사<\/b>/.test(t) && /번갈아/.test(t) && /틀릴 수 있어요/.test(t) && /분석 완료/.test(await btn()), '분석이 나옴 (태그는 글자로) ' + t.slice(0, 60));
+  ok(/뜻을 쓴 답 10개를 봤어요. 뜻을 안 쓴 2개는 뺐어요. 한 번에 10개까지만 봐서 2개는 빠졌어요/.test(t) && /철자가 비슷한 단어와 헷갈렸어요[\s\S]*adopt의 뜻[\s\S]*반대로 썼어요[\s\S]*말의 꼴[\s\S]*거의 맞았어요[\s\S]*안 외워졌어요[\s\S]*번갈아 세 번 말해 보세요: adapt–adopt, contribute–attribute/.test(t) && /<b>출퇴근<\/b>/.test(t) && !/바보/.test(t) && /틀릴 수 있어요/.test(t) && /분석 완료/.test(await btn()), '분석이 나옴 (태그는 글자로) ' + t.slice(0, 60));
   ok(JSON.stringify(Object.keys(asked[0])) === '["items"]' && asked[0].items.length === 4 && JSON.stringify(Object.keys(asked[0].items[0])) === '["word","ko","input"]' && asked[0].items[0].input === '채택하다', '틀린 단어·뜻·답만 보냄 ' + JSON.stringify(asked[0]));
   ok(await p.evaluate(() => { const w = document.getElementById('ai-feedback-wrap'); return w.scrollWidth <= w.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth; }), '가로로 넘치지 않음'); await shot('1-ok');
   mode = 'down'; await play(4); ok(!(await vis('#ai-feedback-content')) && /분석 받기/.test(await btn()), '새 퀴즈를 끝내면 처음 상태로');
@@ -1213,7 +1214,7 @@ async function feedbackSuite() {
   mode = 'limit'; await play(4); await press(); await p.waitForTimeout(400);
   ok(/오늘 받을 수 있는 분석을 다 썼어요/.test(await box()) && !(await vis('#ai-feedback-btn')), '한도가 차면 이유만, 완료로 안 보임'); await shot('3-limit');
   mode = 'blank'; await play(4); ok(await vis('#ai-feedback-btn'), '다음 퀴즈에서는 버튼이 다시 보임'); await press(); await p.waitForTimeout(400);
-  ok(/뜻을 쓴 답이 없어서/.test(await box()), '쓴 답이 없으면 그렇다고 알려 줌'); await shot('4-blank');
+  ok(/뜻을 쓴 답이 없어서/.test(await box()) && !(await vis('#ai-feedback-btn')), '쓴 답이 없으면 그렇다고 알려 줌'); await shot('4-blank');
   // 기다리는 사이 다른 퀴즈를 끝내면 앞 분석이 새 결과에 붙지 않음
   mode = 'slow'; await play(4); await press(); await play(4); await p.waitForTimeout(1500);
   ok(!(await vis('#ai-feedback-content')) && /분석 받기/.test(await btn()), '늦게 온 앞 퀴즈 분석은 버림');

@@ -4166,6 +4166,26 @@ async function generateAIExample(word, ko, idx) {
   }
 }
 
+// 오답 분석 결과 그리기: 종류(kind)는 단어 서버가 정하고, 문장은 여기 정해진 것만 씀
+var AIFB_KINDS = [['similar', '철자가 비슷한 단어와 헷갈렸어요'], ['opposite', '뜻을 반대로 썼어요'], ['form', '뜻은 통하는데 말의 꼴이 달라요'],
+  ['related', '관련은 있지만 다른 뜻이에요'], ['same', '거의 맞았어요. 적힌 뜻으로 외워 두세요'], ['none', '아직 뜻이 안 외워졌어요']];
+function aiFeedbackHtml(rows) {
+  var by = {}, e = Utils.esc;
+  rows.forEach(function(x) { (by[x.kind] = by[x.kind] || []).push(x); });
+  var html = AIFB_KINDS.map(function(k) {
+    return !by[k[0]] ? '' : '<div class="aifb-row"><b>' + k[1] + '</b>' + by[k[0]].map(function(x) {
+      return '<div><span class="aifb-word">' + e(x.word) + '</span> ' + e(x.ko) +
+        (x.kind === 'similar' ? '<div class="aifb-ans">내 답 ‘' + e(x.answer) + '’ (' + e(x.similar) + '의 뜻)</div>' : x.kind === 'none' ? '' : '<div class="aifb-ans">내 답 ‘' + e(x.answer) + '’</div>') + '</div>';
+    }).join('') + '</div>';
+  }).join('');
+  // 조언: 가장 먼저 고칠 것 하나, 단어는 3개까지
+  var pick = function(k, f) { return by[k].slice(0, 3).map(f).join(', '); }, word = function(x) { return x.word; };
+  var tip = by.similar ? '두 단어를 나란히 적고 뜻을 번갈아 세 번 말해 보세요: ' + pick('similar', function(x) { return x.word + '–' + x.similar; })
+    : by.opposite ? '반대되는 두 뜻을 한 줄에 적고 어느 쪽이 맞는지 표시해 보세요: ' + pick('opposite', word)
+    : by.none ? '뜻을 가리고 소리 내어 세 번씩 말해 본 뒤 ‘틀린 단어만 다시’를 눌러 보세요: ' + pick('none', word)
+    : '적힌 뜻을 그대로 한 번씩 써 본 뒤 ‘틀린 단어만 다시’를 눌러 보세요: ' + pick(by.form ? 'form' : by.related ? 'related' : 'same', word);
+  return html + '<div class="aifb-row"><b>이렇게 해 보세요</b>' + e(tip) + '</div>';
+}
 async function requestAIFeedback() {
   var btn = document.getElementById('ai-feedback-btn');
   var content = document.getElementById('ai-feedback-content');
@@ -4181,16 +4201,13 @@ async function requestAIFeedback() {
     if (window._lastWrongOnes !== wrongOnes) return; // 기다리는 사이 다른 퀴즈를 끝냄
     if (!r.seen) {
       content.textContent = '뜻을 쓴 답이 없어서 왜 틀렸는지는 알 수 없어요. 아래 ‘틀린 단어만 다시’에서 떠오르는 뜻을 하나라도 적어 보세요.';
-    } else {
-      var rest = r.total - r.blank - r.seen;
-      content.innerHTML = '<div class="aifb-note">뜻을 쓴 답 ' + r.seen + '개를 봤어요.' +
-          (r.blank ? ' 뜻을 안 쓴 ' + r.blank + '개는 뺐어요.' : '') + (rest > 0 ? ' 한 번에 ' + r.seen + '개까지만 봐서 ' + rest + '개는 빠졌어요.' : '') + '</div>' +
-        r.points.map(function(p) {
-          return '<div class="aifb-row"><b class="aifb-words">' + Utils.esc(p.words.join(', ')) + '</b>' + Utils.esc(p.text) + '</div>';
-        }).join('') +
-        '<div class="aifb-row"><b>이렇게 해 보세요</b>' + Utils.esc(r.tip) + '</div>' +
-        '<div class="aifb-note">AI가 쓴 글이라 틀릴 수 있어요.</div>';
+      btn.style.display = 'none';
+      return;
     }
+    var rest = r.total - r.blank - r.seen;
+    content.innerHTML = '<div class="aifb-note">뜻을 쓴 답 ' + r.seen + '개를 봤어요.' +
+      (r.blank ? ' 뜻을 안 쓴 ' + r.blank + '개는 뺐어요.' : '') + (rest > 0 ? ' 한 번에 ' + r.seen + '개까지만 봐서 ' + rest + '개는 빠졌어요.' : '') + '</div>' +
+      aiFeedbackHtml(r.rows) + (r.ai ? '<div class="aifb-note">AI가 나눈 것이라 틀릴 수 있어요.</div>' : '');
     btn.textContent = '✓ 분석 완료';
   } catch(e) {
     if (window._lastWrongOnes !== wrongOnes) return;

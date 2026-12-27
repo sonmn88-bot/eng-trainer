@@ -37,7 +37,7 @@
 - 겹침 알림 기준은 `myWordWhere`(내 단어 폴더 + 북마크 폴더). 다른 폴더에 있으면 기본으로 빼 두고 '그래도 넣기'
 - **예문** (v2.9.0): `Words.example(단어, 뜻)` → 단어 서버 `POST /example`(`workers/words/src/example.js`) → Workers AI. 만든 것은 D1 `example`에 (단어, 뜻)마다 하나 저장해 모든 학생이 다시 씀. 화면에서 AI 주소를 직접 부르지 말 것(열쇠가 없어 늘 실패하고, 넣으면 공개됨)
 - 예문 비용: 하루 10,000뉴런 무료(계정 전체 합산, 한국 오전 9시에 다시 참). 학생 한 명 30번·전체 400번(`AI_PER_DAY`)에서 막음. 모델은 `AI_MODEL`. 모델·지시문을 바꾸면 `workers/words/scripts/try-examples.js`로 단어 24개를 먼저 시험
-- **오답 분석** (v2.10.0): 타이핑 퀴즈 결과 '분석 받기' → `Words.feedback(틀린 것)` → `POST /feedback`(`workers/words/src/feedback.js`). 쓴 답 10개까지만 보내고 저장 안 함. '철자가 비슷한 단어와 헷갈림'은 서버가 단어 표에서 찾은 것만(`lookAlike`), 자료에 없는 단어·뜻을 말한 답은 버림(`parseFeedback`). 학생 10번·전체 100번(`AI_FB_PER_DAY`), 예문과 합쳐 최대 약 6,700뉴런. 지시문·모델을 바꾸면 `scripts/try-feedback.js`로 시험
+- **오답 분석** (v2.10.0): 타이핑 퀴즈 결과 '분석 받기' → `Words.feedback(틀린 것)` → `POST /feedback`(`workers/words/src/feedback.js`). 쓴 답 10개까지만 보내고 저장 안 함. '철자가 비슷한 단어와 헷갈림'은 서버가 단어 표에서 찾고(`lookAlike`), 나머지는 AI가 종류만 고름(`classify`). 문장·조언은 화면의 정해진 틀(`aiFeedbackHtml`) — AI가 문장을 쓰게 하지 말 것(첫 시험에서 틀린 뜻으로 외우라는 말·빠진 단어가 나옴). 학생 10번·전체 100번(`AI_FB_PER_DAY`), 예문과 합쳐 최대 약 5,700뉴런. 지시문·모델을 바꾸면 `scripts/try-feedback.js`로 시험
 - 저장된 예문이 없으면 단어장 예문 중 해석에 그 뜻이 나오는 것만 보여 줌(`Words.bookExample`, `shared/ko-fit.js`를 화면·서버가 같이 씀). 사진으로 한꺼번에 넣을 때는 AI를 부르지 않음. 뜻을 바꾸면 예전 예문은 지움
 - 검사: `node tests/photo-words-unit.js`, `ONLY=example bash tests/run.sh`, `ONLY=feedback bash tests/run.sh`, `ONLY=photo bash tests/run.sh`(사진은 `tests/fixtures/`)
 
