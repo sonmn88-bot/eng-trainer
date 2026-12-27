@@ -2,8 +2,10 @@
 // - 앱 파일(HTML/JS/CSS): 네트워크 먼저(배포하면 바로 반영), 3초 안에 안 오거나 끊기면 저장본
 // - 단어·듣기 데이터(data/words, data/listening): 저장본 먼저 보여주고 뒤에서 새로 받아 둠(다음 방문에 반영)
 // - 버전 고정 외부 파일(Firebase SDK 10.12.0, Pretendard 글꼴): 저장본 우선
+// - 사진 읽기 파일·기본 사전(vendor/, 약 10MB): 저장본 우선. 앱 저장본(CACHE)을 갈아도 지우지 않음
 // - Firebase DB·로그인 요청, 음원(audio/)은 손대지 않음
 var CACHE = 'et-v6'; // v6: 듣기 자료를 서버로 옮김 → 기기에 저장된 예전 듣기 파일 지움 (v5: 단어 파일)
+var KEEP = 'et-vendor-1'; // vendor/ 파일을 새 버전으로 바꾸면 숫자를 올릴 것
 var CORE = ['./', 'index.html', 'vocab.html', 'shared/theme.css', 'shared/utils.js', 'shared/db.js', 'shared/icons.js', 'shared/srs.js', 'shared/words.js', 'data/_index.js', 'review.html', 'gate.html'];
 
 self.addEventListener('install', function (e) {
@@ -13,7 +15,7 @@ self.addEventListener('install', function (e) {
 
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(keys.filter(function (k) { return k !== CACHE && k !== KEEP; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 
@@ -53,6 +55,14 @@ function staleWhileRevalidate(req) {
   });
 }
 
+function vendorFirst(req) {
+  return caches.open(KEEP).then(function (c) {
+    return c.match(req).then(function (hit) {
+      return hit || fetch(req).then(function (res) { if (res.ok) c.put(req, res.clone()); return res; });
+    });
+  });
+}
+
 function cacheFirst(req) {
   return caches.match(req).then(function (hit) {
     return hit || fetch(req).then(function (res) { return put(req, res); });
@@ -66,6 +76,7 @@ self.addEventListener('fetch', function (e) {
   if (url.origin === self.location.origin) {
     if (/\/audio\//.test(url.pathname)) return;
     if (/\/data\/(words|listening)\//.test(url.pathname)) { e.respondWith(staleWhileRevalidate(req)); return; }
+    if (/\/vendor\//.test(url.pathname)) { e.respondWith(vendorFirst(req)); return; }
     e.respondWith(networkFirst(req));
     return;
   }

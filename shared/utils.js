@@ -1,5 +1,5 @@
 // 앱 버전: main에 배포할 때마다 올림 (홈 아래·선생님 설정에 표시)
-window.APP_VERSION = '2.7.2';
+window.APP_VERSION = '2.8.0';
 // ── Utils ──────────────────────────────────────────────────────────────────
 const Utils = {
   // 단어 배열을 주차별로 묶음 (Day 태그 우선, 없으면 perWeek개씩). vocab 주차 그리드·홈 주간 진도 공통
@@ -389,8 +389,11 @@ const Utils = {
     if (t) { clearTimeout(t._timer); t.classList.remove('show'); }
   },
 
+  // 화면에 글자로 쓸 때 태그가 되지 않게
+  esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); },
+
   // 화면 안 확인 시트 (브라우저 confirm 대신). opt: {title, body, ok:'확인 글', cancel:'취소 글', danger:true}
-  // → Promise<boolean> (확인 = true, 취소·바깥 탭·Esc = false)
+  // → Promise<boolean> (확인 = true, 취소·바깥 탭·Esc = false). choice:true면 버튼 둘 다 고르기라서 바깥 탭·Esc = null
   ask(opt) {
     opt = opt || {};
     return new Promise(function (resolve) {
@@ -421,11 +424,11 @@ const Utils = {
         try { if (prevFocus && prevFocus.focus) prevFocus.focus(); } catch (e) {}
         resolve(v);
       }
-      function onKey(e) { if (e.key === 'Escape') { e.preventDefault(); done(false); } }
+      function onKey(e) { if (e.key === 'Escape') { e.preventDefault(); done(opt.choice ? null : false); } }
       sh._done = done;
       no.onclick = function () { done(false); };
       yes.onclick = function () { done(true); };
-      bg.onclick = function () { done(false); };
+      bg.onclick = function () { done(opt.choice ? null : false); };
       document.addEventListener('keydown', onKey, true);
       document.body.appendChild(bg); document.body.appendChild(sh);
       void sh.offsetWidth;

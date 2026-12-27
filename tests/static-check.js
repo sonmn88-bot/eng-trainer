@@ -27,7 +27,7 @@ for (const f of ['index.html', 'vocab.html', 'teacher.html', 'listening.html', '
 }
 
 // 2) 공용 JS·데이터 파일 문법
-const jsFiles = ['shared/db.js', 'shared/utils.js', 'shared/icons.js', 'shared/srs.js', 'shared/roster.js', 'shared/words.js', 'data/_index.js', 'sw.js']
+const jsFiles = ['shared/db.js', 'shared/utils.js', 'shared/icons.js', 'shared/srs.js', 'shared/roster.js', 'shared/words.js', 'shared/ocr.js', 'shared/ocr-worker.js', 'shared/photo-words.js', 'data/_index.js', 'sw.js']
   .concat(fs.readdirSync(path.join(ROOT, 'data/words')).filter((n) => n.endsWith('.js')).map((n) => 'data/words/' + n));
 for (const f of jsFiles) {
   if (!fs.existsSync(path.join(ROOT, f))) continue;

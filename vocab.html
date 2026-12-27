@@ -316,7 +316,18 @@
 
     <!-- 내 단어 (직접 등록) -->
     <div id="mywords-panel" style="display:none;margin-bottom:.5rem">
-      <div class="u3c9ad">이 앱에 없는 새 단어를 직접 등록해요 · <span onclick="showVocabHelp()" class="u026d2">차이점 보기</span></div>
+      <div class="u3c9ad">교재나 지문에서 만난 단어를 모아요 · <span onclick="showVocabHelp()" class="u026d2">차이점 보기</span></div>
+      <div id="mw-folders" class="mw-folders"></div>
+      <form id="mw-new" class="mw-new" style="display:none" onsubmit="createMyFolder();return false">
+        <input id="mw-new-name" type="text" maxlength="20" placeholder="폴더 이름 (예: 학교 3과)" aria-label="새 폴더 이름" autocomplete="off">
+        <button type="submit" class="btn">만들기</button>
+      </form>
+      <div class="mw-acts">
+        <button type="button" class="btn mw-photo" onclick="photoSheet()">📸 사진으로 넣기</button>
+        <button type="button" class="btn" onclick="openAddMyWordPopup()">직접 적기</button>
+      </div>
+      <input id="mw-cam" type="file" accept="image/*" capture="environment" hidden onchange="onMyPhoto(this)">
+      <input id="mw-album" type="file" accept="image/*" hidden onchange="onMyPhoto(this)">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem">
         <div id="mywords-summary" class="muted-sm">내가 등록한 단어</div>
         <div style="display:flex;gap:6px;align-items:center">
@@ -324,7 +335,8 @@
             <input type="checkbox" id="myword-hide-mastered-chk" onchange="renderMyWordsList()" style="width:13px;height:13px;accent-color:var(--gold)">
             마스터 숨기기
           </label>
-          <button onclick="openAddMyWordPopup()" style="background:var(--gold-bg);border:1px solid var(--gold-bdr);border-radius:8px;padding:3px 10px;font-size:11px;color:var(--gold);font-weight:700;cursor:pointer">+ 추가</button>
+          <button type="button" class="icon-btn mw-tool" id="mw-rename" onclick="renameMyFolder()" aria-label="폴더 이름 바꾸기" title="폴더 이름 바꾸기" style="display:none">✏️</button>
+          <button type="button" class="icon-btn mw-tool" id="mw-delete" onclick="deleteMyFolder()" aria-label="폴더 지우기" title="폴더 지우기" style="display:none">🗑</button>
         </div>
       </div>
       <div id="mywords-list" style="max-height:220px;overflow-y:auto"></div>
@@ -990,7 +1002,8 @@
       <button onclick="document.getElementById('myword-detail-popup').style.display='none'" class="udb2ef icon-btn" aria-label="닫기" title="닫기"><i data-icon="x"></i></button>
     </div>
     <div id="myword-detail-body" style="font-size:13px;line-height:1.7;color:var(--txt2)"></div>
-    <button class="btn btn-full" style="margin-top:1rem;color:var(--red)" onclick="deleteMyWordConfirm()">🗑 삭제</button>
+    <button class="btn btn-full" id="myword-out-btn" style="margin-top:1rem;display:none" onclick="takeOutOfMyFolder()">이 폴더에서만 빼기</button>
+    <button class="btn btn-full" style="margin-top:.5rem;color:var(--red)" onclick="deleteMyWordConfirm()">🗑 삭제</button>
   </div>
 </div>
 </div><!-- .app -->
@@ -1044,6 +1057,8 @@ window.addEventListener('load', function() { setTimeout(window.loadExtras, 300);
 <script src="shared/utils.js"></script>
 <script src="shared/db.js"></script>
 <script src="shared/words.js"></script>
+<script src="shared/ocr.js"></script>
+<script src="shared/photo-words.js"></script>
 
 <!-- 단어 데이터 파일들 (선택된 것만 로드) -->
 <script id="word-data-script"></script>
@@ -5494,16 +5509,120 @@ function continueBatch() {
 
 // ── 내 단어 (학생 직접 등록 + AI 예문 생성 + 마스터 트래킹) ──
 var myWordsCache = {};
+var myFolders = {};       // 내 단어 폴더 {id: {name, kind:'my'}}. 단어 쪽에 folders: {id: true}로 표시
+var _myFolder = null;     // 지금 들어가 있는 폴더 (null = 전체)
+var _myWordsLoaded = false;
 
-async function loadMyWordsRange() {
+async function fetchMyWords() {
+  try { myWordsCache = await DB.getMyWords(STU_ID); _myWordsLoaded = true; } catch(e) { myWordsCache = {}; }
+  try { var af = await DB.getAllFolders(STU_ID); myFolders = af.my; foldersCache = af.bookmark; } catch(e) {}
+  if (_myFolder && !myFolders[_myFolder]) _myFolder = null;
+}
+function inMyFolder(w, fid) { return !fid || !!(w.folders && w.folders[fid]); }
+// 이 단어가 이미 있는 곳: 내 단어 폴더 + 북마크 폴더 (대소문자 무시)
+function myWordWhere(word) {
+  var k = String(word || '').trim().toLowerCase(), mine = null, out = [];
+  Object.values(myWordsCache).forEach(function(w) { if (w && w.word && w.word.toLowerCase() === k) mine = w; });
+  if (mine) Object.keys(mine.folders || {}).forEach(function(fid) { if (myFolders[fid]) out.push({ id: fid, name: myFolders[fid].name || '폴더' }); });
+  Object.keys(foldersCache || {}).forEach(function(fid) {
+    var f = foldersCache[fid];
+    if (Object.values((f && f.words) || {}).some(function(w) { return w && w.word && w.word.toLowerCase() === k; })) out.push({ id: fid, name: '북마크 ' + (f.name || '폴더') });
+  });
+  return { mine: mine, folders: out };
+}
+
+function renderMyFolders() {
+  var el = document.getElementById('mw-folders'); if (!el) return;
+  var all = Object.values(myWordsCache), ids = Object.keys(myFolders).sort(function(a, b) { return (myFolders[a].createdAt || 0) - (myFolders[b].createdAt || 0); });
+  var chip = function(fid, name, n) {
+    return '<button type="button" class="mw-chip" aria-pressed="' + (_myFolder === fid) + '" onclick="enterMyFolder(' + (fid ? '\'' + Utils.esc(fid) + '\'' : 'null') + ')">' + Utils.esc(name) + ' <b>' + n + '</b></button>';
+  };
+  el.innerHTML = chip(null, '전체', all.length) + ids.map(function(fid) {
+    return chip(fid, myFolders[fid].name || '폴더', all.filter(function(w) { return inMyFolder(w, fid); }).length);
+  }).join('') + '<button type="button" class="mw-chip mw-add" onclick="toggleNewMyFolder()">+ 새 폴더</button>';
+  ['mw-rename', 'mw-delete'].forEach(function(id) { document.getElementById(id).style.display = _myFolder ? '' : 'none'; });
+}
+function toggleNewMyFolder() {
+  var f = document.getElementById('mw-new'), open = f.style.display === 'none';
+  f.style.display = open ? '' : 'none';
+  if (open) { document.getElementById('mw-new-name').value = ''; document.getElementById('mw-new-name').focus(); }
+}
+function enterMyFolder(fid) { _myFolder = fid; showMyWords(); }
+async function createMyFolder() {
+  var name = document.getElementById('mw-new-name').value.trim(); if (!name) return;
+  if (Object.values(myFolders).some(function(f) { return f.name === name; })) { showToast('같은 이름의 폴더가 있어요'); return; }
+  var fid = 'my_' + Date.now(), data = { name: name, kind: 'my', createdAt: Date.now() };
   try {
-    myWordsCache = await DB.getMyWords(STU_ID);
-  } catch(e) { myWordsCache = {}; }
+    await DB.saveFolder(STU_ID, fid, data);
+    myFolders[fid] = data; toggleNewMyFolder(); enterMyFolder(fid);
+  } catch(e) { try { DB.logError('내 단어 폴더 만들기', e); } catch (_) {} showToast('폴더를 만들지 못했어요. 다시 눌러 주세요'); }
+}
+async function renameMyFolder() {
+  var f = myFolders[_myFolder]; if (!f) return;
+  var name = (prompt('폴더 이름 바꾸기', f.name || '') || '').trim(); if (!name || name === f.name) return;
+  try { await DB.saveFolder(STU_ID, _myFolder, { name: name.slice(0, 20) }); f.name = name.slice(0, 20); renderMyFolders(); }
+  catch(e) { showToast('이름을 바꾸지 못했어요. 다시 해 주세요'); }
+}
+async function deleteMyFolder() {
+  var fid = _myFolder, f = myFolders[fid]; if (!f) return;
+  if (!(await Utils.ask({ title: '‘' + (f.name || '폴더') + '’ 폴더를 지울까요?', body: '폴더만 지워지고 단어는 전체에 그대로 남아요.', ok: '폴더 지우기', cancel: '취소', danger: true }))) return;
+  var keys = Object.keys(myWordsCache).filter(function(k) { return inMyFolder(myWordsCache[k], fid); });
+  try {
+    await DB.deleteMyFolder(STU_ID, fid, keys);
+    keys.forEach(function(k) { delete myWordsCache[k].folders[fid]; });
+    delete myFolders[fid]; enterMyFolder(null); showToast('폴더를 지웠어요');
+  } catch(e) { showToast('폴더를 지우지 못했어요. 다시 눌러 주세요'); }
+}
+async function takeOutOfMyFolder() {
+  var w = myWordsCache[_currentMyWordKey], fid = _myFolder; if (!w || !fid) return;
+  try {
+    await DB.saveMyWords(STU_ID, [{ word: w.word, data: { ['folders/' + fid]: null } }]);
+    delete w.folders[fid];
+    document.getElementById('myword-detail-popup').style.display = 'none';
+    showMyWords(); showToast('폴더에서 뺐어요. 전체에는 그대로 있어요');
+  } catch(e) { showToast('빼지 못했어요. 다시 눌러 주세요'); }
+}
+
+// 사진으로 넣기 (shared/photo-words.js). 카메라·앨범을 나눈 이유: 안드로이드는 한 버튼이면 앨범만 뜨는 기기가 있음
+async function photoSheet() {
+  PhotoOCR.warm().catch(function() {}); // 고르는 동안 읽기 준비를 미리
+  var pick = await Utils.ask({ title: '단어가 있는 곳을 찍어 주세요', body: '단어장, 교재 지문, 또박또박 쓴 손글씨를 읽어요. 사진은 저장하지 않아요.', ok: '카메라로 찍기', cancel: '앨범에서 고르기', choice: true });
+  if (pick === null) return;
+  document.getElementById(pick ? 'mw-cam' : 'mw-album').click();
+}
+function onMyPhoto(input) {
+  var file = input.files && input.files[0]; input.value = '';
+  if (!file) return;
+  PhotoWords.open({
+    file: file, folderId: _myFolder, where: myWordWhere, retake: photoSheet,
+    folders: Object.keys(myFolders).map(function(fid) { return { id: fid, name: myFolders[fid].name || '폴더' }; }),
+    save: async function(items, fid) {
+      var now = Date.now();
+      var list = items.map(function(it, i) {
+        var old = it.mine; // 이미 있는 단어는 폴더 표시만 더하고, 뜻을 직접 고쳤을 때만 바꿈
+        return { word: old ? old.word : it.word, data: old ? (it.edited ? { ko: it.ko, aiKo: it.ko } : {}) : { word: it.word, ko: it.ko, aiKo: it.ko, koSrc: it.src || 'me', createdAt: now - i } };
+      });
+      await DB.saveMyWords(STU_ID, list, fid);
+      list.forEach(function(it) {
+        var key = btoa(encodeURIComponent(it.word.toLowerCase())).replace(/=/g,''), w = myWordsCache[key] = Object.assign(myWordsCache[key] || {}, it.data);
+        if (fid) (w.folders = w.folders || {})[fid] = true;
+      });
+      _myFolder = fid; showMyWords();
+      showToast(items.length + '개를 ' + (fid ? '‘' + (myFolders[fid].name || '폴더') + '’에 ' : '내 단어에 ') + '넣었어요');
+    }
+  });
+}
+
+async function loadMyWordsRange() { await fetchMyWords(); await showMyWords(); }
+
+async function showMyWords() {
+  renderMyFolders();
   await renderMyWordsList();
 
-  var entries = Object.values(myWordsCache);
+  var total = Object.keys(myWordsCache).length;
+  var entries = Object.values(myWordsCache).filter(function(w) { return inMyFolder(w, _myFolder); });
   var cntEl = document.getElementById('rb-my-cnt');
-  if (cntEl) cntEl.textContent = entries.length ? entries.length + '개' : '내 단어';
+  if (cntEl) cntEl.textContent = total ? total + '개' : '내 단어';
 
   if (!entries.length) {
     document.getElementById('mode-select-panel').style.display = 'none';
@@ -5529,12 +5648,12 @@ async function loadMyWordsRange() {
 async function renderMyWordsList() {
   var listEl = document.getElementById('mywords-list');
   if (!listEl) return;
-  var entries = Object.entries(myWordsCache).sort(function(a,b){ return (b[1].createdAt||0)-(a[1].createdAt||0); });
+  var entries = Object.entries(myWordsCache).filter(function(e){ return inMyFolder(e[1], _myFolder); }).sort(function(a,b){ return (b[1].createdAt||0)-(a[1].createdAt||0); });
   var summaryEl = document.getElementById('mywords-summary');
 
   if (!entries.length) {
-    listEl.innerHTML = '<div style="font-size:12px;color:var(--txt3);text-align:center;padding:.75rem">아직 등록한 단어가 없어요.<br>공부하다 만난 모르는 단어를 추가해보세요!</div>';
-    if (summaryEl) summaryEl.textContent = '내가 등록한 단어';
+    listEl.innerHTML = '<div class="empty-state"><p class="es-title">' + (_myFolder ? '이 폴더는 비어 있어요' : '아직 등록한 단어가 없어요') + '</p><p class="es-sub">단어장이나 지문을 찍으면 단어와 뜻이 한꺼번에 들어가요</p></div>';
+    if (summaryEl) summaryEl.textContent = _myFolder ? '0개' : '내가 등록한 단어';
     return;
   }
 
@@ -5572,8 +5691,8 @@ async function renderMyWordsList() {
       : (streak > 0 ? '<span style="font-size:11px;color:var(--txt3);margin-left:4px">' + streak + '/5</span>' : '');
     return '<div class="list-item tap-card" role="button" tabindex="0" style="cursor:pointer' + (isMastered?';opacity:.55':'') + '" onclick="openMyWordDetail(\'' + safeKey + '\')">' +
       '<div>' +
-        '<span style="font-family:var(--font-display);font-style:italic;font-weight:600">' + w.word + '</span>' +
-        '<span style="color:var(--txt3);font-size:12px;margin-left:8px">' + displayKo + '</span>' +
+        '<span style="font-family:var(--font-display);font-weight:600">' + Utils.esc(w.word) + '</span>' +
+        '<span style="color:var(--txt3);font-size:12px;margin-left:8px">' + Utils.esc(displayKo) + '</span>' +
         diffBadge + masterBadge +
       '</div>' +
       '<span class="c-txt3">›</span>' +
@@ -5601,12 +5720,21 @@ async function saveMyWordWithAI() {
 
   if (!en || !ko) { statusEl.textContent = '단어와 뜻을 모두 입력해주세요'; statusEl.style.color = 'var(--red)'; return; }
   if (!/^[a-zA-Z\s\-']+$/.test(en)) { statusEl.textContent = '영단어만 입력해주세요'; statusEl.style.color = 'var(--red)'; return; }
+  // 이미 있는 단어면 어느 폴더에 있는지 알리고 물어봄
+  if (!_myWordsLoaded) await fetchMyWords();
+  var at = myWordWhere(en), prevWord = at.mine;
+  if (at.folders.length || prevWord) {
+    var names = at.folders.map(function(f) { return '‘' + f.name + '’'; }).join(', ');
+    if (!(await Utils.ask({ title: (names ? names + ' 폴더에' : '내 단어에') + ' 이미 있는 단어예요', body: '그래도 넣으면 뜻이 지금 적은 것으로 바뀌어요.', ok: '그래도 넣기', cancel: '그만두기' }))) return;
+  }
 
   btn.disabled = true;
   statusEl.style.color = 'var(--txt3)';
   statusEl.textContent = '✨ AI가 예문을 만들고 있어요...';
 
   var wordData = { word: en, ko: ko, aiKo: ko, createdAt: Date.now() };
+  var keep = Object.assign({}, (prevWord && prevWord.folders) || {}); if (_myFolder) keep[_myFolder] = true;
+  if (Object.keys(keep).length) wordData.folders = keep;
 
   try {
     var res = await fetch('https://api.anthropic.com/v1/messages', {
@@ -5647,6 +5775,7 @@ async function saveMyWordWithAI() {
     myWordsCache[key] = wordData;
     closeAddMyWordPopup();
     showToast('📌 "' + en + '" 단어가 등록됐어요!');
+    renderMyFolders();
     renderMyWordsList();
     var cntEl = document.getElementById('rb-my-cnt');
     if (cntEl) cntEl.textContent = Object.keys(myWordsCache).length + '개';
@@ -5664,6 +5793,7 @@ function openMyWordDetail(key) {
   if (!w) return;
   _currentMyWordKey = key;
   document.getElementById('myword-detail-word').textContent = w.word;
+  document.getElementById('myword-out-btn').style.display = _myFolder && inMyFolder(w, _myFolder) ? '' : 'none';
 
   var html = '';
   if (w.aiKo && w.aiKo !== w.ko) {
@@ -5672,7 +5802,8 @@ function openMyWordDetail(key) {
       '<div>' + w.aiKo + '</div></div>';
     html += '<div style="font-size:12px;color:var(--txt3);margin-bottom:.75rem">내가 입력한 뜻: ' + w.ko + '</div>';
   } else {
-    html += '<div class="mb-3"><b>뜻:</b> ' + w.ko + '</div>';
+    html += '<div class="mb-3"><b>뜻:</b> ' + Utils.esc(w.ko) + '</div>';
+    if (w.koSrc === 'dict' || w.koSrc === 'ai') html += '<div class="muted-sm mb-3">' + (w.koSrc === 'ai' ? 'AI가 쓴 뜻이에요' : '사전에서 찾은 뜻이에요') + '</div>';
   }
 
   if (w.example && w.example.en) {
@@ -5681,7 +5812,7 @@ function openMyWordDetail(key) {
       '<div class="muted-md">' + (w.example.ko||'') + '</div></div>';
   } else {
     html += '<div id="myword-ex-regen-wrap" style="text-align:center;padding:.5rem 0">' +
-      '<div style="font-size:12px;color:var(--txt3);margin-bottom:.5rem">예문 생성에 실패했어요</div>' +
+      '<div style="font-size:12px;color:var(--txt3);margin-bottom:.5rem">예문이 아직 없어요</div>' +
       '<button class="btn btn-gold btn-sm" onclick="regenerateMyWordExample()">✨ 예문 다시 생성</button>' +
       '</div>';
   }
@@ -5738,6 +5869,7 @@ async function deleteMyWordConfirm() {
     await DB.deleteMyWord(STU_ID, _currentMyWordKey);
     delete myWordsCache[_currentMyWordKey];
     document.getElementById('myword-detail-popup').style.display = 'none';
+    renderMyFolders();
     renderMyWordsList();
     var cntEl = document.getElementById('rb-my-cnt');
     if (cntEl) cntEl.textContent = Object.keys(myWordsCache).length ? Object.keys(myWordsCache).length + '개' : '내 단어';

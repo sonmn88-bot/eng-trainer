@@ -232,6 +232,16 @@ r = await call('GET', L, 'U1');
 ok(r.status === 200 && r.j.length === 1 && r.j[0].num === 1, '학생은 조각을 이어 붙인 듣기 자료를 받음');
 ok((await call('GET', L, 'T1')).status === 200, '선생님도 받음');
 
+// 내 단어 사진 등록용 뜻 찾기: /lookup — 로그인한 사람만, 뜻만(단어장·주차 안 알려 줌), 앞 순서 단어장 먼저
+sq.prepare('INSERT INTO words VALUES (?, ?, ?, ?, ?)').run('ebs-basic', 1, 900, 'Compelling', '흥미로운');
+sq.prepare('INSERT INTO words VALUES (?, ?, ?, ?, ?)').run('core', 3, 900, 'compelling', '강렬한, 설득력 있는');
+ok((await call('POST', '/lookup', null, { words: ['compelling'] })).status === 401, '뜻 찾기도 로그인 필요');
+r = await call('POST', '/lookup', 'U1', { words: ['COMPELLING', 'nosuchword', "x'; DROP TABLE words;--", 5, null] });
+ok(r.status === 200 && JSON.stringify(r.j) === '{"found":{"compelling":"강렬한, 설득력 있는"}}', '뜻만 돌려줌 ' + JSON.stringify(r.j));
+r = await call('POST', '/lookup', 'U1', { words: [...Array(200).keys()].map((i) => 'zz' + 'abcdefghij'[i % 10] + 'abcdefghijklmnopqrst'[Math.floor(i / 10)]).concat('compelling') });
+ok(r.status === 200 && !r.j.found.compelling, '한 번에 80개까지만');
+ok(JSON.stringify((await call('POST', '/lookup', 'U1', {})).j) === '{"found":{}}', '빈 요청');
+
 Date.now = realNow;
 console.log(fail ? `worker-words: ${fail}개 실패` : 'worker-words: 통과');
 process.exit(fail ? 1 : 0);

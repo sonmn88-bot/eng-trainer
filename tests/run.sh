@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # 배포 전 점검: 정적 검사 + Firebase 에뮬레이터 실동작 검사 (운영 DB는 건드리지 않음)
+# 한 묶음만: ONLY=photo bash tests/run.sh (e2e.js 맨 아래 이름)
 # 사용법: bash tests/run.sh          (정적 검사만: node tests/static-check.js)
 # 필요: node, python3, java(에뮬레이터), playwright(npm i -g playwright 또는 미리 설치된 것)
 set -euo pipefail
@@ -8,6 +9,7 @@ cd "$(dirname "$0")/.."
 node tests/static-check.js
 node tests/worker-audio.mjs
 node tests/roster-unit.js
+node tests/photo-words-unit.js
 node --no-warnings tests/worker-words.mjs
 
 # 복습 기억 모델(FSRS-6) 검사: ts-fsrs 같은 버전 사본과 값 비교 (처음 한 번만 받음)

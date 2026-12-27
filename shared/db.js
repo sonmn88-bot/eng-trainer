@@ -450,6 +450,26 @@ const DB = {
     return key;
   },
 
+  // 여러 단어 한꺼번에 (사진 등록): items = [{ word, data }]. data는 적은 칸만 바뀜, folderId가 있으면 그 폴더에도 넣음
+  async saveMyWords(stuId, items, folderId) {
+    const { db, ref, update } = await initDB();
+    const u = {};
+    items.forEach(it => {
+      const base = `myWords/${stuId}/${btoa(encodeURIComponent(it.word.toLowerCase())).replace(/=/g,'')}`;
+      Object.keys(it.data || {}).forEach(k => { u[`${base}/${k}`] = it.data[k]; });
+      if (folderId) u[`${base}/folders/${folderId}`] = true;
+    });
+    if (Object.keys(u).length) await update(ref(db), u);
+  },
+
+  // 내 단어 폴더 지우기: 폴더와 단어에 적힌 표시를 한 번에. 단어 자체는 남음
+  async deleteMyFolder(stuId, folderId, wordKeys) {
+    const { db, ref, update } = await initDB();
+    const u = { [`folders/${stuId}/${folderId}`]: null };
+    (wordKeys || []).forEach(k => { u[`myWords/${stuId}/${k}/folders/${folderId}`] = null; });
+    await update(ref(db), u);
+  },
+
   async getMyWords(stuId) {
     const { db, ref, get } = await initDB();
     const snap = await get(ref(db, `myWords/${stuId}`));
@@ -734,10 +754,14 @@ const DB = {
     return snap.exists() ? snap.val() : null;
   },
 
-  async getFolders(stuId) {
+  // 북마크 폴더만. 내 단어 폴더(kind: 'my')도 같은 자리에 있어서 여기서 갈라 줌 → 북마크 화면에는 안 섞임
+  async getFolders(stuId) { return (await this.getAllFolders(stuId)).bookmark; },
+  async getAllFolders(stuId) {
     const { db, ref, get } = await initDB();
     const snap = await get(ref(db, `folders/${stuId}`));
-    return snap.exists() ? snap.val() : {};
+    const out = { bookmark: {}, my: {} };
+    Object.entries(snap.exists() ? snap.val() : {}).forEach(([fid, f]) => { out[f && f.kind === 'my' ? 'my' : 'bookmark'][fid] = f; });
+    return out;
   },
 
   async saveFolder(stuId, folderId, data) {

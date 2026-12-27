@@ -331,6 +331,8 @@ async function swSuite() {
   ok(await p.evaluate(() => !!navigator.serviceWorker.controller), '서비스 워커가 화면을 맡음');
   const cached = await p.evaluate(async () => (await caches.keys()).length && (await (await caches.open((await caches.keys())[0])).keys()).length);
   ok(cached >= 7, '앱 기본 파일 저장됨 (' + cached + '개)');
+  const kept = await p.evaluate(async () => { await (await fetch('vendor/dict/enko.txt')).text(); await new Promise((r) => setTimeout(r, 500)); const n = (await caches.keys()).find((k) => /^et-vendor/.test(k)); return n ? (await (await caches.open(n)).keys()).map((r) => r.url.split('/').pop()).join() : ''; });
+  ok(kept === 'enko.txt', '사진 읽기 파일은 따로 저장 (다음부터 안 받음) ' + kept);
   await p.context().setOffline(true);
   await p.reload().catch(() => {}); await p.waitForTimeout(2500);
   ok(await p.isVisible('#stu-input'), '인터넷이 끊겨도 첫 화면이 뜸');
@@ -396,7 +398,7 @@ async function srsSuite() {
     await rest('settings', { owner: true, method: 'PATCH', body: JSON.stringify({ suneungDate: `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}` }) });
     const q = await page(); await q.goto(BASE + '/index.html'); await q.waitForTimeout(2000);
     ok((await q.textContent('#dday-count')) === '', '처음 쓰는 기기 로그인 전: 수능 완료로 안 나옴 (' + await q.textContent('#dday-count') + ')');
-    await studentLogin(q, '가나다', 'abcd', 'abcd');
+    await studentLogin(q, '가나다', 'abcd'); // 이 학생은 위에서 이미 입장해 비밀번호 한 번만 물음
     ok((await q.textContent('#ht-dday')) === 'D-50', '로그인 직후 D-day (' + await q.textContent('#ht-dday') + ')');
     await q.evaluate(() => sessionStorage.clear()); await q.reload(); await q.waitForTimeout(4000);
     ok((await q.textContent('#ht-dday')) === 'D-50', '자동 로그인 D-day (' + await q.textContent('#ht-dday') + ')');
@@ -1007,25 +1009,108 @@ async function uiPolishSuite() {
   ok(!g._errs.length, 'UI 다듬기(불러오기·해금 시험) 오류 없음 ' + g._errs.join('|'));
 }
 
+// 내 단어 폴더 + 사진으로 넣기: 실제 사진 파일(tests/fixtures)을 진짜 읽기 파일(vendor/)로 읽음
+async function photoWordsSuite() {
+  console.log('\n## 내 단어 폴더·사진으로 넣기');
+  const key = (w) => Buffer.from(encodeURIComponent(w.toLowerCase())).toString('base64').replace(/=/g, '');
+  const wk = (w) => Buffer.from(w).toString('base64').replace(/=/g, '');
+  const p = await studentVocab({
+    settings: { appName: 'T' },
+    students: { stu_1: { id: 'stu_1', name: '가나다', password: 'abcd' } },
+    myWords: { stu_1: { [key('Kettle')]: { word: 'Kettle', ko: '내 주전자', aiKo: '내 주전자', createdAt: 5 }, [key('whisker')]: { word: 'whisker', ko: '수염', aiKo: '수염', createdAt: 6, folders: { my_1: true } } } },
+    folders: { stu_1: { my_1: { name: '학교 2과', kind: 'my', createdAt: 1 }, f1: { name: '시험', words: { [wk('Stumble')]: { word: 'Stumble', ko: '비틀거리다' } } } } },
+  });
+  const asked = [];
+  await p.context().addInitScript(() => { window.WORDS_API_OVERRIDE = 'https://words.test'; });
+  await p.route(/^https:\/\/words\.test\//, (r) => {
+    const H = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' };
+    if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: H });
+    if (/\/lookup$/.test(r.request().url())) { asked.push(...JSON.parse(r.request().postData()).words); return r.fulfill({ contentType: 'application/json', headers: H, body: JSON.stringify({ found: { compelling: '강렬한, 설득력 있는' } }) }); }
+    return r.fulfill({ status: 404, headers: H, body: '{}' });
+  });
+  const sent = []; p.on('request', (q) => { if (/^https?:/.test(q.url()) && !/localhost|127\.0\.0\.1|words\.test|gstatic|jsdelivr|googleapis|image\.pollinations\.ai\/prompt/.test(q.url())) sent.push(q.url()); });
+  await p.goto(BASE + '/vocab.html?stu=stu_1&name=x&go=mywords'); await p.waitForSelector('#mywords-panel', { state: 'visible', timeout: 15000 }); await p.waitForTimeout(1500);
+  const shot = async (n) => { if (process.env.SHOT_DIR) for (const [tag, w, h] of [['phone', 390, 844], ['ipad', 820, 1180]]) { await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(250); await p.screenshot({ path: path.join(process.env.SHOT_DIR, 'photo-' + n + '-' + tag + '.png') }); } await p.setViewportSize({ width: 390, height: 844 }); };
+  const chips = () => p.$$eval('#mw-folders .mw-chip', (b) => b.map((x) => x.innerText.trim() + (x.getAttribute('aria-pressed') === 'true' ? '*' : '')).join('|'));
+  ok((await chips()) === '전체 2*|학교 2과 1|+ 새 폴더', '내 단어 폴더 줄 (북마크 폴더는 안 섞임) ' + await chips());
+
+  // 폴더 만들기 → 들어감
+  await p.click('.mw-add'); await p.type('#mw-new-name', '학교 3과'); await p.click('#mw-new button'); await p.waitForTimeout(600);
+  ok((await chips()) === '전체 2|학교 2과 1|학교 3과 0*|+ 새 폴더' && /비어 있어요/.test(await p.innerText('#mywords-list')), '폴더를 만들면 바로 들어감 ' + await chips());
+  await shot('1-folder');
+
+  // 사진 버튼 → 카메라/앨범 → 읽기 → 확인
+  await p.click('.mw-photo'); await p.waitForSelector('#ask-sheet'); await p.waitForTimeout(300); await shot('2-sheet');
+  const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('#ask-sheet .ask-no')]);
+  await fc.setFiles(path.join(__dirname, 'fixtures/photo-list.jpg'));
+  await p.waitForSelector('#photo-words'); await p.waitForTimeout(150); await shot('3-reading');
+  await p.waitForSelector('.pw-rows', { timeout: 60000 });
+  const rows = () => p.$$eval('.pw-row', (l) => l.map((x) => ({ w: x.querySelector('.pw-en').value, ko: x.querySelector('.pw-ko').value, on: x.querySelector('[data-f="on"]').checked, note: x.querySelector('.pw-src').innerText + ' ' + x.querySelector('.pw-note').innerText })));
+  let R = await rows(); const at = (w) => R.find((x) => x.w === w) || {};
+  ok(R.map((x) => x.w).join() === 'stumble,resilient,photosynthesis,look forward to,reluctantly,hibernate,whisker,conundrum,compelling,kettle', '사진 속 단어 10개를 순서대로 ' + R.map((x) => x.w));
+  ok(/동면/.test(at('hibernate').ko) && /사전 뜻/.test(at('hibernate').note) && at('compelling').ko === '강렬한, 설득력 있는' && /단어장 뜻/.test(at('compelling').note), '뜻 자동: 단어장 먼저, 없으면 사전');
+  ok(!at('whisker').on && /학교 2과/.test(at('whisker').note) && !at('stumble').on && /북마크 시험/.test(at('stumble').note), '다른 폴더에 있는 단어는 알리고 빼 둠 ' + at('whisker').note + ' / ' + at('stumble').note);
+  ok(/2개 있어요/.test(await p.innerText('.pw-dup')) && /8개 넣기/.test(await p.innerText('.pw-foot')), '겹침 알림 ' + (await p.innerText('.pw-dup')).replace(/\s+/g, ' '));
+  ok(at('kettle').on && at('kettle').ko === '내 주전자', '폴더 없이 저장해 둔 단어는 내 뜻 그대로 폴더에 넣기');
+  await shot('4-check');
+  await p.click('[data-act="dup"]'); ok(/10개 넣기/.test(await p.innerText('.pw-foot')), '"그래도 넣기"로 겹친 단어도 함께');
+  await p.click('[data-act="dup"]'); ok(/8개 넣기/.test(await p.innerText('.pw-foot')), '다시 빼기');
+  // 고치기: 뜻·철자, 하나 빼기
+  await p.fill('.pw-row:nth-child(6) .pw-ko', '겨울잠을 자다');
+  await p.click('.pw-row:nth-child(8) .pw-tick');
+  await p.fill('.pw-row:nth-child(5) .pw-en', 'whisper'); await p.press('.pw-row:nth-child(5) .pw-en', 'Tab'); await p.waitForTimeout(500);
+  R = await rows(); ok(/속삭/.test(R[4].ko), '철자를 고치면 뜻을 다시 찾음 ' + JSON.stringify(R[4]));
+  ok(/7개 넣기/.test(await p.innerText('.pw-foot')), '하나 빼면 개수도 줄어듦 ' + await p.innerText('.pw-foot'));
+  await p.click('[data-act="save"]'); await p.waitForSelector('#photo-words', { state: 'detached', timeout: 8000 }); await p.waitForTimeout(500);
+  const fid = Object.keys(await getJ('folders/stu_1')).find((k) => /^my_\d{5,}/.test(k)), db = await getJ('myWords/stu_1');
+  const inF = Object.values(db).filter((w) => w.folders && w.folders[fid]).map((w) => w.word).sort().join();
+  ok(inF === 'Kettle,compelling,hibernate,look forward to,photosynthesis,resilient,whisper', '고른 단어만 그 폴더에 저장 ' + inF);
+  ok(db[key('hibernate')].ko === '겨울잠을 자다' && db[key('kettle')].ko === '내 주전자' && db[key('kettle')].createdAt === 5 && !db[key('whisker')].folders[fid], '고친 뜻 저장, 원래 있던 단어는 그대로');
+  ok((await chips()) === '전체 8|학교 2과 1|학교 3과 7*|+ 새 폴더' && /^7개/.test(await p.innerText('#word-cnt-badge')), '폴더 개수·학습 단어 수 ' + await chips());
+  ok(sent.length === 0 && !asked.some((w) => /[^a-z' -]/.test(w)), '사진은 밖으로 안 나감 (뜻 찾기에 영어 단어만) ' + sent.join());
+  await shot('5-saved');
+
+  // 지문 사진: 모르는 단어만 눌러서
+  await p.evaluate(() => enterMyFolder('my_1')); await p.waitForTimeout(400);
+  await p.setInputFiles('#mw-cam', path.join(__dirname, 'fixtures/photo-passage.jpg')); await p.waitForSelector('.pw-chips', { timeout: 60000 });
+  const cw = await p.$$eval('.pw-chip', (b) => b.map((x) => x.innerText));
+  ok(cw.includes('intuition') && cw.includes('deliberate') && !cw.includes('that') && await p.isDisabled('.pw-go'), '지문은 모르는 단어 고르기 화면 ' + cw.length + '개');
+  for (const w of ['intuition', 'hazardous', 'overestimate']) await p.click('.pw-chip:text-is("' + w + '")');
+  await shot('6-choose');
+  await p.click('[data-act="next"]'); await p.waitForSelector('.pw-rows');
+  R = await rows(); ok(R.length === 3 && R.every((x) => x.on && x.ko), '고른 단어만 뜻과 함께 ' + JSON.stringify(R.map((x) => [x.w, x.ko])));
+  await p.click('[data-act="more"]'); await p.click('.pw-chip:text-is("hazardous")'); await p.click('[data-act="next"]'); await p.waitForSelector('.pw-rows'); R = await rows();
+  ok(R.map((x) => x.w).join() === 'intuition,overestimate', '돌아가서 다시 고르기');
+  await p.click('[data-act="close"]'); await p.waitForSelector('#ask-sheet'); await p.waitForTimeout(250); ok(/저장하지 않고 닫을까요/.test(await p.innerText('#ask-sheet')), '저장 안 하고 닫으면 물어봄');
+  await p.click('#ask-sheet .ask-yes'); await p.waitForTimeout(400); ok(!(await p.$('#photo-words')), '닫힘');
+  // 영어가 없는 사진·깨진 파일
+  await p.setInputFiles('#mw-album', { name: 'a.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('nope') }); await p.waitForSelector('#photo-words .es-title', { timeout: 60000 });
+  ok(/열 수 없어요/.test(await p.innerText('#photo-words')), '깨진 사진 안내'); await p.click('[data-act="close"]');
+
+  // 직접 적기: 다른 폴더에 있으면 물어봄
+  await p.evaluate(() => { openAddMyWordPopup(); document.getElementById('myword-en-input').value = 'Hibernate'; document.getElementById('myword-ko-input').value = '동면'; saveMyWordWithAI(); });
+  await p.waitForSelector('#ask-sheet'); ok(/‘학교 3과’ 폴더에 이미 있는 단어/.test(await p.innerText('#ask-sheet')), '직접 적을 때도 겹침 알림');
+  await p.click('#ask-sheet .ask-no'); await p.evaluate(() => closeAddMyWordPopup()); await p.waitForTimeout(300);
+  // 폴더에서만 빼기, 폴더 지우기
+  await p.evaluate((k) => { enterMyFolder('my_1'); openMyWordDetail(k); }, key('whisker')); await p.click('#myword-out-btn'); await p.waitForTimeout(500);
+  ok((await getJ('myWords/stu_1/' + key('whisker'))).ko === '수염' && !(await getJ('myWords/stu_1/' + key('whisker'))).folders, '폴더에서만 빼면 단어는 남음');
+  await p.evaluate((f) => enterMyFolder(f), fid); await p.waitForTimeout(300); await p.click('#mw-delete'); await p.click('#ask-sheet .ask-yes'); await p.waitForTimeout(700);
+  const after = await getJ('myWords/stu_1'); ok(Object.keys(after).length === 8 && !Object.values(after).some((w) => w.folders) && !(await getJ('folders/stu_1/' + fid)) && !!(await getJ('folders/stu_1/f1')), '폴더를 지워도 단어·북마크 폴더는 그대로');
+  await p.evaluate(() => { showView('folders'); return loadFolders(); }); await p.waitForTimeout(300);
+  ok(!/학교/.test(await p.innerText('#folder-list')) && /시험/.test(await p.innerText('#folder-list')), '북마크 폴더 화면에 내 단어 폴더가 안 보임');
+  ok(!p._errs.length, '사진 등록 화면 오류 없음 ' + p._errs.join('|'));
+}
+
 (async () => {
   if (!SDK || !fs.existsSync(path.join(SDK, 'firebase-app.js'))) { console.error('FIREBASE_SDK_DIR 없음 (tests/run.sh로 실행하세요)'); process.exit(2); }
   browser = await chromium.launch();
   try {
-    await securitySuite();
-    await bookmarkSuite();
-    await stickerSuite();
-    await chartSuite();
-    await swSuite();
-    await srsSuite();
-    await mailSuite();
-    await listeningSuite();
-    await vocabListenSuite();
-    await audioLockSuite();
-    await listeningServerSuite();
-    await rosterSuite();
-    await lockedWeeksSuite();
-    await gateTeacherSuite();
-    await uiPolishSuite();
+    const all = { security: securitySuite, bookmark: bookmarkSuite, sticker: stickerSuite, chart: chartSuite, sw: swSuite, srs: srsSuite, mail: mailSuite, listening: listeningSuite,
+      vocabListen: vocabListenSuite, audioLock: audioLockSuite, listeningServer: listeningServerSuite, roster: rosterSuite, lockedWeeks: lockedWeeksSuite, gateTeacher: gateTeacherSuite,
+      uiPolish: uiPolishSuite, photo: photoWordsSuite };
+    const only = (process.env.ONLY || '').split(',').filter(Boolean), names = Object.keys(all).filter((n) => !only.length || only.includes(n));
+    if (!names.length) throw new Error('ONLY에 맞는 묶음 없음: ' + process.env.ONLY);
+    for (const n of names) await all[n]();
   } catch (e) {
     fail++; console.log('FAIL 실행 중 오류: ' + (e && e.stack || e));
   }

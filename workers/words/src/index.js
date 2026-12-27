@@ -4,6 +4,7 @@
 //   GET  /words?set=wm-basic      다른 단어장도 같은 방식(GATED). 주차 = 단어장 원래 Day. 학생·단어장마다 진도 따로
 //                                  GATED에 없는 세트는 set_rows에서 로그인한 사람에게 전부
 //   GET  /data?name=examples      예문·연상법·혼동 단어쌍 (로그인 필요)
+//   POST /lookup {words}         내 단어 사진 등록용 뜻 찾기 (한 번에 80개까지). 뜻만 주고 어느 단어장·주차인지는 알려 주지 않음
 //   GET  /progress                (학생) 단어장별 열린 주차·단계 — 기록 있는 단어장만, 새 기록은 안 만듦 (홈 '내 단어장')
 //   GET  /state?set=core          지금 주차·단계·다시 볼 수 있는 시각·이번 주차 최근 점수(fullLast·cumLast)
 //   POST /start {set, kind}        시험지(정답 없이). kind = full(이번 주 전체) | wrong(틀린 것만) | cum(누적 복습)
@@ -50,6 +51,7 @@ export default {
       const who = await whoIs(req, env);
       if (!who) return out(json({ error: 'login' }, 401));
       if (route('GET', '/data')) return out(await getData(env, url.searchParams.get('name')));
+      if (route('POST', '/lookup')) return out(await lookup(env, await body(req)));
       if (route('GET', '/state')) return out(await getState(env, who, set));
       if (route('GET', '/progress')) return out(await getProgress(env, who));
       if (route('POST', '/start')) return out(await start(env, who, await body(req)));
@@ -144,6 +146,22 @@ async function getData(env, name) {
   const { results } = await env.DB.prepare('SELECT body FROM blob WHERE name = ? ORDER BY part').bind(name).all();
   if (!results || !results.length) return json({ error: 'no data' }, 404);
   return new Response(results.map((r) => r.body).join(''), { headers: { 'content-type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
+}
+
+// 뜻 찾기: 학생이 이미 손에 든(찍은) 단어의 뜻만 준다. 잠긴 주차 단어라도 뜻은 사전에 있는 내용이고,
+// 단어장 이름·주차·단어 목록은 새지 않는다. 여러 단어장에 있으면 앞 순서의 뜻을 쓴다
+const LOOKUP_ORDER = ['core', 'wm-suneung', 'wm-hyper', 'wm-edu', 'ebs-adv', 'ebs-basic', 'wm-basic', 'ebs-intro'];
+async function lookup(env, b) {
+  const list = [...new Set((Array.isArray(b.words) ? b.words : []).map((w) => String(w).trim().toLowerCase()).filter((w) => /^[a-z][a-z' -]{0,39}$/.test(w)))].slice(0, 80);
+  const best = {};
+  if (list.length) {
+    const { results } = await env.DB.prepare('SELECT set_id, en, ko FROM words WHERE en COLLATE NOCASE IN (' + list.map(() => '?').join(',') + ')').bind(...list).all();
+    for (const r of results || []) {
+      const en = r.en.toLowerCase(), rank = LOOKUP_ORDER.indexOf(r.set_id) + 1 || 99;
+      if (!best[en] || rank < best[en].rank) best[en] = { rank, ko: r.ko };
+    }
+  }
+  return json({ found: Object.fromEntries(Object.entries(best).map(([en, v]) => [en, v.ko])) });
 }
 
 // ── 진행 상태 ──

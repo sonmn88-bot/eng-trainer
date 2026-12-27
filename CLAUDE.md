@@ -20,6 +20,7 @@
 ## 파일 구조
 - `index.html` 메인·로그인, `vocab.html` 단어 학습, `teacher.html` 선생님 대시보드, `listening.html` 듣기
 - `shared/` 공통: `db.js`(Firebase), `utils.js`, `theme.css`
+- `vendor/` 밖에서 가져온 파일(사진 읽기·기본 사전, 출처와 라이선스는 `vendor/README.md`)
 - `data/_index.js` 단어 데이터 목록, `data/words/*.js` 단어 세트(core-essential, confuse-pairs 등), `data/listening/`
 - 듣기 문항·대본은 서버(D1 blob `listen-{회차}`)에만, 로그인해야 받음(`Words.listening`). 원본은 저장소 밖 `eng-trainer-private/listening`, 넣기 = `workers/words/scripts/listening-to-sql.mjs`. 음원은 `eng-trainer-audio` Worker(비공개 R2) — 저장소·공개 주소에 두지 말 것
 - `sw.js` 서비스 워커(https에서만 등록): 앱 파일은 네트워크 우선이라 배포 즉시 반영. `data/words`·`data/listening`은 저장본 먼저(다음 방문에 갱신) → 단어 파일 구조를 크게 바꾸면 `sw.js`의 `CACHE` 이름(et-v1→v2)도 올릴 것
@@ -28,6 +29,14 @@
 - 학생 홈 구성(2026-12 정리): 맨 위 한 줄(`.home-top`: D-day·목표 등급 / 골드·연속 출석, 로그인 후 제목·명언·인사 숨김) → 공지 → 노선 카드(초록 주 버튼은 이것 하나) + 바로 아래 한 줄 목록(`#todo-list`: 해금 시험·이번 주 범위·시험 일정·선생님 추천·복습 알림·북마크 복습) → 내 단어장(`#set-prog`, 단어 서버 `GET /progress` = gate 기록 있는 단어장만, 기록을 새로 만들지 않음) → 접기(미션·주간 목표·취약·MVP·프로필). 새 알림은 배너로 쌓지 말고 `#todo-list` 한 줄로
 - 단어장 주차 화면의 잠긴 주차: 다음에 열릴 주차 한 장(`wk-lock-N`) + 나머지 한 줄(`wk-lock-rest`). 선생님 학생 탭에는 학생 × 단어장 진도 표(`#gate-ov`)
 - `tests/` 배포 전 검사 (`bash tests/run.sh`), 분석 차트는 `teacher.html` 진도 탭(`renderCharts`)
+## 내 단어: 폴더 + 사진으로 넣기 (2026-12, v2.8.0)
+- 폴더는 `folders/{학생}/{fid}`에 `kind:'my'`로 저장(북마크 폴더와 같은 자리 → DB 규칙 그대로). `DB.getFolders`는 북마크 폴더만, `DB.getAllFolders`가 둘을 갈라 줌. 단어가 든 폴더는 단어 쪽 `myWords/{학생}/{키}/folders/{fid}: true` (한 단어가 여러 폴더 가능). 폴더를 지워도 단어는 남음
+- 사진 읽기는 **기기 안에서만**: `shared/ocr.js`(자리 찾기·휜 줄 펴기·방향 고르기) + `shared/ocr-worker.js`(계산) + `vendor/ocr/`(PP-OCRv6 tiny, 처음 한 번 약 10MB, `sw.js`의 `KEEP`에 보관). 한글은 못 읽음(한자 부스러기로 나와서 버림). 사진을 서버로 보내거나 저장하지 말 것
+- `shared/photo-words.js`: 읽은 글자 → 단어 고르기(`pick`: 단어장은 표제어 자동 선택, 지문은 눌러서 고르기) → 뜻(단어 서버 `POST /lookup` 먼저, 없으면 `vendor/dict/enko.txt`) → 확인 화면 → 저장. 뜻 출처는 `koSrc`(book·dict·ai·mine·me)
+- `/lookup`은 뜻만 주고 단어장·주차는 안 알려 줌. 워커를 배포하지 않아도 앱은 기본 사전으로 동작
+- 겹침 알림 기준은 `myWordWhere`(내 단어 폴더 + 북마크 폴더). 다른 폴더에 있으면 기본으로 빼 두고 '그래도 넣기'
+- 검사: `node tests/photo-words-unit.js`, `ONLY=photo bash tests/run.sh`(사진은 `tests/fixtures/`)
+
 ## 수능 핵심 필수 단어장 (2026-11 리뉴얼)
 - `data/words/core-essential.js`: 1,800개 · 12주 × 150 · `Day N` = 주차. 1주차가 가장 중요(S등급), 주 안에서는 알파벳순. 이전 버전(2,283개·알파벳순 16주)은 `data/archive/core-essential-v1.js`
 - 개수를 바꾸면 `data/_index.js`의 `wordCount`·`totalWords`·`desc`도 같이 고칠 것 (목록 화면이 `wordCount`를 씀)

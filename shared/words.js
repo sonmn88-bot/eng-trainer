@@ -92,6 +92,11 @@
       if (API) return call('GET', '/data?name=' + encodeURIComponent('listen-' + setId), null, 15000);
       return (await fetch('data/listening/' + file)).json();
     },
+    // 내 단어 사진 등록: 단어장에 있는 단어의 뜻 {영어: 뜻}. 서버가 없거나 아직 이 기능이 없으면 빈 것 → 기본 사전만 씀
+    lookup: async function (words) {
+      if (!API || !words.length) return {};
+      try { return (await call('POST', '/lookup', { words: words.slice(0, 80) }, 8000)).found || {}; } catch (e) { return {}; }
+    },
     // 해금 시험 (학생)
     state: function (setId) { return call('GET', '/state?set=' + encodeURIComponent(setId || 'core')); },
     start: function (setId, kind) { return call('POST', '/start', { set: setId || 'core', kind: kind }); },
