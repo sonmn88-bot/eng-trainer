@@ -140,7 +140,7 @@
 .choice-opt:focus-visible { outline: none; }
 /* 틀린 뒤 힌트: 단어 위 빈자리에 겹쳐 띄움 → 보기 단추가 밀리지 않고 작은 휴대폰에서도 스크롤 없이 보임 */
 .choice-top { position: relative; }
-.choice-fb { position: absolute; top: 0; left: 0; right: 60px; min-height: 48px; display: flex; align-items: center; justify-content: center; padding: 8px 10px; border-radius: var(--rs); font-size: 14px; font-weight: 700; line-height: 1.4; text-align: center; word-break: keep-all; overflow-wrap: anywhere; background: var(--red-bg); color: var(--red); }
+.choice-fb { position: absolute; top: 46px; transform: translateY(-50%); left: 0; right: 60px; min-height: 48px; display: flex; align-items: center; justify-content: center; padding: 8px 10px; border-radius: var(--rs); font-size: 14px; font-weight: 700; line-height: 1.4; text-align: center; word-break: keep-all; overflow-wrap: anywhere; background: var(--red-bg); color: var(--red); }
 .choice-fb.ok { background: var(--grn-bg); color: var(--grn); }
 
 .pos-btn { font-size:11px; padding:.25rem .625rem; }
@@ -4492,7 +4492,7 @@ function answerChoice(i) {
     var fb = document.getElementById('choice-fb');
     fb.className = 'choice-fb' + (isCorrect ? ' ok' : '');
     fb.textContent = isCorrect ? '맞아요. 이 뜻을 기억해 두세요.'
-      : (picked[0] === '?' ? '그 뜻이 아니에요. ' : '그건 ' + picked[0] + '의 뜻이에요. ') + (hint ? '다시 골라\u00a0보세요.' : '정답은 초록색이에요.');
+      : (picked[0] === '?' ? '그 뜻이 아니에요. ' : '그건 ' + picked[0] + '의 뜻이에요. ') + (hint ? '다시\u00a0골라\u00a0보세요.' : '정답은\u00a0초록색이에요.');
     fb.style.display = '';
   }
   if (retry) { nextChoice(isCorrect ? 1000 : 1800); return; }
