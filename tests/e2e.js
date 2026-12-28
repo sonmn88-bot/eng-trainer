@@ -1250,7 +1250,8 @@ async function pickSuite() {
   const play = async (words, picks) => {
     await p.evaluate((a) => { currentMode = 'choice'; window._lastRunMode = 'choice'; allWords = a.all; Object.assign(choice, { words: a.words, idx: 0, correct: 0, wrong: 0, combo: 0, maxCombo: 0, results: [] }); showView('choice'); renderChoice(); }, { all: W, words });
     for (let i = 0; i < words.length; i++) { await p.waitForFunction((n) => choice.idx === n && !document.querySelector('#choice-options button').disabled, i);
-      await p.evaluate((ko) => [...document.querySelectorAll('#choice-options button')].find((b) => b.textContent.trim() === ko).click(), picks[i]); }
+      await p.evaluate((ko) => [...document.querySelectorAll('#choice-options button')].find((b) => b.textContent.trim() === ko).click(), picks[i]);
+      if (picks[i] !== words[i][1]) { await p.waitForTimeout(400); await p.evaluate(() => document.querySelectorAll('#choice-options button')[choice.currentAnswerIdx].click()); } } // 틀리면 한 번 더 고름
     await p.waitForSelector('#view-result', { state: 'visible' });
   };
   const plain = (s) => s.replace(/\u00a0/g, ' '), list = async () => plain(await p.innerText('#res-list'));
@@ -1291,13 +1292,76 @@ async function pickSuite() {
   ok(!p._errs.length, '해금 시험 화면 오류 없음 ' + p._errs.join('|'));
 }
 
+// ── 4지선다: 틀리면 힌트를 보고 한 번 더 고르기 (점수·기록은 첫 답만) ──
+async function choiceRetrySuite() {
+  console.log('\n## 4지선다에서 틀리면 다시 고르기');
+  const p = await studentVocab({ settings: { appName: 'T' }, students: { stu_1: { id: 'stu_1', name: '가나다', password: 'abcd' } } }), calls = [];
+  p.on('request', (r) => { if (/feedback|example/.test(new URL(r.url()).pathname) && !/\.js$/.test(r.url())) calls.push(r.url()); });
+  await p.goto(BASE + '/vocab.html?stu=stu_1&name=x'); await p.waitForTimeout(2000);
+  const W = [['adapt', '적응하다'], ['adopt', '채택하다, 입양하다'], ['vague', '모호한'], ['climate', '기후']];
+  // 저장·XP는 부른 것만 적음(두 번째 답에서 또 부르면 잡힘)
+  await p.evaluate(() => { window._log = []; DB.updateWeakWord = (s, w, k, c) => { _log.push('weak:' + w + ':' + c); }; DB.markCorrect = async (s, w) => { _log.push('mark:' + w); }; giveXP = (n) => { _log.push('xp:' + n); }; checkBadgesAfterQuiz = (r, sc, n) => { _log.push('badge:' + sc + ':' + n); }; launchConfetti = () => { _log.push('confetti'); }; });
+  const start = (words, all) => p.evaluate((a) => { _log.length = 0; sessionStorage.clear(); currentMode = 'choice'; allWords = a.all; window._selectedWords = a.words; window._batchState = {}; window._pickerCount = a.words.length; goChoiceQuiz(); }, { words, all: all || W });
+  const btn = (ko) => p.locator('#choice-options button').filter({ hasText: ko }).first();
+  const tap = (ko) => btn(ko).click();
+  const st = () => p.evaluate(() => ({ fb: document.getElementById('choice-fb').style.display === 'none' ? '' : document.getElementById('choice-fb').textContent.replace(/\u00a0/g, ' '), off: [...document.querySelectorAll('#choice-options button')].filter((b) => b.disabled).length,
+    green: [...document.querySelectorAll('#choice-options button')].filter((b) => /grn/.test(b.style.background)).length, red: [...document.querySelectorAll('#choice-options button')].filter((b) => /red/.test(b.style.background)).length,
+    idx: choice.idx, c: choice.correct, w: choice.wrong, combo: choice.combo, n: choice.results.length, log: _log.join(' '), score: document.getElementById('choice-score').textContent }));
+  const spots = () => p.evaluate(() => JSON.stringify([...document.querySelectorAll('#choice-options button, #choice-word, #choice-bm-btn')].map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width].map(Math.round); })));
+
+  // 틀림 → 힌트 → 맞힘 (마지막 문제)
+  await start([W[0]]); let before = await spots(); await tap('채택하다'); let s = await st();
+  ok(s.fb === '그건 adopt의 뜻이에요. 다시 골라 보세요.' && s.off === 1 && s.red === 1 && s.green === 0, '틀리면 힌트만, 정답은 안 보여 주고 고른 것만 잠김 ' + JSON.stringify(s));
+  ok(await spots() === before, '힌트가 나와도 보기·단어·북마크 자리가 그대로');
+  ok(s.w === 1 && s.n === 1 && s.score === '✓0 ✗1' && s.log === 'weak:adapt:false xp:2', '첫 답에서 오답으로 기록 ' + s.log);
+  await p.waitForTimeout(2200); s = await st(); ok(s.idx === 0 && s.off === 1, '고를 때까지 넘어가지 않고 기다림');
+  await tap('적응하다'); s = await st();
+  ok(/^맞아요/.test(s.fb) && s.green === 1 && s.off === 4 && s.c === 0 && s.w === 1 && s.combo === 0 && s.n === 1 && s.log === 'weak:adapt:false xp:2', '두 번째에 맞혀도 점수·콤보·XP·저장 그대로 ' + JSON.stringify(s));
+  await p.waitForSelector('#view-result', { state: 'visible' }); s = await st();
+  ok(/badge:0:1$/.test(s.log) && !/confetti/.test(s.log) && await p.evaluate(() => quiz.correct === 0 && quiz.results.length === 1 && quiz.results[0].pick === '채택하다, 입양하다' && quiz.results[0].from[0] === 'adopt' && !+sessionStorage.getItem('mission_quiz_' + new Date().toISOString().slice(0, 10))), '마지막 문제: 0점, 100점 축하·미션 없음, 첫 오답이 결과에 남음 ' + s.log);
+  // 두 번 다 틀림
+  await start([W[0], W[2]]); let first = await p.innerText('#choice-word'), right = W.find((x) => x[0] === first)[1], wrong = W.filter((x) => x[0] !== first);
+  await tap(wrong[0][1]); await p.waitForTimeout(400); await tap(wrong[1][1]); s = await st();
+  ok(s.fb === '그건 ' + wrong[1][0] + '의 뜻이에요. 정답은 초록색이에요.' && s.green === 1 && s.red === 2 && s.off === 4 && s.w === 1 && s.n === 1, '또 틀리면 정답 표시, 오답은 한 번만 셈 ' + JSON.stringify(s));
+  await p.waitForFunction(() => choice.idx === 1); s = await st(); ok(!s.fb && s.off === 0 && s.green + s.red === 0, '다음 문제는 깨끗한 상태');
+  // 연달아 빠르게 누르기
+  await p.evaluate(() => { const b = [...document.querySelectorAll('#choice-options button')], k = choice.currentAnswerIdx, w = b.filter((x, i) => i !== k); w[0].click(); w[0].click(); w[1].click(); b[k].click(); }); s = await st();
+  ok(s.w === 2 && s.n === 2 && s.off === 1 && /다시 골라/.test(s.fb), '한꺼번에 여러 번 눌러도 첫 답만 받고 힌트가 남음 ' + JSON.stringify(s));
+  // 다시 고르는 중에 나갔다 새로 시작, 답한 직후 나가기
+  await p.evaluate(() => backToSet()); await p.waitForTimeout(300); await start([W[0]]); s = await st(); ok(!s.fb && s.off === 0 && s.idx === 0 && s.n === 0 && s.w === 0, '나갔다가 다시 시작하면 처음 상태');
+  await tap('적응하다'); await p.evaluate(() => backToSet()); await p.waitForTimeout(900); ok(await p.isVisible('#view-set') && !(await p.isVisible('#view-result')), '마지막 답 직후 그만두면 결과 화면이 튀어나오지 않음');
+  await start([W[0]]); await tap('적응하다'); await start([W[0], W[2]]); await p.waitForTimeout(900); s = await st(); ok(s.idx === 0 && s.n === 0, '답한 직후 새로 시작해도 첫 문제를 건너뛰지 않음');
+  // 한 번에 맞히면 예전 그대로
+  await start([W[0]]); await tap('적응하다'); s = await st(); ok(!s.fb && s.c === 1 && s.green === 1 && s.off === 4 && s.log === 'weak:adapt:true mark:adapt xp:3', '한 번에 맞히면 힌트 없이 예전처럼 ' + s.log);
+  await p.waitForSelector('#view-result', { state: 'visible' }); ok(/confetti badge:100:1/.test((await st()).log), '100점 축하는 그대로');
+  // 보기가 모자란 작은 단어장, 태그가 든 내 단어
+  await start([W[0]], [W[0]]); await tap('알 수 없음'); s = await st(); ok(s.fb === '그 뜻이 아니에요. 다시 골라 보세요.', '모르는 보기는 단어 이름 없이 안내 ' + s.fb);
+  await start([W[0]], [W[0], ['<b>x</b>', '가짜']]); await tap('가짜'); ok((await st()).fb === '그건 <b>x</b>의 뜻이에요. 다시 골라 보세요.' && !(await p.$('#choice-fb b')), '단어 글자는 태그로 해석하지 않음');
+  ok(!calls.length, 'AI를 안 부름 ' + calls.join());
+
+  // 화면 크기별: 긴 뜻·긴 단어에서도 안 잘리고, 힌트가 단어·북마크와 겹치지 않고, 스크롤 없이 보임
+  const L = [['characteristic', '특징적인, 독특한, 특성, 특징을 나타내는 것'], ['misunderstanding', '오해, 의견 차이, 잘못된 해석에서 생긴 다툼'], ['contribute', '기여하다, 공헌하다, 원인이 되다, 기부하다'], ['take ~ for granted', '~을 당연하게 여기다, 고마운 줄 모르다']];
+  const shot = async (n) => { if (process.env.SHOT_DIR) await p.screenshot({ path: path.join(process.env.SHOT_DIR, 'retry-' + n + '.png') }); };
+  for (const [tag, w, h] of [['small', 320, 568], ['phone', 390, 844], ['ipad', 820, 1180]]) for (const th of ['light', 'dark']) {
+    await p.setViewportSize({ width: w, height: h }); await p.evaluate((t) => document.documentElement.setAttribute('data-theme', t), th);
+    for (const [set, D, bad, bad2] of [['short', W, '채택하다', '기후'], ['long', L, '오해', '당연하게']]) {
+      await start([D[0]], D); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(150); const id = `${tag}-${th}-${set}-`; await shot(id + '1'); before = await spots(); await tap(bad); await p.waitForTimeout(250); await shot(id + '2');
+      const f = await p.evaluate(() => { const b = document.getElementById('choice-fb'), r = b.getBoundingClientRect(), o = [], hit = (e) => { const q = e.getBoundingClientRect(); return q.left < r.right && r.left < q.right && q.top < r.bottom && r.top < q.bottom; }, g = document.createRange(); g.selectNodeContents(b); const t = g.getBoundingClientRect();
+        if (t.top < r.top - 1 || t.bottom > r.bottom + 1 || t.left < r.left - 1 || t.right > r.right + 1) o.push('글 잘림'); if (hit(document.getElementById('choice-bm-btn'))) o.push('북마크와 겹침'); g.selectNodeContents(document.getElementById('choice-word')); if (g.getBoundingClientRect().top < r.bottom) o.push('단어와 겹침'); if (r.top < 0 || r.bottom > innerHeight) o.push('화면 밖'); if (document.documentElement.scrollWidth > innerWidth) o.push('가로 넘침'); return o.join(); });
+      ok(!f && await spots() === before, `${tag} ${th} ${set}: 힌트가 안 잘리고 자리 그대로 ${f}`);
+      await p.waitForTimeout(150); await tap(set === 'short' ? '적응하다' : '특징적인'); await p.waitForTimeout(250); await shot(id + '3');
+      await start([D[0]], D); await tap(bad); await p.waitForTimeout(400); await tap(bad2); await p.waitForTimeout(250); await shot(id + '4');
+    } }
+  ok(!p._errs.length, '화면 오류 없음 ' + p._errs.join('|'));
+}
+
 (async () => {
   if (!SDK || !fs.existsSync(path.join(SDK, 'firebase-app.js'))) { console.error('FIREBASE_SDK_DIR 없음 (tests/run.sh로 실행하세요)'); process.exit(2); }
   browser = await chromium.launch();
   try {
     const all = { security: securitySuite, bookmark: bookmarkSuite, sticker: stickerSuite, chart: chartSuite, sw: swSuite, srs: srsSuite, mail: mailSuite, listening: listeningSuite,
       vocabListen: vocabListenSuite, audioLock: audioLockSuite, listeningServer: listeningServerSuite, roster: rosterSuite, lockedWeeks: lockedWeeksSuite, gateTeacher: gateTeacherSuite,
-      uiPolish: uiPolishSuite, photo: photoWordsSuite, example: wordExampleSuite, feedback: feedbackSuite, pick: pickSuite };
+      uiPolish: uiPolishSuite, photo: photoWordsSuite, example: wordExampleSuite, feedback: feedbackSuite, pick: pickSuite, retry: choiceRetrySuite };
     const only = (process.env.ONLY || '').split(',').filter(Boolean), names = Object.keys(all).filter((n) => !only.length || only.includes(n));
     if (!names.length) throw new Error('ONLY에 맞는 묶음 없음: ' + process.env.ONLY);
     for (const n of names) await all[n]();

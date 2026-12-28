@@ -135,9 +135,13 @@
 .flip-card-back { background:var(--gold-bg);border:1px solid var(--gold-bdr);transform:rotateY(180deg);font-size:13px;color:var(--txt);line-height:1.5; }
 .flip-progress { font-size:11px;color:var(--txt3);text-align:center;margin-bottom:.75rem; }
 /* 4지선다 버튼 - hover 노란테두리 방지 */
-.choice-opt:hover { border-color: var(--bdr2) !important; color: var(--txt) !important; background: var(--sur2) !important; }
+.choice-opt:hover:not(:disabled) { border-color: var(--bdr2) !important; color: var(--txt) !important; background: var(--sur2) !important; }
 .choice-opt:focus { outline: none; border-color: var(--bdr2) !important; }
 .choice-opt:focus-visible { outline: none; }
+/* 틀린 뒤 힌트: 단어 위 빈자리에 겹쳐 띄움 → 보기 단추가 밀리지 않고 작은 휴대폰에서도 스크롤 없이 보임 */
+.choice-top { position: relative; }
+.choice-fb { position: absolute; top: 0; left: 0; right: 60px; min-height: 48px; display: flex; align-items: center; justify-content: center; padding: 8px 10px; border-radius: var(--rs); font-size: 14px; font-weight: 700; line-height: 1.4; text-align: center; word-break: keep-all; overflow-wrap: anywhere; background: var(--red-bg); color: var(--red); }
+.choice-fb.ok { background: var(--grn-bg); color: var(--grn); }
 
 .pos-btn { font-size:11px; padding:.25rem .625rem; }
 .pos-btn.active { background:var(--gold-bg); border-color:var(--gold-bdr); color:var(--gold); font-weight:700; }
@@ -746,13 +750,15 @@
       </div>
       <div class="prog-track"><div class="prog-fill" id="choice-fill" style="width:0%"></div></div>
     </div>
+    <div class="choice-top">
     <div id="choice-combo" style="text-align:center;font-size:13px;font-weight:700;color:var(--gold);min-height:20px;margin-bottom:.25rem"></div>
     <div style="display:flex;justify-content:flex-end;margin-bottom:.25rem">
       <button class="tts-btn" id="choice-bm-btn" onclick="toggleBookmarkCurrent()" title="북마크" aria-label="북마크"><i data-icon="bookmark-simple" class="ico"></i></button>
     </div>
+    <div id="choice-fb" class="choice-fb" role="status" style="display:none"></div>
+    </div>
     <div class="big-word mb-2" id="choice-word"></div>
     <div id="choice-options" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;box-sizing:border-box"></div>
-    <div id="choice-fb" style="display:none;text-align:center;padding:.5rem;border-radius:var(--rs);margin-top:.75rem;font-size:13px;font-weight:600"></div>
   </div>
   <div class="u9ff6b">
     <button class="btn btn-ghost btn-sm" onclick="backToSet()">그만두기</button>
@@ -4383,7 +4389,7 @@ async function selectMode(mode) {
 // ══════════════════════════════════════════════════
 // 4지선다 퀴즈
 // ══════════════════════════════════════════════════
-var choice = { words: [], idx: 0, correct: 0, wrong: 0, combo: 0, maxCombo: 0, results: [] };
+var choice = { words: [], idx: 0, correct: 0, wrong: 0, combo: 0, maxCombo: 0, results: [], retryAt: 0 }; // retryAt = 첫 답이 틀린 시각(한 번 더 고르는 중), 아니면 0
 
 function goChoiceQuiz() {
   var _cnt = window._pickerCount || parseInt(document.getElementById('quiz-count') && document.getElementById('quiz-count').value) || 20;
@@ -4404,6 +4410,7 @@ function renderChoice() {
   document.getElementById('choice-fill').style.width = (choice.idx/total*100) + '%';
   document.getElementById('choice-word').textContent = w[0];
   document.getElementById('choice-fb').style.display = 'none';
+  choice.retryAt = 0;
   // 북마크 버튼 상태 업데이트
   var bmBtn = document.getElementById('choice-bm-btn');
   if (bmBtn) updateBookmarkBtn(w[0]);
@@ -4455,19 +4462,25 @@ function renderChoice() {
   }).join('');
   // 이벤트는 addEventListener로 (인라인 onclick의 hover 잔류 방지)
   document.querySelectorAll('#choice-options .choice-opt').forEach(function(btn) {
-    btn.addEventListener('click', function() { answerChoice(parseInt(this.dataset.idx)); }, { once: true });
+    btn.addEventListener('click', function() { answerChoice(parseInt(this.dataset.idx)); });
     // 모바일 터치 후 hover 상태 제거
     btn.addEventListener('touchend', function() { this.blur(); });
   });
 }
 
+// 틀리면 정답 대신 고른 뜻이 어떤 단어의 뜻인지 알려 주고 남은 보기에서 한 번 더 고름. 점수·기록·XP는 첫 답으로만
 function answerChoice(i) {
+  var retry = choice.retryAt > 0;
+  if (retry && Date.now() - choice.retryAt < 350) return; // 연달아 눌린 것이 힌트를 건너뛰지 않게
   var w = choice.words[choice.idx];
   var correctIdx = choice.currentAnswerIdx;
   var isCorrect = i === correctIdx;
+  var hint = !isCorrect && !retry;
+  var picked = choice.options[i]; // 고른 보기 [영어, 뜻]
   var btns = document.querySelectorAll('#choice-options button');
 
   btns.forEach(function(btn, bi) {
+    if (hint && bi !== i) return;
     btn.disabled = true;
     if (bi === correctIdx) { btn.style.background = 'var(--grn,#4caf50)'; btn.style.color = 'var(--on-gold,#0E1116)'; if (!btn.querySelector('.fb-ico')) btn.insertAdjacentHTML('afterbegin', Icon('check', 'ico fb-ico')); }
   });
@@ -4475,18 +4488,36 @@ function answerChoice(i) {
     btns[i].style.background = 'var(--red,#e53935)'; btns[i].style.color = 'var(--on-gold,#0E1116)'; if (!btns[i].querySelector('.fb-ico')) btns[i].insertAdjacentHTML('afterbegin', Icon('x', 'ico fb-ico'));
   }
 
+  if (hint || retry) {
+    var fb = document.getElementById('choice-fb');
+    fb.className = 'choice-fb' + (isCorrect ? ' ok' : '');
+    fb.textContent = isCorrect ? '맞아요. 이 뜻을 기억해 두세요.'
+      : (picked[0] === '?' ? '그 뜻이 아니에요. ' : '그건 ' + picked[0] + '의 뜻이에요. ') + (hint ? '다시 골라\u00a0보세요.' : '정답은 초록색이에요.');
+    fb.style.display = '';
+  }
+  if (retry) { nextChoice(isCorrect ? 1000 : 1800); return; }
+
   if (isCorrect) { choice.correct++; choice.combo++; choice.maxCombo = Math.max(choice.maxCombo, choice.combo); try{var _td=new Date().toISOString().slice(0,10),_k='max_combo_'+_td;sessionStorage.setItem(_k,String(Math.max(parseInt(sessionStorage.getItem(_k)||'0'),choice.combo)));}catch(e){}
     if (choice.combo === 3 || choice.combo === 5 || (choice.combo >= 10 && choice.combo % 5 === 0)) showComboToast(choice.combo);
   }
   else { choice.wrong++; choice.combo = 0; }
-  var picked = choice.options[i]; // 고른 보기 [영어, 뜻]
   choice.results.push(isCorrect ? { word: w[0], ko: w[1], correct: true } : { word: w[0], ko: w[1], correct: false, pick: picked[1], from: picked[0] === '?' ? [] : [picked[0]] });
 
   try { DB.updateWeakWord(STU_ID, w[0], w[1], isCorrect); if (isCorrect) DB.markCorrect(STU_ID, w[0]).catch(function(){}); } catch(e) { console.warn('저장 실패', e); }
   // XP 지급
   giveXP(isCorrect ? (window.XP_RULES&&window.XP_RULES.choice_correct||5) : (window.XP_RULES&&window.XP_RULES.quiz_wrong||2));
 
+  if (hint) {
+    choice.retryAt = Date.now();
+    document.getElementById('choice-score').textContent = '✓' + choice.correct + ' ✗' + choice.wrong;
+    document.getElementById('choice-combo').textContent = '';
+  } else nextChoice(600);
+}
+
+function nextChoice(ms) {
+  var run = choice.words;
   setTimeout(function() {
+    if (choice.words !== run || document.getElementById('view-choice').style.display === 'none') return; // 그사이 그만두거나 새로 시작함
     choice.idx++;
     if (choice.idx >= choice.words.length) {
       quiz.correct = choice.correct; quiz.wrong = choice.wrong; quiz.results = choice.results; quiz.elapsed = 0;
@@ -4499,7 +4530,7 @@ function answerChoice(i) {
       showResult(sc, choice.words.length);
       renderResultDetail(sc, choice.words.length);
     } else { renderChoice(); }
-  }, isCorrect ? 600 : 1200);
+  }, ms);
 }
 
 // ══════════════════════════════════════════════════

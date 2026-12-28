@@ -39,6 +39,7 @@
 - 예문 비용: 하루 10,000뉴런 무료(계정 전체 합산, 한국 오전 9시에 다시 참). 학생 한 명 30번·전체 400번(`AI_PER_DAY`)에서 막음. 모델은 `AI_MODEL`. 모델·지시문을 바꾸면 `workers/words/scripts/try-examples.js`로 단어 24개를 먼저 시험
 - **오답 분석** (v2.10.0): 타이핑 퀴즈 결과 '분석 받기' → `Words.feedback(틀린 것)` → `POST /feedback`(`workers/words/src/feedback.js`). 쓴 답 10개까지만 보내고 저장 안 함. '철자가 비슷한 단어와 헷갈림'은 서버가 단어 표에서 찾고(`lookAlike`), 나머지는 AI가 종류만 고름(`classify`). 문장·조언은 화면의 정해진 틀(`aiFeedbackHtml`) — AI가 문장을 쓰게 하지 말 것(첫 시험에서 틀린 뜻으로 외우라는 말·빠진 단어가 나옴). 학생 10번·전체 100번(`AI_FB_PER_DAY`), 예문과 합쳐 최대 약 5,700뉴런. 지시문·모델을 바꾸면 `scripts/try-feedback.js`로 시험
 - **고른 오답 풀이** (v2.11.0): 4지선다 결과·오답 노트와 해금 시험 결과에 고른 뜻이 어떤 단어의 뜻인지(‘채택하다’ (adopt의 뜻)) 바로 보여 줌. AI 안 부름. 묶음·문구는 `shared/pick-note.js` 한 곳(철자 비교는 `feedback.js`도 같이 씀) — 찍은 답도 섞이니 단정하는 말을 쓰지 말 것. 해금 시험은 `/submit` 답의 `wrong`에 고른 뜻을 붙임(제출 뒤에만, 시간 넘긴 제출은 안 붙임). 검사: `node tests/pick-note-unit.js`, `ONLY=pick bash tests/run.sh`
+- **틀리면 다시 고르기** (v2.12.0): 4지선다 연습만. 첫 답이 틀리면 정답 대신 고른 뜻이 어떤 단어의 뜻인지 힌트(`#choice-fb`)를 보여 주고 남은 3개에서 한 번 더(`choice.retryAt`), 또 틀리면 정답 표시. 점수·`results`·취약 단어·XP·콤보는 첫 답에서만 처리하고 두 번째 답은 아무것도 저장하지 말 것. 힌트는 단어 위 빈자리에 겹쳐 띄움(보기 단추가 밀리면 잘못 누름). 해금 시험·타이핑 퀴즈에는 없음. 검사: `ONLY=retry bash tests/run.sh`
 - 저장된 예문이 없으면 단어장 예문 중 해석에 그 뜻이 나오는 것만 보여 줌(`Words.bookExample`, `shared/ko-fit.js`를 화면·서버가 같이 씀). 사진으로 한꺼번에 넣을 때는 AI를 부르지 않음. 뜻을 바꾸면 예전 예문은 지움
 - 검사: `node tests/photo-words-unit.js`, `ONLY=example bash tests/run.sh`, `ONLY=feedback bash tests/run.sh`, `ONLY=photo bash tests/run.sh`(사진은 `tests/fixtures/`)
 
