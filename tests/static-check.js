@@ -95,7 +95,7 @@ core.forEach((w) => { weeks[w[2]] = (weeks[w[2]] || 0) + 1; });
 const lower = new Set(core.map((w) => String(w[0]).toLowerCase()));
 ok(lower.size === core.length, `수능 핵심 필수 중복 없음 (${core.length}개)`);
 ok(core.every((w) => w[0] && w[1] && /^Day \d+$/.test(w[2])), '수능 핵심 필수 모든 단어에 뜻·주차 있음');
-ok(Object.values(weeks).every((n) => n === per), `수능 핵심 필수 주차마다 ${per}개 (${Object.keys(weeks).length}주)`);
+ok(Object.entries(weeks).every(([d, n]) => n === (+d.slice(4) > 10 ? 163 : per)), `수능 핵심 필수 1~10주차 ${per}개, 11·12주차 163개 (${Object.keys(weeks).length}주)`);
 ok(coreInfo.totalWords === core.length, `_index.js totalWords ${coreInfo.totalWords} = ${core.length}`);
 }
 

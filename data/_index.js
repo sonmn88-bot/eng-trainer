@@ -17,7 +17,7 @@ const WORD_CATALOG = [
   {
     id:       'core',
     weeks:    12, // 주차 수 = 단어장 원래 Day 수 (해금 잠금 카드용)
-    wordCount: 1800, // 단어 파일 단어 수 (목록 화면 표시용, 파일 바꾸면 갱신)
+    wordCount: 1826, // 단어 파일 단어 수 (목록 화면 표시용, 파일 바꾸면 갱신)
     name:     '수능 핵심 필수',
     subname:  '기출 빈도 선별',
     icon:     '🎯',
@@ -26,9 +26,9 @@ const WORD_CATALOG = [
     color:    '#F87171',
     tag:      'AI PICK',
     tagColor: '#F87171',
-    desc:     '평가원 기출 빈도순 핵심 1,800개 · 12주',
-    totalWords: 1800,
-    wordsPerWeek: 150,
+    desc:     '평가원 기출 빈도순 핵심 1,826개 · 12주',
+    totalWords: 1826,
+    wordsPerWeek: 150, // 1~10주차. 11·12주차는 163개 (2026-12-28 기출 단어 26개를 뒤에 더함)
   },
   {
     id:       'wm-basic',
